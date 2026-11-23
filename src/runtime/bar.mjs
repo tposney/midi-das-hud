@@ -15,8 +15,7 @@ export function getBar() {
 
 export function startBar() {
   bar = new Bar();
-  bar.attach();
-  bar.render();
+  void bar.render({ force: true });
 }
 
 

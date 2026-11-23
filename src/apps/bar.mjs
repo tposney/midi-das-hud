@@ -40,12 +40,20 @@ export const CUSTOM_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-
 /** §52 : durée de l'animation de rotation des jeux d'armes (la même qu'en CSS, `ddu-weapons-spin`). */
 const WEAPON_SPIN_MS = 280;
 
-export class Bar {
-  constructor() {
-    this.element = document.createElement("section");
-    this.element.id = "ddu-bar";
-    this.element.className = "ddu-bar";
-    this.element.hidden = true;
+/**
+ * The bar: a frameless ApplicationV2 (like core's Hotbar) at the top of #ui-bottom. Rendering builds its content
+ * (_renderHTML); its own pointer, drag and key listeners are attached once (_onFirstRender).
+ */
+export class Bar extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = {
+    id: "ddu-bar",
+    tag: "section",
+    classes: ["ddu-bar"],
+    window: { frame: false, positioned: false }
+  };
+
+  constructor(options = {}) {
+    super(options);
     this.actor = null;
     this.portrait = null;
     this.tab = "default";
@@ -54,12 +62,17 @@ export class Bar {
     this.drag = null;          // { kind: "cell"|"weapon", container, index, set, hand, ref }
     this.dropped = false;
     this.d20 = new D20Panel(this);
-    this.#listen();
   }
 
-  attach() {
+  /** First in #ui-bottom, above core's hotbar */
+  async _insertElement(element) {
     const host = document.getElementById("ui-bottom") ?? document.getElementById("interface") ?? document.body;
-    host.prepend(this.element);
+    host.prepend(element);
+  }
+
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    this.#listen();
     this.menu ??= this.#contextMenu();
   }
 
@@ -173,7 +186,9 @@ export class Bar {
   /*  Rendu                                       */
   /* -------------------------------------------- */
 
-  render({ keepLayout = false } = {}) {
+  /** The content for the shown actor (none: hidden); `options.keepLayout` keeps the layout in memory */
+  async _renderHTML(context, options) {
+    let keepLayout = !!options.keepLayout;
     const actor = setting("bar") ? this.#pickActor() : null;
     if ( actor !== this.actor ) {
       this.portrait?.destroy();
@@ -192,11 +207,8 @@ export class Bar {
     this.actor = actor;
     this.element.hidden = !actor;
     this.#closePopup();
-    if ( hpDraft !== null ) queueMicrotask(() => this.#reopenHPPopup(hpDraft));
-    if ( !actor ) {
-      this.element.replaceChildren();
-      return;
-    }
+    this.hpDraft = hpDraft;
+    if ( !actor ) return [];
     if ( !keepLayout || !this.layout ) this.layout = this.#loadLayout(actor);
     const ctx = this.#context();
     this.ctx = ctx;
@@ -210,8 +222,7 @@ export class Bar {
     if ( collapsed ) {
       this.d20.close();
       this.#views = new Map();
-      this.element.replaceChildren(this.#collapseToggle());
-      return;
+      return [this.#collapseToggle()];
     }
 
     this.portrait ??= new Portrait({ actor, shape: "round", policy: "exact" });
@@ -220,15 +231,20 @@ export class Bar {
     this.element.classList.toggle("ddu-bar--locked", this.locked);
     this.element.classList.toggle("ddu-bar--readonly", !this.canEdit);
     this.#views = new Map();
-    this.element.replaceChildren(
-      this.#left(ctx),
-      this.#center(ctx),
-      this.#rowControls(),
-      this.#endButton(ctx)
-    );
     // §53 : le cercle Repos / Fin du tour se centre sur la hauteur de la grille, qui dépend des rangées affichées (CSS, `.ddu-bar__end`).
     this.element.style.setProperty("--ddu-grid-rows", String(this.gridRows ?? this.layout.rows));
-    WeaponSetsConfig.refresh(this);   // §52 : la fenêtre des jeux d'armes suit la Barre
+    return [this.#left(ctx), this.#center(ctx), this.#rowControls(), this.#endButton(ctx)];
+  }
+
+  _replaceHTML(result, content) {
+    content.replaceChildren(...result);
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    if ( this.hpDraft !== null && this.hpDraft !== undefined ) this.#reopenHPPopup(this.hpDraft);
+    this.hpDraft = null;
+    if ( this.actor && !setting("barCollapsed") ) WeaponSetsConfig.refresh(this);   // §52 : la fenêtre des jeux d'armes suit la Barre
   }
 
   /** §51 : repliée, seul ce bouton reste à la place de la Barre (la déplier). Dépliée, il est en tête de `#rowControls`. */
@@ -696,10 +712,10 @@ export class Bar {
     const box = document.createElement("div");
     box.className = "ddu-bar__tabs";
     const tab = (id, label) => `<button type="button" class="ddu-tab${this.tab === id ? " ddu-tab--active" : ""}"
-      data-action="tab" data-tab="${id}">${esc(label)}</button>`;
+      data-action="barTab" data-tab="${id}">${esc(label)}</button>`;
     const classes = classLabel(this.actor) || loc("Bar.Tab.class");
     box.innerHTML = `<button type="button" class="ddu-tab ddu-tab--default${this.tab === "default" ? " ddu-tab--active" : ""}"
-        data-action="tab" data-tab="default" data-tooltip="${esc(loc("Bar.Tab.default"))}"><i class="fa-solid fa-angles-right"></i></button>`
+        data-action="barTab" data-tab="default" data-tooltip="${esc(loc("Bar.Tab.default"))}"><i class="fa-solid fa-angles-right"></i></button>`
       + tab("common", loc("Bar.Tab.common")) + tab("class", classes) + tab("items", loc("Bar.Tab.items"))
       + tab("passives", loc("Bar.Tab.passives")) + tab("custom", loc("Bar.Tab.custom"));
     return box;
@@ -821,7 +837,7 @@ export class Bar {
       case "hpApply": return this.#applyHP(target.dataset.kind);
       case "endConcentration": return this.canEdit && this.actor.endConcentration();
       case "filter": return this.#toggleFilter(target);
-      case "tab":
+      case "barTab":
         this.tab = target.dataset.tab;
         this.#saveTab();
         return this.render({ keepLayout: true });
