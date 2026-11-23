@@ -13,7 +13,7 @@ import {
   partyActors, companionsOf, ownerColor, currentActor, tokenOnScene, combatantOf, effectsOf, hasInspiration
 } from "../adapter/party.mjs";
 import { viewedCombat } from "../adapter/combat.mjs";
-import { budgetOf, setHeroicOf, tokenMenuOf } from "../adapter/engine.mjs";
+import { budgetOf, setHeroicOf, tokenMenuOf } from "../adapter/engine.js";
 import { MODULE_ID, loc, setting } from "../shared.mjs";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));

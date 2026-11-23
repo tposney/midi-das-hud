@@ -5,7 +5,7 @@
  */
 
 import { awaitedKeys, awaitedNames } from "../core/awaiting.mjs";
-import { awaitingOf } from "../adapter/engine.mjs";
+import { awaitingOf } from "../adapter/engine.js";
 import { loc } from "../shared.mjs";
 
 const BADGE = "ddu-awaiting";

@@ -13,7 +13,7 @@ import {
   viewedCombat, friezeWanted, entriesOf, nameFor, subtitleFor, initiativeVisible, tokenVisible,
   toggleDefeated, rollInitiativeFor
 } from "../adapter/combat.mjs";
-import { budgetOf } from "../adapter/engine.mjs";
+import { budgetOf } from "../adapter/engine.js";
 import { iconEffectsOf, healthOf, healthPolicyFor, isDead } from "../adapter/actor.mjs";
 import { veilFor } from "../core/health.mjs";
 import { loc, setting } from "../shared.mjs";

@@ -57,6 +57,8 @@ export function registerBar() {
   };
   // Ce qui change pendant la marche (fiche, effets, budget) attend aussi la fin, et demande un rendu complet.
   const redrawMine = () => (walking() ? redrawWhenStill({ complete: true }) : redraw());
+  // midi's turn model for the bar's creature was recomputed (costs, reasons, budget): redraw
+  route("midi-qol.turnModelChanged", "bar: midi turn model", uuid => { if ( bar?.actor?.uuid === uuid ) redrawMine(); });
 
   for ( const hook of [
     "controlToken", "canvasReady", "createCombat", "updateCombat", "deleteCombat", "combatStart",

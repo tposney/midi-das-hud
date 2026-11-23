@@ -1,0 +1,157 @@
+/*
+ * The bar's only link to the rules engine: midi-qol (its turn model and services) in place of DAS's engine
+ * (`dnd5e-combat`, the file this replaces). Same exports as DAS's adapter so the rest of the bar is unchanged:
+ * budget, movement, a cell's cost and reasons, token menu, using from the bar, who is awaited. What midi has no
+ * equivalent of yet answers empty (the bar hides it): carried lights, corrections, multiattack (M21), wards, ammunition
+ * choice, climbing, non-lethal blows, group rolls.
+ *
+ * Reasons and cost come from midi's turn model, which is async: a cell reads the cached model (`peek`) and asks for a
+ * fresh one when it has none; the bar redraws on `midi-qol.turnModelChanged` (runtime/bar.mjs).
+ */
+import { log } from "../shared.mjs";
+import { midi, type CellView, type TurnModelView } from "./midi-api.js";
+
+type Activity = { uuid?: string, actor?: Actor.Implementation | null, item?: Item.Implementation, activation?: { type?: string } };
+type Entry = { icon: string, label: string, run: (event?: Event) => void };
+
+export function engineActive(): boolean {
+  return !!midi();
+}
+
+export function engineReason(): string | null {
+  return null;
+}
+
+export const carriedLightOf = (_item: unknown) => null;
+export const toggleLight = (_item: unknown) => null;
+export const lightOf = (_token: unknown) => null;
+
+/** The turn's budget: true while the action, bonus action or reaction is still to spend */
+export function budgetOf(combatant: Combatant.Implementation | null | undefined) {
+  const api = midi();
+  const actor = combatant?.actor as Actor.Implementation | null | undefined;
+  if (!api || !actor || !(game.user?.isGM || combatant?.isOwner)) return null;
+  try {
+    const ledger = api.economy.ledger(actor);
+    return { action: !ledger.action.exhausted, bonus: !ledger.bonus.exhausted, reaction: !ledger.reaction.exhausted, attacksLeft: Number(ledger.action.counters.attacksLeft ?? 0) };
+  } catch (err) { log.warn("midi: budget failed", err); return null; }
+}
+
+/** The turn's movement (midi's budget: Foundry's movement history against dnd5e's speed, Dashes, standing up, dragging) */
+export function movementOf(token: TokenDocument.Implementation | null | undefined) {
+  const m = token ? midi()?.economy.movement(token) : undefined;
+  if (!m) return null;
+  return { spent: m.spent, allowed: m.allowed, left: m.remaining, ratio: m.allowed > 0 ? Math.min(1, m.remaining / m.allowed) : 0, mode: m.action ?? null, multiplier: 1 };
+}
+
+/** A creature's cached turn model; asks for a fresh one when there is none (the bar redraws when it is ready) */
+function model(actor: Actor.Implementation | null | undefined): TurnModelView | undefined {
+  const api = midi();
+  if (!api || !actor) return undefined;
+  const token = api.tokenFor(actor);
+  const ref = token ?? actor;
+  const cached = api.turnModel.peek(ref);
+  if (!cached) void api.turnModel.get(ref);
+  return cached;
+}
+
+function cellOf(activity: Activity | null | undefined): CellView | undefined {
+  if (!activity?.uuid) return undefined;
+  return model(activity.actor ?? activity.item?.actor ?? null)?.activities.find(c => c.uuid === activity.uuid);
+}
+
+/** Why the activity can't be used now (midi's issues, worded) */
+export function issuesOf(activity: Activity | null | undefined): string[] | null {
+  const cell = cellOf(activity);
+  return cell ? cell.issues.map(i => i.label) : null;
+}
+
+const KINDS = ["action", "bonus", "reaction"] as const;
+
+/** A cell's reasons and the kind it costs (midi's cost: Cunning Action's Dash a bonus action...) */
+export function cellStateOf(activity: Activity | null | undefined) {
+  if (!activity) return { issues: null, cost: null };
+  const cell = cellOf(activity);
+  if (!cell) return { issues: null, cost: null };
+  const cost = KINDS.find(k => cell.cost[k] > 0) ?? null;
+  return { issues: cell.issues.map(i => i.label), cost, resources: false };
+}
+
+/** What the controlled token can do to this one: midi's interactions on offer (those possible now) */
+export function tokenMenuOf(token: TokenDocument.Implementation | null | undefined): Entry[] {
+  const api = midi();
+  const controlled = canvas?.tokens?.controlled ?? [];
+  const subject = controlled.length === 1 ? controlled[0].document as TokenDocument.Implementation : undefined;
+  if (!api || !token || !subject || subject === token || !subject.isOwner) return [];
+  return api.interactions.available(subject, token).filter(o => !o.reason).map(o => ({
+    icon: o.icon ?? "fa-solid fa-hand", label: o.label,
+    run: () => { void api.interactions.run(o.id, subject, token).then(r => { if (!r.done && r.reason) ui.notifications?.warn(r.reason); }); }
+  }));
+}
+
+export const withoutDasAvailable = () => false;
+export const useWithoutDas = (_subject: unknown, _event: unknown = null) => null;
+
+/** Use an item or activity from the bar: dnd5e's use, which midi runs (its workflow, the user's targets) */
+export function useFromBar(subject: { use(usage?: object, dialog?: object, message?: object): unknown }, usage: object = {}, dialog: object = {}, message: object = {}) {
+  return subject.use(usage, dialog, message);
+}
+
+export const correctionAvailable = () => false;
+export const openCorrection = (_subject: unknown) => null;
+
+/** GM: give or take a player character's Heroic Inspiration (dnd5e's field) */
+export async function setHeroicOf(actor: Actor.Implementation | null | undefined, on: boolean) {
+  if (!game.user?.isGM || (actor?.type as string) !== "character") return;
+  return actor!.update({ "system.attributes.inspiration": !!on } as never);
+}
+
+export const movableZoneOf = (_activity: unknown) => false;
+export const wardsOf = (_actor: unknown) => [] as { name: string, img: string, identifier: string, value: number, max: number }[];
+export const multiattackOf = (_actor: unknown) => null;
+export const nonLethalOf = (_actor: unknown) => null;
+export const setNonLethalOf = (_actor: unknown, _on: boolean) => null;
+export const ammoOf = (_item: unknown) => null;
+export const setAmmoOf = async (_item: unknown, _ammoId: string) => false;
+
+/** Hidden: dnd5e's Hiding status (midi's Hide) */
+export function sneakingOf(token: TokenDocument.Implementation | null | undefined): boolean | null {
+  return token?.actor ? token.actor.statuses.has("hiding") : null;
+}
+
+export const climbOf = (_token: unknown) => null;
+export const climbEntriesOf = (_token: unknown) => [] as Entry[];
+
+/** Hide (midi's interaction), or stop hiding */
+export async function toggleSneak(token: TokenDocument.Implementation | null | undefined) {
+  const api = midi();
+  if (!api || !token?.actor) return null;
+  if (token.actor.statuses.has("hiding")) {
+    await token.actor.toggleStatusEffect("hiding", { active: false });
+    return { hidden: false };
+  }
+  const result = await api.interactions.run("midi-qol.hide", token);
+  return { hidden: token.actor.statuses.has("hiding"), ...(result.reason ? { reason: result.reason } : {}) };
+}
+
+export const GROUP_ROLL_PROMPT_HOOK = "midi-hud.groupRollPrompt";
+export const GROUP_ROLL_HOOK = "midi-hud.groupRoll";
+export const rollMode = (_actor: unknown, _request: unknown) => null;
+export const isGroupRollResult = (_message: unknown) => false;
+export const rollBreakdown = (_actor: unknown, _request: unknown) => null;
+
+/** midi's request core announces a request started and settled */
+export const AWAITING_HOOK = "midi-qol.requestSettled";
+export const AWAITING_HOOKS = ["midi-qol.requestStarted", "midi-qol.requestSettled"];
+
+/** Who the table waits on: midi's held requests */
+export function awaitingOf(): { id: string, token: string | null, actor: string | null, userName: string, kind: string, shown: string }[] {
+  const api = midi();
+  if (!api) return [];
+  return api.requests.held().filter(r => r.pending).map(r => {
+    const user = r.spec.userId ? game.users?.get(r.spec.userId) : undefined;
+    const actor = r.spec.actorUuid ? fromUuidSync(r.spec.actorUuid) as Actor.Implementation | null : null;
+    return { id: r.id, token: actor ? midi()?.tokenFor(actor)?.uuid ?? null : null, actor: r.spec.actorUuid ?? null,
+      userName: user?.name ?? "", kind: r.spec.kind, shown: `${user?.name ?? "?"}: ${actor?.name ?? r.spec.kind}` };
+  });
+}

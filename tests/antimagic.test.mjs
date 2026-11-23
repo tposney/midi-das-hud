@@ -1,43 +1,24 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { useFromBar } from "../src/adapter/engine.mjs";
+import { describe, it, expect, vi } from "vitest";
+import { useFromBar } from "../src/adapter/engine.ts";
 
 /**
- * §65 : un sort lancé depuis la barre passe par le moteur (`api.antimagic.use`) — dans un champ antimagie, dnd5e le refuse sans hook,
- * le moteur propose « le faire quand même » et prévient le MJ. Sans ce moteur (en veille, trop ancien), dnd5e tel quel.
+ * midi-hud: a use from the bar is dnd5e's use (activity.use / item.use), which midi-qol runs as a workflow, with the same
+ * arguments. (DAS's engine routed spells in an antimagic field through api.antimagic.use; dnd5e 6.1 itself and midi now
+ * handle antimagic.)
  */
-describe("§65 : barre et champ antimagie", () => {
-  let api;
-  const setEngine = (active, extra={}) => {
-    api = { active, ...extra };
-    globalThis.game = { modules: { get: id => (id === "dnd5e-combat" ? { active: true, api } : undefined) } };
-  };
+describe("using from the bar", () => {
   const subject = () => ({ use: vi.fn(async () => "dnd5e") });
 
-  beforeEach(() => setEngine(true));
-  afterEach(() => { delete globalThis.game; });
-
-  it("moteur actif avec api.antimagic.use : tout passe par lui, mêmes arguments", async () => {
-    const use = vi.fn(async () => "moteur");
-    setEngine(true, { antimagic: { use } });
+  it("passes the usage, dialog and message to dnd5e's use", async () => {
     const activity = subject();
     const usage = { event: null, spell: { slot: "spell3" } };
-    expect(await useFromBar(activity, usage, { configure: false })).toBe("moteur");
-    expect(use).toHaveBeenCalledWith(activity, usage, { configure: false }, {});
-    expect(activity.use).not.toHaveBeenCalled();
+    expect(await useFromBar(activity, usage, { configure: false })).toBe("dnd5e");
+    expect(activity.use).toHaveBeenCalledWith(usage, { configure: false }, {});
   });
 
-  it("moteur sans api.antimagic (plus ancien) : dnd5e directement", async () => {
-    const activity = subject();
-    expect(await useFromBar(activity, { event: null })).toBe("dnd5e");
-    expect(activity.use).toHaveBeenCalledWith({ event: null }, {}, {});
-  });
-
-  it("moteur en veille : dnd5e directement, même si l'API existe", async () => {
-    const use = vi.fn();
-    setEngine(false, { antimagic: { use } });
+  it("an item's use with no usage given", async () => {
     const item = subject();
-    await useFromBar(item, { event: null });
-    expect(use).not.toHaveBeenCalled();
-    expect(item.use).toHaveBeenCalled();
+    await useFromBar(item);
+    expect(item.use).toHaveBeenCalledWith({}, {}, {});
   });
 });

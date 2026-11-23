@@ -3,7 +3,7 @@
  */
 import { Frieze } from "../apps/frieze.mjs";
 import { route } from "./router.mjs";
-import { AWAITING_HOOK } from "../adapter/engine.mjs";
+import { AWAITING_HOOKS } from "../adapter/engine.js";
 import { setting } from "../shared.mjs";
 import { autoSelectsTurn } from "../core/select.mjs";
 
@@ -59,5 +59,5 @@ export function registerFrieze() {
   route("combatTurnChange", "frieze-select", selectCurrent);
   route("hoverToken", "frieze", (token, hovered) => frieze?.onTokenHover(token, hovered));
   // Issue #35 : qui la table attend (moteur §381) — le sablier seul, sans redessin.
-  route(AWAITING_HOOK, "frieze: awaiting", () => frieze?.markAwaited());
+  for ( const hook of AWAITING_HOOKS ) route(hook, "frieze: awaiting", () => frieze?.markAwaited());
 }

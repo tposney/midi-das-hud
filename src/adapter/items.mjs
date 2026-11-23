@@ -12,7 +12,7 @@
  * Actions de base du moteur : items portant flags["dnd5e-combat"].basicAction (SPEC §4.1).
  */
 import { reasonsFor, upcastOptions } from "../core/cells.mjs";
-import { cellStateOf, movableZoneOf, carriedLightOf } from "./engine.mjs";
+import { cellStateOf, movableZoneOf, carriedLightOf } from "./engine.js";
 
 const TIMED = ["action", "bonus", "reaction"];
 

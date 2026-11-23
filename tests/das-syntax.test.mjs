@@ -188,6 +188,8 @@ describe("imports relatifs du module", () => {
       for ( const m of specs ) {
         const target = resolve(dirname(file), m[1]);
         if ( existsSync(target) ) continue;
+        // midi-hud: a ".js" specifier names the TypeScript file (the bundler's and tsc's convention)
+        if ( target.endsWith(".js") && existsSync(target.replace(/\.js$/, ".ts")) ) continue;
         if ( excepted(`imports:${rel(file)} → ${m[1]}`) ) continue;
         missing.push(`src/${rel(file)}:${lineOf(code, m.index + m[0].lastIndexOf(m[1]))} — « ${m[1]} » n'existe pas → corriger le chemin ou créer le fichier`
           + ` (exception : "imports:${rel(file)} → ${m[1]}")`);

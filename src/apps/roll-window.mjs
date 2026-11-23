@@ -19,11 +19,11 @@
  */
 import { loc } from "../shared.mjs";
 import { bonusRange, rangeText, diceShown, effectiveMode } from "../core/roll-window.mjs";
-import { rollBreakdown, rollMode } from "../adapter/engine.mjs";
+import { rollBreakdown, rollMode } from "../adapter/engine.js";
 import { stillSrc } from "../adapter/media.mjs";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
-const ASSETS = "modules/darsh-dnd-ui/assets/roll";
+const ASSETS = "modules/midi-hud/assets/roll";
 /** Les images du cadre, une par emplacement (WebP, double résolution) ; `d20` : la face du d20 du médaillon. */
 export const SKIN_SLOTS = Object.freeze(["medallion", "tile", "tile-active", "banner", "button", "d20"]);
 const ABILITY_ICONS = { str: "fa-hand-fist", dex: "fa-feather", con: "fa-heart-pulse", int: "fa-brain", wis: "fa-eye", cha: "fa-masks-theater" };

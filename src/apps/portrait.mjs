@@ -8,7 +8,7 @@
  */
 import { veilFor, changeOf } from "../core/health.mjs";
 import { healthOf, deathSavesOf, isDead, portraitImage, healthPolicyFor, sideOf } from "../adapter/actor.mjs";
-import { wardsOf, climbOf } from "../adapter/engine.mjs";
+import { wardsOf, climbOf } from "../adapter/engine.js";
 import { setStill } from "../adapter/media.mjs";
 import { climbBadge } from "../core/climb.mjs";
 import { loc, setting } from "../shared.mjs";

@@ -1,4 +1,4 @@
-export const MODULE_ID = "darsh-dnd-ui";
+export const MODULE_ID = "midi-hud";
 
 /** Réglages de taille, un par composant (Frise, Groupe, Barre). */
 export const SCALE_KEYS = Object.freeze(["scaleFrieze", "scaleParty", "scaleBar"]);

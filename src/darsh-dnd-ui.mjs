@@ -17,7 +17,8 @@ import { registerFrieze, startFrieze, getFrieze } from "./runtime/frieze.mjs";
 import { registerParty, startParty, getParty } from "./runtime/party.mjs";
 import { registerCanvas, setupCanvas } from "./runtime/canvas.mjs";
 import { route, listRoutes } from "./runtime/router.mjs";
-import { engineActive, engineReason } from "./adapter/engine.mjs";
+import { engineActive, engineReason } from "./adapter/engine.js";
+import { midi } from "./adapter/midi-api.js";
 import { Portrait } from "./apps/portrait.mjs";
 import { PortraitPreview } from "./apps/preview.mjs";
 import { registerTheme, startTheme } from "./runtime/theme.mjs";
@@ -239,6 +240,8 @@ Hooks.once("ready", async () => {
   startFrieze();
   startParty();
   startBar();
+  // midi's HUD registry: the bar is "Midi-QOL HUD" there
+  midi()?.hud.register("midi-hud.bar", { label: "Midi-QOL HUD", show: () => getBar()?.scheduleRender(), hide: () => {} });
   startDisplay();
   applyScale();   // puis chaque composant, à sa propre taille
   applyHotbarSetting();

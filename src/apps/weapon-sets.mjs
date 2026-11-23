@@ -9,7 +9,7 @@
  */
 import { MODULE_ID, loc } from "../shared.mjs";
 import { resolveRef, isTwoHanded, weaponSetCandidates } from "../adapter/items.mjs";
-import { carriedLightOf } from "../adapter/engine.mjs";
+import { carriedLightOf } from "../adapter/engine.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));

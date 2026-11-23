@@ -8,7 +8,7 @@
 import { MODULE_ID } from "../shared.mjs";
 import { route } from "./router.mjs";
 import { RollWindow, OPEN_WINDOWS } from "../apps/roll-window.mjs";
-import { GROUP_ROLL_PROMPT_HOOK, isGroupRollResult } from "../adapter/engine.mjs";
+import { GROUP_ROLL_PROMPT_HOOK, isGroupRollResult } from "../adapter/engine.js";
 
 export function registerRollWindow() {
   // Une fenêtre à la fois : une demande qui arrive pendant qu'une autre est ouverte attend sa fermeture (vu en jeu : deux demandes au même
