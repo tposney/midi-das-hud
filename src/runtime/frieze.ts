@@ -1,5 +1,5 @@
 /**
- * Branchement de la Frise sur les hooks du cœur (SPEC §4.3).
+ * Hooks the strip up to core hooks.
  */
 import { Frieze } from "../apps/frieze.js";
 import { route } from "./router.js";
@@ -13,18 +13,18 @@ export function getFrieze() {
   return frieze;
 }
 
-/** Au ready : crée la Frise. */
+/** On ready: creates the strip. */
 export function startFrieze() {
   frieze = new Frieze();
   void frieze.render({ force: true });
 }
 
 /**
- * « Sélectionner le combattant actif » : à chaque changement de tour (`combatTurnChange`, émis sur tous les clients au début du
- * combat comme à chaque tour, client/documents/combat.mjs:888), le token dont c'est le tour est contrôlé et la vue recentrée sur
- * lui (`Canvas#animatePan`, comme un clic sur son portrait). Un joueur : sa case `friezeAutoSelect`, seulement le sien. Le MJ
- * (§48) : réglage de monde `friezeAutoSelectGM` — aucun, PNJ seulement (`Combatant#isNPC` du cœur : sans joueur propriétaire,
- * client/documents/combatant.mjs:64), tous. Rien si le token n'est pas sur la scène affichée.
+ * "Select the active combatant": at each turn change (`combatTurnChange`, fired on all clients at combat start
+ * and every turn, client/documents/combat.mjs:888), the token whose turn it is is controlled and the view centred on
+ * it (`Canvas#animatePan`, like clicking its portrait). A player: their `friezeAutoSelect` checkbox, their own only. The GM:
+ * world setting `friezeAutoSelectGM` — none, NPCs only (core's `Combatant#isNPC`: no player owner,
+ * client/documents/combatant.mjs:64), all. Nothing if the token isn't on the viewed scene.
  * @param {Combat} combat
  */
 function selectCurrent(combat) {
@@ -45,7 +45,7 @@ export function registerFrieze() {
     "createCombatant", "updateCombatant", "deleteCombatant", "canvasReady"
   ] ) route(hook, "frieze", redraw);
 
-  // Nom, image, disposition d'un token ; effets (pastille d'état) : redessin léger.
+  // A token's name, image, disposition; effects (status pip): light redraw.
   route("updateToken", "frieze", (token, changes) => {
     if ( ["name", "texture", "disposition", "displayName", "hidden"].some(k => k in changes) ) redraw();
   });
@@ -56,6 +56,6 @@ export function registerFrieze() {
   route("combatStart", "frieze-initiative", combat => frieze?.announceInitiative(combat));
   route("combatTurnChange", "frieze-select", selectCurrent);
   route("hoverToken", "frieze", (token, hovered) => frieze?.onTokenHover(token, hovered));
-  // Issue #35 : qui la table attend (moteur §381) — le sablier seul, sans redessin.
+  // Who the table is waiting for: the hourglass only, no redraw.
   for ( const hook of AWAITING_HOOKS ) route(hook, "frieze: awaiting", () => frieze?.markAwaited());
 }

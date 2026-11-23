@@ -1,25 +1,25 @@
 /**
- * Thèmes de couleurs du HUD (SPEC §45) : pur, testable hors du jeu.
+ * HUD colour themes: pure, testable outside the game.
  *
- * Toute couleur du CSS passe par une variable `--ddu-<clé>` (styles/darsh-dnd-ui.css) ; un thème donne une valeur à tout ou
- * partie de ces clés, le reste garde sa valeur par défaut — celle du CSS, l'aspect BG3. Les transparences dérivées (puits,
- * ombres, reflets dorés) sont tirées des couleurs de base par `color-mix` dans le CSS : changer `well` assombrit tous les puits.
+ * Every CSS colour goes through a `--ddu-<key>` variable (styles/darsh-dnd-ui.css); a theme sets some or all of these
+ * keys, the rest keep their default (the CSS's, the BG3 look). Derived transparencies (wells, shadows, gold glints) come
+ * from the base colours via `color-mix` in the CSS: changing `well` darkens every well.
  *
- * Une couleur se stocke en chaîne CSS : `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()` ou `rgba()`.
+ * A colour is stored as a CSS string: `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()` or `rgba()`.
  */
 
-/** Les groupes de l'éditeur, dans l'ordre. */
+/** The editor's groups, in order. */
 export const GROUPS = Object.freeze(["frames", "text", "economy", "health", "sides", "buttons", "states"]);
 
 /**
- * Les couleurs du HUD : clé (`--ddu-<clé>`), groupe, valeur par défaut (celle du CSS : `tests/themes.test.mjs` le vérifie),
- * et `main` pour celles que l'éditeur montre d'emblée (les autres sous « Avancé »).
+ * The HUD colours: key (`--ddu-<key>`), group, default (the CSS's: `tests/themes.test.mjs` checks it),
+ * and `main` for those the editor shows up front (the others under "Advanced").
  */
 /** A colour of the theme: its CSS variable key, its group in the editor, default, and whether the editor shows it first (main) */
 export interface ThemeToken { key: string, group: string, default: string, main?: boolean }
 
 export const TOKENS: readonly ThemeToken[] = Object.freeze([
-  // Cadres et fonds
+  // Frames and backgrounds
   { key: "bg", group: "frames", default: "rgba(18, 12, 10, 0.88)", main: true },
   { key: "panel-top", group: "frames", default: "rgba(40, 18, 16, 0.94)", main: true },
   { key: "panel-bottom", group: "frames", default: "rgba(22, 10, 9, 0.96)", main: true },
@@ -31,14 +31,14 @@ export const TOKENS: readonly ThemeToken[] = Object.freeze([
   { key: "glint", group: "frames", default: "#fff" },
   { key: "chip", group: "frames", default: "rgba(20, 14, 8, 0.85)" },
   { key: "toggle", group: "frames", default: "rgba(10, 8, 6, 0.75)" },
-  // Texte
+  // Text
   { key: "text", group: "text", default: "#f2e8d5", main: true },
   { key: "text-strong", group: "text", default: "#fff" },
   { key: "text-on-image", group: "text", default: "#f2e8d5" },
   { key: "icon", group: "text", default: "#e8e2d6" },
   { key: "reason", group: "text", default: "#ff7a6e" },
   { key: "magic-text", group: "text", default: "#cf9bff" },
-  // Économie d'action
+  // Action economy
   { key: "action", group: "economy", default: "#3fae4a", main: true },
   { key: "bonus", group: "economy", default: "#e5822a", main: true },
   { key: "reaction", group: "economy", default: "#d9569b", main: true },
@@ -46,7 +46,7 @@ export const TOKENS: readonly ThemeToken[] = Object.freeze([
   { key: "pact", group: "economy", default: "#6a3aa8" },
   { key: "cantrip", group: "economy", default: "#34c6c9", main: true },
   { key: "movement", group: "economy", default: "#e0b43c", main: true },
-  // Santé
+  // Health
   { key: "hurt", group: "health", default: "rgba(170, 16, 24, 0.58)", main: true },
   { key: "heal", group: "health", default: "rgba(70, 200, 90, 0.55)", main: true },
   { key: "temp", group: "health", default: "#4ea3e0", main: true },
@@ -56,16 +56,16 @@ export const TOKENS: readonly ThemeToken[] = Object.freeze([
   { key: "ward-hi", group: "health", default: "#6cc2ff" },
   { key: "ward-lo", group: "health", default: "#1d5f9e" },
   { key: "ward-glow", group: "health", default: "rgba(80, 170, 255, 0.8)" },
-  // Camps et tour
+  // Sides and turn
   { key: "side-friendly", group: "sides", default: "#d8d4cc", main: true },
   { key: "side-neutral", group: "sides", default: "#d9c46a", main: true },
   { key: "side-hostile", group: "sides", default: "#b3232b", main: true },
   { key: "side-secret", group: "sides", default: "#8a5bbd", main: true },
   { key: "active", group: "sides", default: "#36c9d6", main: true },
   { key: "hand", group: "sides", default: "#f0d060" },
-  // Issue #35 : le filet du sablier de qui la table attend (blanc, comme le sablier du moteur ; pas de rose : demande de l'utilisateur).
+  // The hourglass outline on whoever the table is waiting for (white, like the engine's hourglass; not pink).
   { key: "awaiting", group: "sides", default: "#ffffff" },
-  // Boutons, onglets, séparateurs
+  // Buttons, tabs, separators
   { key: "button", group: "buttons", default: "#1a120c", main: true },
   { key: "button-hover", group: "buttons", default: "#2b1d12" },
   { key: "button-danger", group: "buttons", default: "#300" },
@@ -81,7 +81,7 @@ export const TOKENS: readonly ThemeToken[] = Object.freeze([
   { key: "rest-lo", group: "buttons", default: "#21130a" },
   { key: "d20-hi", group: "buttons", default: "#2a3a52" },
   { key: "d20-lo", group: "buttons", default: "#101820" },
-  // États et effets
+  // Conditions and effects
   { key: "concentration", group: "states", default: "#9fd8ff", main: true },
   { key: "magic", group: "states", default: "#b25cff", main: true },
   { key: "flame", group: "states", default: "#ffb347" },
@@ -98,17 +98,17 @@ export const TOKEN_KEYS = Object.freeze(TOKENS.map(t => t.key));
 const KEYS = new Set<string>(TOKEN_KEYS);
 
 /**
- * Les thèmes livrés. Noms libres de droits (décision utilisateur, 2026-10-13) : aucun nom de produit. Un thème ne donne que ce
- * qu'il change ; BG3 ne change rien (les valeurs par défaut du CSS).
- *   gothic          inspiré des journaux d'un module d'horreur gothique : noir, puis fuchsia, puis vert fluo
- *   parchment       inspiré d'un manuel du joueur en version claire : parchemin, rouge sombre, or saturé
- *   parchment-dark  le même en version d'ombre : gris bleuté, or pâle, bordeaux
+ * The bundled themes. Royalty-free names: no product names. A theme sets only what it changes; BG3 changes nothing
+ * (the CSS defaults).
+ *   gothic          inspired by a gothic horror module's journals: black, then fuchsia, then neon green
+ *   parchment       inspired by a light player's handbook: parchment, dark red, saturated gold
+ *   parchment-dark  the same in a dark version: bluish grey, pale gold, burgundy
  */
 export const PRESETS = Object.freeze({
   bg3: Object.freeze({}),
-  // Hiérarchie de la DA (décision utilisateur, 2026-10-13) : noir > fuchsia > vert fluo. Le noir pour les fonds, le fuchsia pour les
-  // cadres et ce qui est magique, le vert fluo en accent (tour en cours, action, déplacement, soin, concentration). Bonus, emplacements
-  // et hostiles gardent leur teinte de jeu.
+  // Art direction hierarchy: black > fuchsia > neon green. Black for backgrounds, fuchsia for frames and anything
+  // magical, neon green as accent (current turn, action, movement, healing, concentration). Bonus, slots and hostiles
+  // keep their game colours.
   gothic: Object.freeze({
     "bg": "rgba(8, 6, 8, 0.92)", "panel-top": "rgba(22, 12, 18, 0.95)", "panel-bottom": "rgba(6, 4, 6, 0.97)",
     "grid": "rgba(6, 4, 6, 0.86)", "chip": "rgba(10, 6, 9, 0.88)", "toggle": "rgba(8, 5, 7, 0.82)",
@@ -165,7 +165,7 @@ export const PRESET_IDS = Object.freeze(Object.keys(PRESETS));
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const RGB = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(0|1|0?\.\d+|1\.0+))?\s*\)$/i;
 
-/** Une couleur que le thème accepte (pas de nom CSS, pas d'expression : rien d'autre ne peut entrer dans le style). */
+/** A colour the theme accepts (no CSS names, no expressions: nothing else can get into the style). */
 export function isColor(value) {
   if ( typeof value !== "string" ) return false;
   const v = value.trim();
@@ -174,7 +174,7 @@ export function isColor(value) {
   return !!m && [m[1], m[2], m[3]].every(n => Number(n) <= 255);
 }
 
-/** `[r, g, b, a]` (0–255, alpha 0–1) d'une couleur acceptée. */
+/** `[r, g, b, a]` (0–255, alpha 0–1) of an accepted colour. */
 export function parseColor(value) {
   const v = String(value).trim();
   if ( HEX.test(v) ) {
@@ -188,14 +188,14 @@ export function parseColor(value) {
   return [Number(m[1]), Number(m[2]), Number(m[3]), (m[4] === undefined) ? 1 : Number(m[4])];
 }
 
-/** Pour l'éditeur : `{ hex: "#rrggbb", alpha: 0–100 }`. */
+/** For the editor: `{ hex: "#rrggbb", alpha: 0–100 }`. */
 export function splitColor(value) {
   const [r, g, b, a] = parseColor(value) ?? [0, 0, 0, 1];
   const hex = `#${[r, g, b].map(n => n.toString(16).padStart(2, "0")).join("")}`;
   return { hex, alpha: Math.round(a * 100) };
 }
 
-/** L'inverse : `#rrggbb`, ou `rgba()` si la couleur est translucide. */
+/** The reverse: `#rrggbb`, or `rgba()` if the colour is translucent. */
 export function joinColor(hex, alpha=100) {
   const [r, g, b] = parseColor(hex) ?? [0, 0, 0];
   const a = Math.min(100, Math.max(0, Number(alpha) || 0));
@@ -203,7 +203,7 @@ export function joinColor(hex, alpha=100) {
   return `rgba(${r}, ${g}, ${b}, ${a / 100})`;
 }
 
-/** Les couleurs d'un thème, nettoyées : clés connues, valeurs acceptées. Rend `{ colors, rejected }`. */
+/** A theme's colours, cleaned: known keys, accepted values. Returns `{ colors, rejected }`. */
 export function cleanColors(colors) {
   const out: Record<string, string> = {};
   const rejected: string[] = [];
@@ -214,12 +214,12 @@ export function cleanColors(colors) {
   return { colors: out, rejected };
 }
 
-/** Toutes les couleurs d'un thème : défauts, puis celles du thème. */
+/** All of a theme's colours: defaults, then the theme's. */
 export function fullColors(colors={}) {
   return Object.fromEntries(TOKENS.map(t => [t.key, colors[t.key] ?? t.default]));
 }
 
-/** Les couleurs qui diffèrent des défauts (ce qu'on enregistre). */
+/** The colours that differ from the defaults (what is saved). */
 export function diffColors(colors={}) {
   const defaults = Object.fromEntries(TOKENS.map(t => [t.key, t.default]));
   return Object.fromEntries(Object.entries(colors).filter(([k, v]) => KEYS.has(k) && (normalize(v) !== normalize(defaults[k]))));
@@ -233,14 +233,14 @@ const normalize = v => JSON.stringify(parseColor(v));
 
 export const EXPORT_FORMAT = "darsh-dnd-ui-theme";
 
-/** Le fichier d'export d'un thème. */
+/** A theme's export file. */
 export function exportTheme({ name, colors }) {
   return { format: EXPORT_FORMAT, version: 1, name: String(name ?? "").trim() || "Theme", colors: diffColors(colors) };
 }
 
 /**
- * Lit un fichier de thème (objet déjà analysé). Rend `{ name, colors, rejected }`, ou lève une Error en anglais si ce n'est pas
- * un thème de ce module.
+ * Reads a theme file (already parsed object). Returns `{ name, colors, rejected }`, or throws an English Error if it isn't
+ * a theme of this module.
  */
 export function importTheme(data) {
   if ( !data || (typeof data !== "object") || (data.format !== EXPORT_FORMAT) ) throw new Error("not a darsh-dnd-ui theme file");
@@ -250,14 +250,13 @@ export function importTheme(data) {
 }
 
 /* -------------------------------------------- */
-/*  Choix du thème en vigueur                    */
+/*  Choosing the active theme                    */
 /* -------------------------------------------- */
 
 /**
- * Le thème en vigueur pour un utilisateur. `choice` (réglage utilisateur) : "" = celui de la table, un id de thème livré,
- * `custom:<id>` = un thème personnel, `custom:world:<id>` = un thème de la table. `worldChoice` : le thème de la table (id
- * livré, ou `custom:<id>` d'un thème de la bibliothèque de la table). Rend `{ id, colors }` ; un choix inconnu retombe sur
- * celui de la table, puis sur BG3.
+ * A user's active theme. `choice` (user setting): "" = the table's, a bundled theme id, `custom:<id>` = a personal
+ * theme, `custom:world:<id>` = a table theme. `worldChoice`: the table's theme (bundled id, or `custom:<id>` of a theme
+ * in the table's library). Returns `{ id, colors }`; an unknown choice falls back to the table's, then to BG3.
  * @param {{ choice: string, worldChoice: string, library: object[], worldLibrary: object[] }} state
  */
 export function activeTheme({ choice="", worldChoice="bg3", library=[], worldLibrary=[] }:

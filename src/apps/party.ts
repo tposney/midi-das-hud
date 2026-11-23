@@ -1,10 +1,10 @@
 /**
- * Le Groupe : colonne de portraits des personnages sur le côté (SPEC §6).
- * Composant DOM en position fixe (voir #place).
+ * The party: column of character portraits at the side.
+ * Fixed-position DOM component (see #place).
  *
- * Par membre : portrait carte (voile, PV), couronne sur le personnage contrôlé, épées croisées s'il est
- * au combat, colonne d'effets à droite (concentration d'abord), main levée, inspiration, liseré du joueur.
- * Ses compagnons et invocations suivent, en petit. Les portraits sont gardés d'un rendu à l'autre.
+ * Per member: card portrait (veil, HP), crown on the controlled character, crossed swords if in combat,
+ * effects column on the right (concentration first), raised hand, inspiration, player-colour border.
+ * Their companions and summons follow, smaller. Portraits are kept between renders.
  */
 import { Portrait } from "./portrait.js";
 
@@ -38,7 +38,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
 
   constructor(options = {}) {
     super(options);
-    /** @type {Map<string, Portrait>} clé : "a:<actorId>" ou "t:<tokenId>" */
+    /** @type {Map<string, Portrait>} key: "a:<actorId>" or "t:<tokenId>" */
     this.portraits = new Map();
     this.highlighted = null;
     this.dragId = null;
@@ -57,9 +57,9 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   }
 
   /**
-   * Position fixe, centrée verticalement. À gauche : **collée au bord de l'écran** (demande de l'utilisateur,
-   * 2026-09-27), sauf si elle chevaucherait les outils de scène (le MJ en a une longue colonne) : elle se met
-   * alors à côté d'eux, sur la 2e colonne de #ui-left. À droite : contre la barre latérale.
+   * Fixed position, vertically centred. On the left: **against the screen edge**, unless it would overlap the
+   * scene controls (the GM has a long column of them): then beside them, in #ui-left's 2nd column. On the right:
+   * against the sidebar.
    */
   #place() {
     const style = this.element.style;
@@ -72,15 +72,15 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     style.right = "";
     const height = this.element.getBoundingClientRect().height;
     const top = (window.innerHeight - height) / 2;
-    // Bas réel des outils de scène : le dernier bouton affiché, pas l'élément (qui s'étire).
+    // Actual bottom of the scene controls: the last displayed button, not the element (which stretches).
     let controlsBottom = 0;
     for ( const b of document.querySelectorAll<HTMLElement>("#scene-controls button") ) {
       const r = b.getBoundingClientRect();
       if ( r.height ) controlsBottom = Math.max(controlsBottom, r.bottom);
     }
     const players = document.getElementById("players")?.getBoundingClientRect();
-    // Réglage client « Groupe : placement » : automatique (bord si rien n'est chevauché), toujours au bord,
-    // toujours à côté des outils.
+    // Client setting "Party: placement": automatic (edge if nothing is overlapped), always at the edge,
+    // always beside the controls.
     const placement = setting("partyPlacement");
     const clear = placement === "edge" ? true : placement === "beside" ? false
       : (top > controlsBottom + 8) && (!players?.height || (top + height < players.top - 8));
@@ -92,7 +92,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     this.element.classList.toggle("ddu-party--edge", clear);
   }
 
-  /** Changement de côté : redessinée de l'autre côté (#place) */
+  /** Side change: redrawn on the other side (#place) */
   reattach() {
     void this.render();
   }
@@ -113,7 +113,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
       setting("partyOrder") ?? [], mine?.id ?? null);
     const current = currentActor();
 
-    // Construire la liste des entrées (membres puis leurs compagnons) avant de réutiliser les portraits.
+    // Build the entry list (members, then their companions) before reusing the portraits.
     const entries: { key: string, actor: Actor.Implementation, token: TokenDocument.Implementation | null, companion: boolean, of?: Actor.Implementation }[] = [];
     for ( const { actor } of ordered ) {
       entries.push({ key: `a:${actor.id}`, actor, token: null, companion: false });
@@ -129,7 +129,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     }
 
     if ( !entries.length ) return [];
-    // Bouton en tête de colonne : replier le Groupe (seul le bouton reste) ou le déplier. Réglage client.
+    // Button at the top of the column: collapse the party (only the button remains) or expand it. Client setting.
     const collapsed = !!setting("partyCollapsed");
     this.element.classList.toggle("ddu-party--collapsed", collapsed);
     const left = setting("partyPosition") !== "right";
@@ -151,15 +151,15 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   async _onRender(context, options) {
     await super._onRender(context, options);
     this.markAwaited();
-    this.#place();    // après le dessin : la place dépend de la hauteur de la colonne
+    this.#place();    // after drawing: placement depends on the column's height
   }
 
-  /** Issue #35 : le sablier sur le portrait de qui la table attend (moteur §381), sans redessiner la colonne. */
+  /** The hourglass on the portrait of whoever the table is waiting for (from the engine), without redrawing the column. */
   markAwaited() {
     if ( this.element ) markAwaited(this.element, ".ddu-party__member", ".ddu-party__frame");
   }
 
-  /** Replacer la colonne (outils de scène changés, fenêtre redimensionnée). */
+  /** Re-place the column (scene controls changed, window resized). */
   place() {
     if ( this.element && !this.element.hidden ) this.#place();
   }
@@ -173,15 +173,15 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     li.dataset.key = key;
     li.dataset.actorId = actor.id;
     if ( token ) li.dataset.tokenId = token.id;
-    // Glisser : le MJ réordonne le groupe ; un joueur pose le token de son personnage s'il n'est pas déjà sur la scène.
-    // Jamais un compagnon ni une invocation : leur token existe déjà, le cœur en poserait un double (Lumière, 0.16.2).
+    // Drag: the GM reorders the party; a player places their character's token if it isn't on the scene yet.
+    // Never a companion or summon: their token already exists, core would place a duplicate.
     if ( game.user.isGM && !companion ) li.draggable = true;
     else if ( actor.isOwner && !companion && !tokenOnScene(actor) ) li.draggable = true;
 
     const color = ownerColor(actor);
     if ( color ) li.style.setProperty("--ddu-player", String(color));
 
-    // Combat : en combat (épées), son tour (liseré doré), déjà joué ce round.
+    // Combat: in combat (swords), their turn (gold border), already acted this round.
     const combatant = combatantOf(actor, combat);
     const index = combatant ? combat.turns.indexOf(combatant) : -1;
     li.classList.toggle("ddu-party__member--combat", !!combatant);
@@ -209,7 +209,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
         frame.insertAdjacentHTML("beforeend",
           `<i class="ddu-party__hand fa-solid fa-hand" data-tooltip="${esc(loc("Party.HandRaised"))}"></i>`);
       }
-      // Moteur §282 : le MJ voit l'étoile de chaque personnage joueur, éteinte quand il n'a pas l'Inspiration ; un clic la donne ou la retire.
+      // The GM sees each player character's star, dimmed without Inspiration; a click gives or removes it.
       const inspired = hasInspiration(actor);
       const gm = game.user.isGM && ((actor.type as string) === "character");
       if ( inspired || gm ) {
@@ -226,7 +226,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     }
     li.append(frame);
 
-    // Colonne d'effets à droite : concentration d'abord, 3 visibles + « +n ».
+    // Effects column on the right: concentration first, 3 shown + "+n".
     const { shown, rest, more } = effectColumn(effectsOf(actor), companion ? 1 : 3);
     if ( shown.length ) {
       const col = document.createElement("div");
@@ -247,7 +247,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   }
 
   /* -------------------------------------------- */
-  /*  Gestes                                      */
+  /*  Gestures                                    */
   /* -------------------------------------------- */
 
   #resolve(target) {
@@ -255,8 +255,8 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     if ( !li ) return null;
     const token = li.dataset.tokenId ? canvas.scene?.tokens.get(li.dataset.tokenId) : null;
     const actor = token?.actor ?? game.actors.get(li.dataset.actorId ?? "");
-    // `tokenOnScene` rend déjà un TokenDocument (`getActiveTokens(false, true)`) : avant la 0.9.0 on en lisait `.document`,
-    // donc rien — le portrait d'un personnage n'avait ni sélection au clic, ni « Cibler », ni « Signaler ».
+    // `tokenOnScene` already returns a TokenDocument (`getActiveTokens(false, true)`): reading its `.document` gave nothing,
+    // so a character's portrait had no click selection, "Target" or "Ping".
     return actor ? { li, actor, token: token ?? tokenOnScene(actor) ?? null } : null;
   }
 
@@ -281,8 +281,8 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     el.addEventListener("pointerover", event => this.#onHover(event, true), { passive: true });
     el.addEventListener("pointerout", event => this.#onHover(event, false), { passive: true });
 
-    // Glisser : sur le canevas, le cœur pose le token de l'acteur (données Actor) ; dans la colonne,
-    // le MJ réordonne le groupe.
+    // Drag: onto the canvas, core places the actor's token (Actor data); within the column,
+    // the GM reorders the party.
     el.addEventListener("dragstart", event => {
       const r = this.#resolve(event.target);
       if ( !r ) return;
@@ -320,7 +320,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     }
   }
 
-  /** Survol d'un token sur le canevas : surligner son portrait. */
+  /** Hovering a token on the canvas: highlight its portrait. */
   onTokenHover(token, hovered) {
     const actorId = token.actor?.id;
     for ( const li of this.element.querySelectorAll<HTMLElement>(".ddu-party__member") ) {
@@ -410,11 +410,11 @@ export class Party extends foundry.applications.api.ApplicationV2 {
       }
     ];
     const menu = new foundry.applications.ux.ContextMenu(this.element, ".ddu-party__member", base, { jQuery: false, fixed: true });
-    // SPEC §6.4 (0.9.0) : sous les entrées du portrait, celles du menu contextuel du moteur pour ce token — ce que le
-    // token en main peut en faire (suivre, échanger, observer…), sans avoir à le chercher sur la carte. Relues à
-    // chaque ouverture : `onOpen` passe avant le rendu du menu (applications/ux/context-menu.mjs:599).
+    // Below the portrait's entries, the engine's context menu entries for this token: what the controlled token can do
+    // with it (follow, swap, observe…) without finding it on the map. Re-read on each opening: `onOpen` runs before the
+    // menu renders (applications/ux/context-menu.mjs:599).
     menu.onOpen = target => {
-      // Le moteur propose aussi « Donner / Retirer l'Inspiration héroïque » au MJ : celles du portrait suffisent.
+      // The engine also offers the GM "Give / Remove Heroic Inspiration": the portrait's entries suffice.
       const own = new Set(["DND5ECOMBAT.Heroique.MenuDonner", "DND5ECOMBAT.Heroique.MenuRetirer"].map(k => game.i18n.localize(k)));
       const extra = tokenMenuOf(resolve(target)?.token).filter(entry => !own.has(entry.label)).map(entry => ({
         label: entry.label, icon: `<i class="${foundry.utils.escapeHTML(entry.icon ?? "")}"></i>`, group: "engine",

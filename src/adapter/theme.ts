@@ -1,12 +1,12 @@
 /**
- * Thèmes de couleurs (SPEC §45) : lecture et écriture des réglages, application des variables `--ddu-*` sur la racine.
+ * Colour themes: reading and writing the settings, applying the `--ddu-*` variables on the root.
  *
- * Réglages :
- *   themeWorld          (monde)       le thème de la table : un id livré, ou `custom:<id>` d'un thème de `themeWorldLibrary`
- *   themeWorldLibrary   (monde)       les thèmes que le MJ a partagés avec la table : `[{ id, name, colors }]`
- *   theme               (utilisateur) le choix de chacun : "" = celui de la table, un id livré, ou `custom:<id>`
- *   themeLibrary        (utilisateur) les thèmes personnels : `[{ id, name, colors }]`
- * Portée « user » (common/constants.mjs, SETTING_SCOPES.USER) : enregistrée sur le serveur, suit l'utilisateur d'un poste à l'autre.
+ * Settings:
+ *   themeWorld          (world)  the table's theme: a built-in id, or `custom:<id>` of a theme in `themeWorldLibrary`
+ *   themeWorldLibrary   (world)  the themes the GM shared with the table: `[{ id, name, colors }]`
+ *   theme               (user)   each user's choice: "" = the table's, a built-in id, or `custom:<id>`
+ *   themeLibrary        (user)   personal themes: `[{ id, name, colors }]`
+ * "user" scope (common/constants.mjs, SETTING_SCOPES.USER): stored on the server, follows the user across machines.
  */
 import { MODULE_ID, setting } from "../shared.js";
 
@@ -19,7 +19,7 @@ const get = <K extends "theme" | "themeWorld" | LibraryKey>(key: K) => setting(k
 const set = (key: "theme" | "themeWorld" | LibraryKey, value: unknown) => game.settings.set(MODULE_ID, key, value as never);
 const list = (key: LibraryKey): SavedTheme[] => { const value = get(key); return Array.isArray(value) ? value : []; };
 
-/** Ce que l'utilisateur voit : choix, thème de la table, bibliothèques. */
+/** What the user sees: choice, table theme, libraries. */
 export function themeState() {
   return {
     choice: get("theme") ?? "", worldChoice: get("themeWorld") || "bg3",
@@ -27,10 +27,10 @@ export function themeState() {
   };
 }
 
-/** Le thème en vigueur pour cet utilisateur : `{ id, colors }`. */
+/** The theme in force for this user: `{ id, colors }`. */
 export const currentTheme = () => activeTheme(themeState());
 
-/** Pose ces couleurs sur la racine (les autres reprennent la valeur du CSS). Rien n'est enregistré. */
+/** Sets these colours on the root (the others revert to the CSS value). Nothing is saved. */
 export function paintColors(colors={}) {
   const style = document.documentElement.style;
   for ( const { key } of TOKENS ) {
@@ -40,18 +40,18 @@ export function paintColors(colors={}) {
   }
 }
 
-/** Applique le thème en vigueur. */
+/** Applies the theme in force. */
 export function applyTheme() {
   paintColors(currentTheme().colors);
 }
 
-/** Choisit le thème de cet utilisateur ("" : celui de la table). */
+/** Chooses this user's theme ("": the table's). */
 export const chooseTheme = id => set("theme", id ?? "");
 
-/** Le MJ choisit le thème de la table. */
+/** The GM chooses the table's theme. */
 export const chooseWorldTheme = id => set("themeWorld", id || "bg3");
 
-/** Enregistre un thème personnel (nouveau, ou remplacé s'il a cet id). Rend son id `custom:<id>`. */
+/** Saves a personal theme (new, or replacing the one with this id). Returns its id `custom:<id>`. */
 export async function saveCustomTheme({ id=null, name, colors }: { id?: string | null, name: string, colors: Record<string, string> }, { world=false }: { world?: boolean } = {}) {
   const key = world ? "themeWorldLibrary" : "themeLibrary";
   const library = list(key).filter(t => t?.id !== id);
@@ -60,7 +60,7 @@ export async function saveCustomTheme({ id=null, name, colors }: { id?: string |
   return `custom:${theme.id}`;
 }
 
-/** Retire un thème personnel (ou de la table) ; un choix qui le désignait revient au thème de la table. */
+/** Removes a personal (or table) theme; a choice naming it reverts to the table's theme. */
 export async function deleteCustomTheme(id, { world=false }={}) {
   const key = world ? "themeWorldLibrary" : "themeLibrary";
   await set(key, list(key).filter(t => t?.id !== id));

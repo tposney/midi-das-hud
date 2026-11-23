@@ -1,8 +1,7 @@
 /**
- * Règles d'affichage des cases de la Barre, pures (testées par Vitest) : filtres, emplacements pour la
- * surcharge, raisons d'une case grisée qui tiennent à la case elle-même. Aucune règle de jeu n'est décidée ici :
- * le tour, le budget et les états sont jugés par le moteur (adapter/engine.mjs `issuesOf`), et une case grisée
- * reste cliquable (SPEC §5.5).
+ * Pure display rules for the bar's cells (tested by Vitest): filters, slots for upcasting, and reasons a cell
+ * is greyed out that come from the cell itself. No game rule is decided here: turn, action budget and statuses
+ * are judged by the engine (adapter/engine.mjs `issuesOf`), and a greyed cell stays clickable.
  */
 
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
@@ -12,10 +11,10 @@ export function roman(n) {
 }
 
 /**
- * La case passe-t-elle le filtre choisi ?
+ * Does the cell pass the chosen filter?
  * @param {{cost?: string, spellLevel?: number|null}} cell
  * @param {null|"action"|"bonus"|"reaction"|"cantrip"|{level: number}} filter
- *   Un niveau montre les sorts de ce niveau et en dessous (BG3), sorts mineurs compris.
+ *   A level shows spells of that level and below (as BG3), cantrips included.
  */
 export function matchesFilter(cell, filter) {
   if ( !filter ) return true;
@@ -27,7 +26,7 @@ export function matchesFilter(cell, filter) {
 }
 
 /**
- * Emplacements utilisables pour lancer un sort de ce niveau (surcharge comprise), du plus bas au plus haut.
+ * Slots usable to cast a spell of this level (upcasting included), lowest first.
  * @param {{key: string, level: number, value: number, max: number}[]} slots
  */
 export function upcastOptions(slots, level) {
@@ -36,15 +35,15 @@ export function upcastOptions(slots, level) {
 }
 
 /**
- * Raisons propres à la case pour lesquelles elle est grisée (clés de traduction DDU.Reason.*). Celles du tour (pas
- * son tour, action dépensée, Neutralisé…) viennent du moteur, déjà traduites.
+ * The cell's own reasons for being greyed out (DDU.Reason.* translation keys). Turn reasons (not its turn,
+ * action spent, Incapacitated...) come from the engine, already translated.
  * @param {object} c
  * @param {{value: number, max: number}|null} [c.uses]
  * @param {number|null} [c.quantity]
  * @param {number|null} [c.spellLevel]
  * @param {boolean} [c.needsSlot]
  * @param {boolean} [c.unprepared]
- * @param {object[]} [c.slots]           Emplacements de l'acteur.
+ * @param {object[]} [c.slots]           The actor's spell slots.
  * @returns {string[]}
  */
 export function reasonsFor(c) {

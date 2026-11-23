@@ -1,5 +1,5 @@
 /**
- * Branchement de la Barre sur les hooks du cœur (SPEC §4.3).
+ * Hooks the bar up to core hooks.
  */
 import { Bar } from "../apps/bar.js";
 import { route } from "./router.js";
@@ -19,24 +19,24 @@ export function startBar() {
 }
 
 
-/** Les champs qu'un pas de marche change (`_id` est toujours là). */
-// 0.25.1 : `_movementHistory` (en combat, chaque pas porte l'historique du déplacement) et `_regions` (régions traversées) sont
-// des pas aussi — sans eux, chaque case d'une marche en combat redessinait toute la Barre (~55 ms avec trois rangées, mesuré le 2026-10-18).
+/** The fields a movement step changes (`_id` is always there). */
+// `_movementHistory` (in combat each step carries the movement history) and `_regions` (regions crossed) are steps too —
+// without them every square of a move in combat redrew the whole bar (~55 ms with three rows).
 const MOVE_KEYS = new Set(["_id", "x", "y", "elevation", "rotation", "level", "sort", "movementAction", "_movementHistory", "_regions"]);
 const onlyMoved = changes => Object.keys(changes ?? {}).every(k => MOVE_KEYS.has(k));
 
 export function registerBar() {
   const redraw = () => bar?.scheduleRender();
   const mine = actor => !!bar?.actor && (actor?.id === bar.actor.id);
-  // 0.25.1 : tant que le token de la Barre marche, elle ne se redessine pas ; une seule fois, immobile depuis un demi-seconde. Une
-  // marche au clic du moteur enchaîne des déplacements du cœur ; sur The Forge chaque morceau attend le serveur, et l'ancien délai fixe
-  // (0,4 s) expirait en pleine marche — un redessin complet par morceau, l'animation figée. En marche : déplacement du cœur en attente ou
-  // en pause, ou animation de marche en cours (V14, documents/token.mjs `movement.state`, canvas/placeables/token.mjs `animationContexts`).
+  // While the bar's token is moving the bar doesn't redraw; it redraws once, after half a second still. The engine's click-to-move
+  // chains core movements; on The Forge each piece waits on the server, and a fixed delay (0.4 s) expired mid-move — a full redraw
+  // per piece, freezing the animation. Moving: a core movement pending or paused, or a movement animation running
+  // (V14, documents/token.mjs `movement.state`, canvas/placeables/token.mjs `animationContexts`).
   const moving = doc => ["pending", "paused"].includes(doc?.movement?.state)
     || !!doc?.object?.animationContexts?.has?.(doc.object.movementAnimationName);
   const walking = () => (bar?.actor?.getActiveTokens?.(false, true) ?? []).some(moving);
-  // 0.25.2 : immobile, la Barre ne recalcule que ce qui dépend de la position (`refreshPosition` : raisons de grisé, anneau) — sauf si la
-  // fiche, un objet, un effet ou le combattant a changé pendant la marche : alors un rendu complet.
+  // Once still, the bar recomputes only what depends on position (`refreshPosition`: disabled reasons, ring) — unless the
+  // sheet, an item, an effect or the combatant changed during the move: then a full render.
   let waiting: ReturnType<typeof setTimeout> | null = null;
   let full = false;
   const redrawWhenStill = ({ complete=false }={}) => {
@@ -54,7 +54,7 @@ export function registerBar() {
     };
     waiting = setTimeout(check, 250);
   };
-  // Ce qui change pendant la marche (fiche, effets, budget) attend aussi la fin, et demande un rendu complet.
+  // Changes during a move (sheet, effects, budget) also wait for the end, and ask for a full render.
   const redrawMine = () => (walking() ? redrawWhenStill({ complete: true }) : redraw());
   // midi's turn model for the bar's creature was recomputed (costs, reasons, budget): redraw
   route("midi-qol.turnModelChanged", "bar: midi turn model", uuid => { if ( bar?.actor?.uuid === uuid ) redrawMine(); });
@@ -75,8 +75,8 @@ export function registerBar() {
       if ( mine(item.parent) ) redrawMine();
     });
   }
-  // 0.19.0 : une arme d'un jeu qui quitte la fiche est notée ; ramassée, elle reprend sa place (équipée si son jeu est en main).
-  // Chez le MJ actif (adapter/weapon-return.mjs).
+  // A weapon set's weapon leaving the sheet is recorded; picked up again, it takes its place back (equipped if its set is in hand).
+  // On the active GM (adapter/weapon-return.mjs).
   // A deleted macro leaves every bar it was on (the active GM)
   route("deleteMacro", "bar", macro => {
     if ( game.users.activeGM?.isSelf ) void forgetMacro(macro.id);
@@ -95,18 +95,18 @@ export function registerBar() {
       if ( mine(actor) ) redrawMine();
     });
   }
-  // Budget du moteur (flags du combattant) et déplacement (historique du token) : pastilles et anneau.
+  // The engine's budget (combatant flags) and movement (token history): pips and ring.
   route("updateCombatant", "bar", combatant => {
     if ( mine(combatant.actor) ) redrawMine();
   });
-  // Éclairage recalculé par le cœur (lumière déplacée, obscurité de la scène, ténèbres magiques) : le témoin seul.
+  // Lighting recomputed by core (light moved, scene darkness, magical darkness): the indicator only.
   route("lightingRefresh", "bar", () => bar?.refreshLight());
-  // Un simple pas de marche (position, orientation, niveau) : la Barre se redessine une seule fois, le token arrêté. Une marche au clic
-  // du moteur met le token à jour à chaque point de contrôle ; un redessin complet (35-45 ms pour un PJ, mesuré le 2026-10-17) par
-  // case figeait l'animation — saccadé sur The Forge, où chaque morceau attend en plus le serveur.
+  // A plain movement step (position, rotation, level): the bar redraws once, when the token stops. The engine's click-to-move
+  // updates the token at each waypoint; a full redraw (35-45 ms for a PC) per square froze the animation — jerky on
+  // The Forge, where each piece also waits on the server.
   route("updateToken", "bar", (token, changes) => {
-    // Transformation (Forme sauvage, métamorphose) : le token garde son id mais change d'acteur ; s'il est
-    // contrôlé, la Barre doit suivre le nouvel acteur (aucun controlToken n'est émis).
+    // Transformation (Wild Shape, Polymorph): the token keeps its id but changes actor; if it is
+    // controlled, the bar must follow the new actor (no controlToken is fired).
     if ( ("actorId" in changes) && token.object?.controlled ) return redraw();
     if ( !mine(token.actor) ) return;
     if ( onlyMoved(changes) ) return redrawWhenStill();

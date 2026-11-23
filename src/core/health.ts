@@ -1,24 +1,24 @@
 /**
- * Lecture des points de vie, pure : aucune référence à Foundry ni à dnd5e (testée par Vitest).
- * Donne la hauteur du voile rouge d'un portrait (SPEC §7.3) selon ce que le spectateur a le droit de voir.
+ * Hit point reading, pure: no reference to Foundry or dnd5e (tested by Vitest).
+ * Gives the height of a portrait's red veil according to what the viewer may see.
  */
 
-/** Paliers de santé, du meilleur au pire. « bloodied » = « en sang », terme de règle 2024. */
+/** Health tiers, best to worst. "bloodied" is the 2024 rules term. */
 export const TIERS = ["unhurt", "hurt", "bloodied", "critical", "down"];
 
-/** Seuil (en % des PV max) sous lequel on est « critique ». */
+/** Threshold (% of max HP) below which a creature is "critical". */
 export const CRITICAL_PCT = 25;
 
-/** Hauteur de voile montrée pour chaque palier quand on ne doit pas donner les PV exacts. */
+/** Veil height shown for each tier when exact HP must not be given. */
 export const TIER_VEIL = { unhurt: 0, hurt: 0.25, bloodied: 0.6, critical: 0.85, down: 1 };
 
-/** Politiques d'affichage des PV d'une créature qu'on ne possède pas (réglage de monde). */
+/** Display policies for the HP of a creature the viewer doesn't own (world setting). */
 export const POLICIES = ["exact", "tiers", "none"];
 
 /**
- * Normalise des PV bruts.
+ * Normalises raw HP.
  * @param {{value?: number, max?: number, temp?: number, bloodied?: number}} hp
- *   `max` = PV max effectifs ; `bloodied` = seuil « en sang » en % (dnd5e : 50 par défaut).
+ *   `max` = effective max HP; `bloodied` = bloodied threshold in % (dnd5e default 50).
  */
 export function readHealth(hp: { value?: number, max?: number, temp?: number, bloodied?: number } = {}) {
   const max = Math.max(0, Number(hp.max) || 0);
@@ -29,7 +29,7 @@ export function readHealth(hp: { value?: number, max?: number, temp?: number, bl
   return { value, max, temp, bloodied, pct, lost: max > 0 ? 1 - value / max : 0 };
 }
 
-/** Palier d'une santé normalisée. Une créature sans PV max n'est jamais blessée. */
+/** Tier of a normalised health. A creature without max HP is never hurt. */
 export function tierOf(health) {
   if ( health.max <= 0 ) return "unhurt";
   if ( health.value <= 0 ) return "down";
@@ -40,13 +40,12 @@ export function tierOf(health) {
 }
 
 /**
- * Ce que le portrait montre.
- * @param {object} health   Retour de readHealth.
+ * What the portrait shows.
+ * @param {object} health   Result of readHealth.
  * @param {"exact"|"tiers"|"none"} policy
  * @returns {{tier: string, veil: number, numbers: boolean, label: boolean}}
- *   `veil` ∈ [0, 1] : part du portrait couverte de rouge, depuis le bas. `label` : le palier s'écrit en toutes lettres (« Blessé »)
- *   à la place des chiffres — en mode paliers, et à terre en mode « aucun » (retour de table du 2026-10-18 : le réglage nommait
- *   des paliers que rien n'écrivait).
+ *   `veil` ∈ [0, 1]: share of the portrait covered in red, from the bottom. `label`: the tier is written out ("Hurt")
+ *   instead of numbers — in tiers mode, and when down in "none" mode (so the tiers setting actually shows the tier names).
  */
 export function veilFor(health, policy = "exact") {
   const tier = tierOf(health);
@@ -57,8 +56,8 @@ export function veilFor(health, policy = "exact") {
 }
 
 /**
- * Sens d'un changement de PV, pour le flash du portrait : "damage", "heal" ou null.
- * Les PV temporaires comptent : en perdre, c'est encaisser.
+ * Direction of an HP change, for the portrait flash: "damage", "heal" or null.
+ * Temporary HP counts: losing it is taking damage.
  */
 export function changeOf(before, after) {
   if ( !before || !after ) return null;

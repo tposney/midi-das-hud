@@ -1,9 +1,9 @@
 /**
- * L'éditeur de couleurs du HUD (SPEC §45), ouvert par le bouton des réglages du module « Couleurs de l'interface ».
+ * The HUD colour editor, opened by the module settings button "Interface colours".
  *
- * On part d'un thème (livré, personnel, ou de la table), on règle chaque couleur (teinte + opacité) en voyant le HUD changer
- * aussitôt, puis on l'applique, l'enregistre sous un nom, l'exporte en JSON ou en importe un. Fermer sans appliquer remet le
- * thème en vigueur. Le MJ peut en faire le thème de la table (copié dans la bibliothèque de la table s'il est personnel).
+ * Start from a theme (built-in, personal, or the table's), adjust each colour (hue + opacity) with the HUD changing
+ * live, then apply it, save it under a name, export it as JSON or import one. Closing without applying restores the
+ * theme in force. The GM can make it the table's theme (copied to the table's library if personal).
  */
 import { MODULE_ID, loc } from "../shared.js";
 import { GROUPS, PRESETS, PRESET_IDS, TOKENS, exportTheme, fullColors, importTheme, joinColor, splitColor }
@@ -22,14 +22,14 @@ export class ThemeEditor extends ApplicationV2 {
     position: { width: 520, height: 680 }
   };
 
-  /** Le thème de départ (id du sélecteur), les couleurs en cours, et « Avancé ». */
+  /** The starting theme (selector id), the current colours, and "Advanced". */
   /** The theme being edited: a preset id, `custom:<id>`, or "" (follow the table's) */
   #source = "";
   /** Its colours, by token key, as edited */
   #colors: Record<string, string> = {};
   #advanced = false;
 
-  /** Le thème d'un id du sélecteur : `{ name, colors, custom, world }`. */
+  /** The theme for a selector id: `{ name, colors, custom, world }`. */
   #themeOf(id) {
     const state = themeState();
     if ( !id ) return { name: loc("Theme.FollowTable"), colors: this.#themeOf(state.worldChoice).colors };
@@ -129,7 +129,7 @@ export class ThemeEditor extends ApplicationV2 {
     on("setTable", () => this.#setTable());
   }
 
-  /** Repartir d'un thème du sélecteur (rien n'est enregistré). */
+  /** Restart from a selector theme (nothing is saved). */
   #pick(id) {
     this.#source = id;
     this.#colors = fullColors(this.#themeOf(id).colors);
@@ -137,14 +137,14 @@ export class ThemeEditor extends ApplicationV2 {
     this.render();
   }
 
-  /** Les couleurs en cours diffèrent-elles du thème de départ ? */
+  /** Do the current colours differ from the starting theme? */
   #edited() {
     const base = fullColors(this.#themeOf(this.#source).colors);
     return TOKENS.some(t => splitColor(base[t.key]).hex + splitColor(base[t.key]).alpha
       !== splitColor(this.#colors[t.key]).hex + splitColor(this.#colors[t.key]).alpha);
   }
 
-  /** Appliquer : le thème de départ s'il n'a pas été retouché, sinon d'abord l'enregistrer sous un nom. */
+  /** Apply: the starting theme if untouched, else save it under a name first. */
   async #apply() {
     if ( this.#edited() ) return this.#saveAs({ andApply: true });
     await chooseTheme(this.#source);
@@ -218,11 +218,11 @@ export class ThemeEditor extends ApplicationV2 {
     this.#pick(id);
   }
 
-  /** MJ : ce thème devient celui de la table (un thème personnel ou retouché est d'abord copié dans la bibliothèque de la table). */
+  /** GM: this theme becomes the table's (a personal or edited theme is first copied to the table's library). */
   async #setTable() {
     const theme = this.#themeOf(this.#source);
     let id: string = this.#source;
-    if ( !id ) return;   // « suivre la table » : rien à changer
+    if ( !id ) return;   // "follow the table": nothing to change
     if ( this.#edited() || (theme.custom && !theme.world) ) {
       const name = this.#edited() ? await this.#ask(loc("Theme.SetTable"), theme.name) : theme.name;
       if ( !name ) return;
@@ -235,7 +235,7 @@ export class ThemeEditor extends ApplicationV2 {
   }
 
   _onClose(options) {
-    // Fermer sans appliquer : on revient au thème en vigueur.
+    // Closing without applying: back to the theme in force.
     applyTheme();
     this.#source = "";
     super._onClose?.(options);

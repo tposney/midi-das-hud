@@ -1,15 +1,14 @@
 /**
- * Images de token qui sont des vidéos (2026-11-13, journal §64) : une texture de token peut être un `.webm` (DAS · Animations 0.15.0
- * met un asset animé de JB2A sur les invocations ; un MJ peut en poser un lui-même). Une balise `<img>` ne lit pas une vidéo : elle
- * s'affiche cassée. Pur : la liste des extensions vient du cœur (`CONST.VIDEO_FILE_EXTENSIONS`, common/constants.mjs:1654), passée
- * par l'adaptateur.
+ * Token images that are videos: a token texture can be a `.webm` (DAS · Animations puts an animated JB2A asset on
+ * summons; a GM can set one too). An `<img>` tag doesn't play a video: it shows broken. Pure: the extension list
+ * comes from core (`CONST.VIDEO_FILE_EXTENSIONS`, common/constants.mjs:1654), passed in by the adapter.
  */
 
 /**
- * Le chemin désigne-t-il une vidéo ? Même règle que le cœur (`VideoHelper.hasVideoExtension`,
- * client/helpers/media/video-helper.mjs:100) : l'extension, suivie ou non d'une requête `?…`, sans tenir compte de la casse.
+ * Does the path name a video? Same rule as core (`VideoHelper.hasVideoExtension`,
+ * client/helpers/media/video-helper.mjs:100): the extension, with or without a `?…` query, case-insensitive.
  * @param {string} src
- * @param {string[]} extensions   ex. ["m4v", "mp4", "ogv", "webm"]
+ * @param {string[]} extensions   e.g. ["m4v", "mp4", "ogv", "webm"]
  */
 export function isVideoSrc(src, extensions) {
   if ( !src || (typeof src !== "string") || !extensions?.length ) return false;
@@ -18,14 +17,14 @@ export function isVideoSrc(src, extensions) {
 }
 
 /**
- * Ce qu'une balise `<img>` doit montrer pour `src` : l'image elle-même ; pour une vidéo, sa vignette (première image, déjà
- * calculée) si elle existe, sinon l'image de repli (le portrait de l'acteur), sinon rien.
+ * What an `<img>` tag should show for `src`: the image itself; for a video, its thumbnail (first frame, already
+ * computed) if there is one, else the fallback image (the actor's portrait), else nothing.
  * @param {object} args
  * @param {string} args.src
  * @param {string[]} args.extensions
- * @param {string|null} [args.thumb]      vignette déjà calculée pour cette vidéo
- * @param {string|null} [args.fallback]   image fixe de repli
- * @returns {{ src: string|null, video: boolean }}  `video` : il faudra calculer la vignette (si `thumb` manquait)
+ * @param {string|null} [args.thumb]      thumbnail already computed for this video
+ * @param {string|null} [args.fallback]   still fallback image
+ * @returns {{ src: string|null, video: boolean }}  `video`: the thumbnail must be computed (if `thumb` was missing)
  */
 export function stillFor({ src, extensions, thumb = null, fallback = null }: { src: string, extensions: unknown, thumb?: string | null, fallback?: string | null }) {
   if ( !isVideoSrc(src, extensions) ) return { src: src || fallback || null, video: false };

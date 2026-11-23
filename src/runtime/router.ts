@@ -1,14 +1,14 @@
 /**
- * Routeur de hooks : un seul écouteur Foundry par hook, les fonctionnalités s'y inscrivent dans
- * l'ordre de leur enregistrement. Une erreur dans l'une n'empêche pas les suivantes.
+ * Hook router: one Foundry listener per hook; features subscribe to it in
+ * registration order. An error in one doesn't stop the next.
  */
 import { log } from "../shared.js";
 
 const routes = new Map();
 
 /**
- * @param {string} hook     Nom du hook Foundry.
- * @param {string} name     Nom de la fonctionnalité (journaux, inspection).
+ * @param {string} hook     Foundry hook name.
+ * @param {string} name     Feature name (logs, inspection).
  * @param {Function} fn
  */
 export function route(hook, name, fn) {
@@ -26,7 +26,7 @@ export function route(hook, name, fn) {
   list.push({ name, fn });
 }
 
-/** Qui écoute quoi, dans l'ordre. */
+/** Who listens to what, in order. */
 export function listRoutes() {
   return Object.fromEntries([...routes].map(([hook, list]) => [hook, list.map(r => r.name)]));
 }

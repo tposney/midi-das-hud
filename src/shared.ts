@@ -1,6 +1,6 @@
 export const MODULE_ID = "midi-hud";
 
-/** Réglages de taille, un par composant (Frise, Groupe, Barre). */
+/** Size settings, one per component (strip, party, bar). */
 export const SCALE_KEYS = Object.freeze(["scaleFrieze", "scaleParty", "scaleBar"] as const);
 
 export const log = {
@@ -9,7 +9,7 @@ export const log = {
   error: (...a) => console.error(`${MODULE_ID} |`, ...a)
 };
 
-/** Traduction d'une clé du module (`DDU.x` → `DDU.x`). */
+/** Translates a module key (`DDU.x` → `DDU.x`). */
 export function loc(key: string, data?: Record<string, unknown>): string {
   const full = `DDU.${key}`;
   return data ? game.i18n.format(full, data) : game.i18n.localize(full);

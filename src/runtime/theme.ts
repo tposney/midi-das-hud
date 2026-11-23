@@ -1,6 +1,6 @@
 /**
- * Thèmes de couleurs (SPEC §45) : réglages, bouton « Couleurs de l'interface » dans les réglages du module (ouvert à tous :
- * chacun choisit son thème ; le MJ choisit en plus celui de la table), application au chargement et à chaque changement.
+ * Colour themes: settings, an "Interface colours" button in the module settings (open to all: each user
+ * chooses their theme; the GM also chooses the table's), applied on load and on every change.
  */
 import { MODULE_ID } from "../shared.js";
 import { applyTheme } from "../adapter/theme.js";
@@ -16,5 +16,5 @@ export function registerTheme() {
   hidden("themeLibrary", "user", Array, []);
 }
 
-/** Au `ready` : le thème en vigueur. */
+/** On `ready`: the theme in force. */
 export const startTheme = () => applyTheme();

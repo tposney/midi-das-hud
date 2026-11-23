@@ -1,19 +1,19 @@
 /**
- * Ordre du tour, pur (testé par Vitest). La Frise ne garde aucun ordre à elle : elle réécrit des valeurs
- * d'initiative et laisse le cœur retrier (Combat#setupTurns, tri décroissant, égalité départagée par id).
+ * Turn order, pure (tested by Vitest). The strip keeps no order of its own: it rewrites initiative values
+ * and lets core re-sort (Combat#setupTurns, descending, ties broken by id).
  */
 
-/** Pas de départage quand deux voisins ont la même valeur. */
+/** Tie-break step when two neighbours have the same value. */
 export const STEP = 0.1;
 
 const round1 = n => Math.round(n * 10) / 10;
 const rolled = v => typeof v === "number" && Number.isFinite(v);
 
 /**
- * Valeur à donner à un combattant posé entre deux voisins.
- * @param {number|null} above   Initiative de celui qui jouera juste avant (null : il sera premier).
- * @param {number|null} below   Initiative de celui qui jouera juste après (null : il sera dernier).
- * @returns {number|null}       null quand il n'y a aucun repère (personne n'a d'initiative).
+ * Value to give a combatant placed between two neighbours.
+ * @param {number|null} above   Initiative of the one acting just before (null: it will be first).
+ * @param {number|null} below   Initiative of the one acting just after (null: it will be last).
+ * @returns {number|null}       null when there is no reference (nobody has initiative).
  */
 export function valueBetween(above, below) {
   const a = rolled(above) ? above : null;
@@ -21,20 +21,20 @@ export function valueBetween(above, below) {
   if ( a === null && b === null ) return null;
   if ( a === null ) return Math.floor(b) + 1;
   if ( b === null ) return Math.ceil(a) - 1;
-  if ( a <= b ) return a; // pas de place : on s'aligne sur le précédent, reorder repousse la suite
+  if ( a <= b ) return a; // no room: match the previous one, reorder pushes the rest down
   const mid = Math.floor((a + b) / 2);
-  if ( mid > b && mid < a ) return mid;       // un entier tient entre les deux
+  if ( mid > b && mid < a ) return mid;       // an integer fits between them
   const half = round1((a + b) / 2);
-  if ( half > b && half < a ) return half;    // sinon une décimale
+  if ( half > b && half < a ) return half;    // else one decimal
   return (a + b) / 2;
 }
 
 /**
- * Déplace un combattant dans l'ordre du tour.
- * @param {{id: string, initiative: number|null}[]} order   Ordre actuel (celui de combat.turns).
- * @param {string} id                                       Combattant déplacé.
- * @param {number} toIndex                                  Sa place voulue dans le nouvel ordre.
- * @returns {{id: string, initiative: number}[]}            Mises à jour minimales (vide : rien à faire).
+ * Moves a combatant in the turn order.
+ * @param {{id: string, initiative: number|null}[]} order   Current order (that of combat.turns).
+ * @param {string} id                                       Combatant moved.
+ * @param {number} toIndex                                  Its wanted place in the new order.
+ * @returns {{id: string, initiative: number}[]}            Minimal updates (empty: nothing to do).
  */
 export function reorder(order, id, toIndex) {
   const from = order.findIndex(c => c.id === id);
@@ -51,7 +51,7 @@ export function reorder(order, id, toIndex) {
   if ( value !== moved.initiative ) updates.set(moved.id, value);
   moved.initiative = value;
 
-  // Ceux d'après doivent rester strictement en dessous (le cœur départagerait une égalité par id).
+  // Those after must stay strictly below (core would break a tie by id).
   for ( let i = to + 1; i < list.length; i++ ) {
     const c = list[i];
     if ( !rolled(c.initiative) ) break;
@@ -69,8 +69,8 @@ function nextRolled(list, index) {
 }
 
 /**
- * A-t-il déjà joué ce round ? (combat démarré, placé avant le combattant actif).
- * @param {number} index        Sa place dans combat.turns.
+ * Has it already acted this round? (combat started, placed before the active combatant).
+ * @param {number} index        Its place in combat.turns.
  * @param {number|null} turn    combat.turn.
  * @param {boolean} started     combat.started.
  */

@@ -1,34 +1,34 @@
 /**
- * Déplacement adouci des tokens : un seul profil de vitesse pour tout le chemin.
+ * Eased token movement: one speed profile for the whole path.
  *
- * Le cœur V14 anime un déplacement tronçon par tronçon, chacun à vitesse constante
- * (client/canvas/placeables/token.mjs:4215, une animation enchaînée par point du chemin). Une courbe
- * appliquée à chaque tronçon ferait freiner le token à chaque case ; on calcule donc une courbe pour
- * le chemin entier, puis on en donne à chaque tronçon sa durée et le morceau de courbe qui lui revient.
+ * V14 core animates a move segment by segment, each at constant speed
+ * (client/canvas/placeables/token.mjs:4215, one chained animation per path point). A curve applied
+ * to each segment would make the token brake at every square, so one curve is computed for the whole
+ * path, and each segment gets its duration and its piece of the curve.
  *
- * Profil « trapèze adouci » : la vitesse monte de 0 à la vitesse normale en `ramp` ms (demi-cosinus),
- * reste à la vitesse normale, puis redescend de même. Le token garde donc sa vitesse habituelle en
- * croisière ; le chemin entier ne dure que `(montée + descente) / 2` ms de plus.
+ * "Smoothed trapezoid" profile: speed rises from 0 to normal speed over `ramp` ms (half-cosine),
+ * holds normal speed, then falls the same way. The token keeps its usual cruising speed; the whole
+ * path takes only `(rise + fall) / 2` ms longer.
  */
 
-/** Distance parcourue (en ms de vitesse normale) au temps `t` d'une montée de durée `a`. */
+/** Distance covered (in ms at normal speed) at time `t` of a ramp lasting `a`. */
 function rampDistance(t, a) {
   if ( a <= 0 ) return 0;
   return (t / 2) - ((a / (2 * Math.PI)) * Math.sin(Math.PI * t / a));
 }
 
 /**
- * @param {number} linear     Durée du chemin à vitesse constante (ms).
- * @param {number} ramp       Durée voulue de la montée et de la descente (ms).
- * @param {{accel?: boolean, decel?: boolean}} [options]  Sans montée : le token roule déjà (suite
- *                            d'un déplacement) ; sans descente : un autre tronçon va suivre.
+ * @param {number} linear     Path duration at constant speed (ms).
+ * @param {number} ramp       Wanted rise and fall duration (ms).
+ * @param {{accel?: boolean, decel?: boolean}} [options]  No rise: the token is already moving
+ *                            (continuing a move); no fall: another segment follows.
  * @returns {{duration: number, at: (t: number) => number, inverse: (u: number) => number}}
- *   `at(t)` : distance parcourue (en ms de vitesse normale) au temps réel `t` ; `inverse` : l'inverse.
+ *   `at(t)`: distance covered (in ms at normal speed) at real time `t`; `inverse`: its inverse.
  */
 export function profile(linear, ramp, { accel = true, decel = true } = {}) {
   let a1 = accel ? Math.max(ramp, 0) : 0;
   let a2 = decel ? Math.max(ramp, 0) : 0;
-  // Chemin trop court pour atteindre la vitesse normale : les rampes se raccourcissent ensemble.
+  // Path too short to reach normal speed: shorten both ramps together.
   if ( (a1 + a2) / 2 > linear ) {
     const k = (a1 + a2) > 0 ? (2 * linear) / (a1 + a2) : 0;
     a1 *= k;
@@ -58,12 +58,12 @@ export function profile(linear, ramp, { accel = true, decel = true } = {}) {
 }
 
 /**
- * Découpe un profil sur les tronçons d'un chemin.
- * @param {number[]} lengths   Durée de chaque tronçon à vitesse constante (ms).
- * @param {number} ramp        Durée de la montée et de la descente (ms).
+ * Splits a profile over a path's segments.
+ * @param {number[]} lengths   Each segment's duration at constant speed (ms).
+ * @param {number} ramp        Rise and fall duration (ms).
  * @param {{accel?: boolean, decel?: boolean}} [options]
- * @returns {{duration: number, easing: (pt: number) => number}[]}  Par tronçon : sa durée réelle et
- *   la fonction qui convertit la part de temps écoulée en part de tronçon parcourue.
+ * @returns {{duration: number, easing: (pt: number) => number}[]}  Per segment: its real duration and
+ *   the function converting the fraction of time elapsed to the fraction of segment covered.
  */
 export function segmentPlan(lengths, ramp, options) {
   const linear = lengths.reduce((s, l) => s + l, 0);

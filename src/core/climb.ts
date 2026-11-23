@@ -1,10 +1,10 @@
 /**
- * Escalade (SPEC §46) : ce que l'interface montre de l'état que le moteur publie (`api.climb.state`, son SPEC §196). Pur : aucune règle
- * ici, seulement la mise en forme — le moteur dit qui grimpe, à quelle hauteur, et ce que son menu proposerait.
+ * Climbing: what the UI shows of the state the engine publishes (`api.climb.state`). Pure: no rules here, only
+ * formatting — the engine says who is climbing, at what height, and what its menu would offer.
  */
 
 /**
- * Le témoin du portrait : au mur ou au plafond, avec la hauteur au-dessus du sol. null quand la créature ne grimpe pas.
+ * The portrait badge: on a wall or ceiling, with the height above the ground. null when the creature isn't climbing.
  * @param {{climbing: boolean, onCeiling: boolean, height: number, units: string}|null} state
  * @returns {{kind: "wall"|"ceiling", icon: string, key: string, height: number, units: string}|null}
  */
@@ -20,14 +20,14 @@ export function climbBadge(state) {
   };
 }
 
-/** Le bouton « Grimper » de la Barre (hors combat) a-t-il quelque chose à proposer ? */
+/** Does the bar's "Climb" button (out of combat) have anything to offer? */
 export function climbButtonShown(state) {
   return !!state && !!(state.canClimb || state.canRun || state.canCeiling || state.canDown || state.canDrop);
 }
 
 /**
- * L'infobulle de l'anneau de déplacement : en escalade, le coût d'une case (le ×2 de dnd5e sans vitesse d'escalade) en plus.
- * Rend la clé de traduction et ses paramètres.
+ * The movement ring tooltip: when climbing, adds the cost of a square (dnd5e's ×2 without a climb speed).
+ * Returns the translation key and its parameters.
  * @param {{left: number, allowed: number, mode?: string|null, multiplier?: number}} move
  * @param {number} gridDistance
  */

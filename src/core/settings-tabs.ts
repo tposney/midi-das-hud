@@ -1,8 +1,8 @@
 /**
- * Le plan de la fenêtre de réglages de Combat UI (runtime/settings-window.mjs) : onglets, réglages rangés, outils. Pur.
+ * Layout of the Combat UI settings window (runtime/settings-window.mjs): tabs, their settings, tools. Pure.
  */
 
-/** Le plan : chaque onglet, ses réglages (clés de ce module) et ses outils. */
+/** The layout: each tab, its settings (this module's keys) and its tools. */
 /** A tab of the settings: its settings' keys, its tools (a button opening an app; everyone: not only the GM) */
 export interface SettingsTab { id: string, icon: string, keys: readonly string[], tools?: readonly { id: string, icon: string, everyone?: boolean }[] }
 

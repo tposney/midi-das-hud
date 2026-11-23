@@ -1,8 +1,8 @@
 /**
- * Échelle et fondu de toute l'interface du module (SPEC §3) : deux variables CSS tenues à jour,
- * `--ddu-scale` (taille propre à chaque composant × adaptation à la fenêtre — posée sur la Frise, le Groupe et la Barre,
- * et sur la racine pour le reste, sans réglage) et `--ddu-fade-opacity`
- * (opacité d'un composant que la souris ne survole pas). Le fondu lui-même est dans la feuille de style.
+ * Scale and fade of the module's whole UI: two CSS variables kept up to date,
+ * `--ddu-scale` (each component's own size × window fit — set on the strip, the party and the bar,
+ * and on the root for the rest, with no setting) and `--ddu-fade-opacity`
+ * (opacity of a component the mouse isn't over). The fade itself is in the stylesheet.
  */
 import { scaleFor, fadeOpacity } from "../core/scale.js";
 import { MODULE_ID, SCALE_KEYS, setting } from "../shared.js";
@@ -10,13 +10,13 @@ import { getBar } from "./bar.js";
 import { getFrieze } from "./frieze.js";
 import { getParty } from "./party.js";
 
-/** Classe posée sur un composant qu'un glisser survole : il reste net (le survol CSS est figé pendant un glisser). */
+/** Class set on a component a drag is over: it stays unfaded (CSS hover is frozen during a drag). */
 const AWAKE = "ddu-awake";
 
 /**
- * Recalcule `--ddu-scale` : sur la racine (adaptation à la fenêtre seule) et sur chaque composant (sa taille × cette
- * adaptation). La feuille de style redéclare les tailles dérivées (`--ddu-cell`, portraits) sur chaque composant, pour
- * qu'elles suivent sa propre échelle. La valeur passée prime sur le réglage (appel depuis son `onChange`).
+ * Recomputes `--ddu-scale`: on the root (window fit only) and on each component (its size × that fit).
+ * The stylesheet redeclares derived sizes (`--ddu-cell`, portraits) on each component so they follow
+ * its own scale. The value passed overrides the setting (called from its `onChange`).
  * @param {object} [options]
  * @param {boolean} [options.auto]
  */
@@ -26,10 +26,10 @@ export function applyScale({ auto = setting("scaleAuto") } = {}) {
   changed = setScale(getFrieze()?.element, scaleFor({ ...size, percent: setting("scaleFrieze") })) || changed;
   const party = setScale(getParty()?.element, scaleFor({ ...size, percent: setting("scaleParty") }));
   changed = setScale(getBar()?.element, scaleFor({ ...size, percent: setting("scaleBar") })) || changed;
-  if ( party || changed ) getParty()?.place();    // la colonne se centre d'après sa hauteur, qui vient de changer
+  if ( party || changed ) getParty()?.place();    // the column centres on its height, which just changed
 }
 
-/** Pose `--ddu-scale` sur un élément ; vrai si la valeur a changé. */
+/** Sets `--ddu-scale` on an element; true if the value changed. */
 function setScale(element, scale) {
   if ( !element ) return false;
   const value = String(scale);
@@ -39,8 +39,8 @@ function setScale(element, scale) {
 }
 
 /**
- * 0.14.0 : l'ancien réglage unique « Taille de l'interface » devient la valeur de départ des trois réglages par
- * composant, une fois, sur ce client (aucun des trois encore enregistré).
+ * The old single "Interface size" setting becomes the starting value of the three per-component settings,
+ * once, on this client (when none of the three is saved yet).
  */
 export async function migrateScale() {
   const legacy = setting("scale");
@@ -51,12 +51,12 @@ export async function migrateScale() {
   await game.settings.set(MODULE_ID, "scale", 100);
 }
 
-/** Recalcule `--ddu-fade-opacity` (1 = pas de fondu). */
+/** Recomputes `--ddu-fade-opacity` (1 = no fade). */
 export function applyFade(percent = setting("fadeOpacity")) {
   document.documentElement.style.setProperty("--ddu-fade-opacity", String(fadeOpacity(percent)));
 }
 
-/** Au ready, une fois les trois composants posés : suivi de la taille de la fenêtre, réveil au glisser. */
+/** On ready, once the three components exist: track the window size, wake on drag. */
 export function startDisplay() {
   window.addEventListener("resize", foundry.utils.debounce(() => applyScale(), 50));
 

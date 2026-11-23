@@ -1,29 +1,28 @@
 /**
- * Disposition de la Barre, pure (testée par Vitest). Stockée dans un flag d'acteur
- * (`flags["darsh-dnd-ui"].layout`, SPEC §5.6) ; chaque fonction rend une nouvelle disposition.
+ * The bar's layout, pure (tested by Vitest). Stored in an actor flag (`flags["darsh-dnd-ui"].layout`);
+ * every function returns a new layout.
  *
- * Une case contient une référence relative à l'acteur : "Item.<id>", "Item.<id>.Activity.<id>" ou
- * "Macro.<id>" (monde). Les conteneurs sont des listes à trous, remplies ligne par ligne : la place i est
- * en (i % colonnes, ⌊i / colonnes⌋). Réduire un conteneur ne perd rien : les cases au-delà sont gardées,
- * seulement masquées.
+ * A cell holds a reference relative to the actor: "Item.<id>", "Item.<id>.Activity.<id>" or
+ * "Macro.<id>" (world). Containers are sparse lists filled row by row: slot i is at
+ * (i % columns, ⌊i / columns⌋). Shrinking a container loses nothing: cells beyond it are kept, only hidden.
  */
 
-/** 2 : les aptitudes passives qui portent une activité ont quitté la vue par défaut (0.12.0, `withdrawRefs`). */
+/** 2: passive features with an activity left the default view (`withdrawRefs`). */
 export const VERSION = 2;
 
-/** Conteneurs de la vue par défaut, de gauche à droite (capture : Commun, Classe, Objets). */
+/** The default view's containers, left to right (Common, Class, Items). */
 export const CONTAINERS = ["common", "class", "items"];
 
-/** Largeurs par défaut en colonnes (capture : ≈ 7 / 5 / 2). */
+/** Default widths in columns (≈ 7 / 5 / 2). */
 export const DEFAULT_WIDTHS = { common: 7, class: 5, items: 2 };
 
 export const MIN_ROWS = 1;
 export const MAX_ROWS = 4;
 
 /**
- * Onglets qui sont aussi des conteneurs à part entière (demande de l'utilisateur, 2026-09-27) : remplis au départ
- * avec ce qui s'y range, puis réorganisables et épurables comme le reste. Clés sans point (`tab_common`) : Foundry
- * développerait une clé pointée en objet à l'écriture du flag.
+ * Tabs that are containers in their own right: filled initially with what belongs there, then rearranged and
+ * pruned like the rest. Keys have no dot (`tab_common`): Foundry would expand a dotted key into an object when
+ * writing the flag.
  */
 export const TABS = ["common", "class", "items", "passives"];
 export const tabContainer = tab => `tab_${tab}`;
@@ -60,10 +59,10 @@ export function emptyLayout(): Layout {
   };
 }
 
-/** §52 : jeux d'armes gardés au plus dans une disposition (le réglage de chaque client en montre de 2 à ce nombre). */
+/** Most weapon sets a layout keeps (each client's setting shows 2 up to this many). */
 export const MAX_WEAPON_SETS = 6;
 
-/** Les jeux d'armes d'une disposition lue : 2 au moins, MAX_WEAPON_SETS au plus, chacun (main principale, main secondaire). */
+/** A read layout's weapon sets: 2 to MAX_WEAPON_SETS, each (main hand, off hand). */
 function normalizeWeapons(raw) {
   const count = clamp(Array.isArray(raw?.sets) ? raw.sets.length : 0, 2, MAX_WEAPON_SETS);
   const active = Number.isInteger(raw?.active) && (raw.active >= 0) && (raw.active < count) ? raw.active : 0;
@@ -76,7 +75,7 @@ function normalizeWeapons(raw) {
   };
 }
 
-/** Complète une disposition lue (ancienne, partielle ou absente). */
+/** Completes a read layout (old, partial or missing). */
 export function normalize(raw) {
   const base = emptyLayout();
   if ( !raw || typeof raw !== "object" ) return base;
@@ -99,15 +98,15 @@ export function normalize(raw) {
   return out;
 }
 
-/** Colonnes d'un conteneur (Personnalisé et les onglets prennent toute la largeur). */
+/** A container's columns (Custom and the tabs take the full width). */
 export function columnsOf(layout, container) {
   if ( container === "custom" || isTabContainer(container) ) return totalColumns(layout);
   return layout.widths[container] ?? 1;
 }
 
 /**
- * Glisser d'un conteneur à l'autre : déplacement (ou échange) dans la vue par défaut et à l'intérieur d'un même
- * conteneur ; copie sinon (d'un onglet vers la vue par défaut ou Personnalisé, l'icône reste dans son onglet).
+ * Dragging between containers: a move (or swap) within the default view and within one container; otherwise a
+ * copy (from a tab to the default view or Custom, the icon stays in its tab).
  */
 export function isMove(from, to) {
   if ( from === to ) return true;
@@ -115,11 +114,11 @@ export function isMove(from, to) {
 }
 
 /**
- * 0.20.2 : un objet rangé dans un onglet généré qui n'est plus le sien (son classement a changé : Vœu d'hostilité, de Passifs à Classe)
- * en sort, et redevient « nouveau » pour son onglet — `populateTab` l'y place ensuite. Un objet retiré à la main n'est pas concerné :
- * il n'est plus dans aucun onglet.
+ * An item in a generated tab that is no longer its own (its classification changed: Vow of Enmity, Passives to Class)
+ * leaves it and becomes "new" again for its tab, where `populateTab` then places it. An item removed by hand is
+ * unaffected: it is in no tab.
  * @param {object} layout
- * @param {(ref: string) => string|null} tabFor  L'onglet où l'objet se range aujourd'hui (null : aucun, ou objet disparu — laissé).
+ * @param {(ref: string) => string|null} tabFor  The tab the item belongs in now (null: none, or item gone — left alone).
  * @returns {{layout: object, changed: boolean}}
  */
 export function retab(layout: Layout, tabFor: (ref: string) => string | null) {
@@ -140,9 +139,9 @@ export function retab(layout: Layout, tabFor: (ref: string) => string | null) {
 }
 
 /**
- * Remplissage d'un onglet : ce qui s'y range et n'y a jamais été placé va dans la première place libre (l'onglet
- * s'allonge au besoin). Retiré à la main, un objet ne revient pas (`tabKnown`).
- * @param {string[]} refs   Ce qui se range dans l'onglet, dans l'ordre voulu.
+ * Fills a tab: what belongs there and was never placed goes in the first free slot (the tab grows as needed).
+ * An item removed by hand does not come back (`tabKnown`).
+ * @param {string[]} refs   What belongs in the tab, in order.
  */
 export function populateTab(layout, tab, refs) {
   const key = tabContainer(tab);
@@ -172,12 +171,12 @@ export function capacity(layout, container) {
   return columnsOf(layout, container) * layout.rows;
 }
 
-/** Toutes les références présentes dans la vue par défaut. */
+/** All references in the default view. */
 export function placedRefs(layout) {
   return new Set(CONTAINERS.flatMap(c => layout.cells[c]).filter(Boolean));
 }
 
-/** Pose une référence à une place (écrase ce qui s'y trouvait). */
+/** Puts a reference in a slot (overwriting what was there). */
 export function place(layout, container, index, ref) {
   const out = clone(layout);
   const list = out.cells[container] ??= [];
@@ -192,7 +191,7 @@ export function remove(layout, container, index) {
   return out;
 }
 
-/** Déplace une case vers une autre ; si la destination est occupée, les deux s'échangent. */
+/** Moves a cell to another; if the destination is occupied, the two swap. */
 export function move(layout, from, to) {
   if ( (from.container === to.container) && (from.index === to.index) ) return layout;
   const out = clone(layout);
@@ -207,9 +206,8 @@ export function move(layout, from, to) {
 }
 
 /**
- * Remplissage automatique (SPEC §5.6) : chaque entrée jamais placée va dans la première place libre de
- * son conteneur, sans jamais déplacer ce que le joueur a posé. Une entrée placée est retenue (`known`) :
- * retirée à la main, elle ne revient pas.
+ * Auto-fill: each never-placed entry goes in the first free slot of its container, never moving what the player
+ * placed. A placed entry is remembered (`known`): removed by hand, it does not come back.
  * @param {{ref: string, container: string}[]} entries
  * @returns {{layout: object, changed: boolean}}
  */
@@ -224,7 +222,7 @@ export function populate(layout, entries) {
     const cap = capacity(out, container);
     let index = -1;
     for ( let i = 0; i < cap; i++ ) if ( !list[i] ) { index = i; break; }
-    if ( index < 0 ) continue;                    // plein : on réessaiera quand il y aura de la place
+    if ( index < 0 ) continue;                    // full: retried when there is room
     out = place(out, container, index, ref);
     out.known.push(ref);
     known.add(ref);
@@ -255,8 +253,8 @@ export function cleanup(layout: Layout, valid: Set<string>, { macros = null }: {
     const kept = list.filter(ref => valid.has(ref));
     if ( kept.length !== list.length ) { out.tabKnown[k] = kept; changed = true; }
   }
-  // 0.19.0 : une arme qui quitte la fiche (lâchée, lancée, posée) laisse sa place — retenue (`weapons.lost`) pour l'y remettre
-  // quand elle revient (restoreLost). Les plus anciennes s'oublient au-delà de LOST_MAX.
+  // A weapon that leaves the sheet (dropped, thrown, put down) leaves its slot, remembered (`weapons.lost`) to put it back
+  // when it returns (restoreLost). The oldest are forgotten beyond LOST_MAX.
   out.weapons.lost ??= [];
   out.weapons.sets.forEach((set, s) => {
     for ( let h = 0; h < 2; h++ ) {
@@ -270,14 +268,14 @@ export function cleanup(layout: Layout, valid: Set<string>, { macros = null }: {
   return { layout: out, changed };
 }
 
-/** Le nombre de places d'armes retenues au plus (`weapons.lost`). */
+/** Most weapon slots remembered (`weapons.lost`). */
 export const LOST_MAX = 12;
 
 /**
- * 0.19.0 : les armes revenues sur la fiche reprennent la place qu'elles avaient quittée, si elle est libre et qu'elles ne sont pas
- * déjà dans un jeu ; l'entrée retenue s'efface dès que l'arme est retrouvée. Retrouvée : sa référence est de nouveau valide, ou
- * `matchOf(entrée)` rend la référence de l'objet revenu sous un autre identifiant (Darsh Loot recrée l'objet au sol puis au
- * ramassage — reconnu par son nom, son type et sa source : adapter/weapon-return.mjs).
+ * Weapons back on the sheet retake the slot they left, if it is free and they are not already in a set; the remembered
+ * entry is cleared once the weapon is found. Found: its reference is valid again, or `matchOf(entry)` returns the
+ * reference of the item back under another id (Darsh Loot recreates the item on the ground and again on pickup —
+ * matched by name, type and source: adapter/weapon-return.mjs).
  * @param {Set<string>} valid
  * @param {(lost: {ref: string, set: number, hand: number}) => string|null} [matchOf]
  * @returns {{layout: object, changed: boolean, restored: Array<{ref: string, from: string, set: number, hand: number}>}}
@@ -303,13 +301,12 @@ export function restoreLost(layout: Layout, valid: Set<string>, matchOf: ((lost:
   return { layout: out, changed: true, restored };
 }
 
-/** Les armes du jeu en main (références). */
+/** The held set's weapons (references). */
 export const activeWeaponRefs = layout => (layout.weapons.sets[layout.weapons.active] ?? []).filter(Boolean);
 
 /**
- * Passage à la version 2 : retire des conteneurs remplis automatiquement (vue par défaut, onglets Commun, Classe,
- * Objets) les références données — Personnalisé et l'onglet Passifs gardent tout. Elles restent connues : le
- * remplissage ne les remet pas.
+ * Migration to version 2: removes the given references from the auto-filled containers (default view, Common, Class,
+ * Items tabs); Custom and the Passives tab keep everything. They stay known, so auto-fill does not put them back.
  * @param {Set<string>} refs
  */
 export function withdrawRefs(layout, refs) {
@@ -322,7 +319,7 @@ export function withdrawRefs(layout, refs) {
   return out;
 }
 
-/** Tire la barre rouge entre deux conteneurs voisins : l'un gagne ce que l'autre perd (1 colonne au moins). */
+/** Drags the red bar between two neighbouring containers: one gains what the other loses (at least 1 column each). */
 export function resize(layout, left, right, delta) {
   const a = layout.widths[left] + delta;
   const b = layout.widths[right] - delta;
@@ -339,21 +336,21 @@ export function setRows(layout, rows) {
   return { ...clone(layout), rows: n };
 }
 
-/** Jeux d'armes : N jeux × (main principale, main secondaire). */
+/** Weapon sets: N sets × (main hand, off hand). */
 export function setWeapon(layout, set, hand, ref) {
-  // 0.32.1 : un jeu ou une main hors bornes (NaN : un bouton sans `data-set`) laisse la disposition inchangée.
+  // A set or hand out of range (NaN: a button without `data-set`) leaves the layout unchanged.
   if ( !isWeaponSlot(set, hand) ) return layout;
   const out = withWeaponSets(layout, set + 1);
-  // Une même arme n'est que dans une main d'un jeu à la fois.
+  // A weapon is in only one hand of one set at a time.
   for ( const s of out.weapons.sets ) for ( let h = 0; h < 2; h++ ) if ( ref && s[h] === ref ) s[h] = null;
   out.weapons.sets[set][hand] = ref;
   return out;
 }
 
-/** Un emplacement d'arme valide : jeu entier de 0 à MAX_WEAPON_SETS - 1, main 0 ou 1. */
+/** A valid weapon slot: integer set 0 to MAX_WEAPON_SETS - 1, hand 0 or 1. */
 export const isWeaponSlot = (set, hand) => Number.isInteger(set) && (set >= 0) && (set < MAX_WEAPON_SETS) && [0, 1].includes(hand);
 
-/** §52 : une copie de la disposition avec au moins `count` jeux d'armes (MAX_WEAPON_SETS au plus). */
+/** A copy of the layout with at least `count` weapon sets (at most MAX_WEAPON_SETS). */
 export function withWeaponSets(layout, count) {
   const out = clone(layout);
   while ( out.weapons.sets.length < Math.min(count, MAX_WEAPON_SETS) ) out.weapons.sets.push([null, null]);
@@ -368,8 +365,8 @@ export function setActiveWeapons(layout, set) {
 }
 
 /**
- * §52 : le jeu d'armes voisin dans la rotation de ce client (`count` jeux montrés), en boucle. Un jeu actif au-delà (choisi sur un
- * client qui en montre plus) compte comme le dernier.
+ * The neighbouring weapon set in this client's rotation (`count` sets shown), wrapping. An active set beyond it (chosen on a
+ * client that shows more) counts as the last.
  */
 export function cycleWeaponSet(active, delta, count) {
   const n = Math.max(1, count);
@@ -378,8 +375,8 @@ export function cycleWeaponSet(active, delta, count) {
 }
 
 /**
- * §52 : la colonne des petits jeux sous les grands emplacements (demande de l'utilisateur, 2026-10-24) — le jeu suivant au-dessus, le
- * jeu actif au milieu, le précédent en dessous ; avec deux jeux, l'autre au-dessus et rien en dessous.
+ * The column of small sets around the big slots: the next set above, the active one in the middle, the previous below;
+ * with two sets, the other above and nothing below.
  * @returns {{next: number|null, current: number, prev: number|null}}
  */
 export function weaponColumn(active, count) {
@@ -391,9 +388,9 @@ export function weaponColumn(active, count) {
 }
 
 /**
- * §52 : poser une arme dans un jeu, comme le demande l'utilisateur (2026-10-24) — la main principale (à gauche) d'abord : lâchée
- * sur la main secondaire alors que la principale est vide, elle va à gauche ; une arme à deux mains prend la main principale et
- * vide la secondaire ; la main secondaire derrière une arme à deux mains est refusée (`hand: null`, disposition inchangée).
+ * Puts a weapon in a set, main hand (left) first: dropped on the off hand while the main hand is empty, it goes left; a
+ * two-handed weapon takes the main hand and empties the off hand; the off hand behind a two-handed weapon is refused
+ * (`hand: null`, layout unchanged).
  * @param {(ref: string) => boolean} twoHanded
  * @returns {{layout: object, hand: 0|1|null}}
  */
@@ -411,8 +408,8 @@ export function placeWeapon(layout: Layout, set: number, hand: number, ref: stri
 
 
 /**
- * Premier remplissage des jeux d'armes : armes équipées dans le jeu 1, première arme à distance restante
- * dans le jeu 2 (SPEC §5.7). Ne fait rien si un jeu est déjà rempli.
+ * First fill of the weapon sets: equipped weapons in set 1, the first remaining ranged weapon in set 2.
+ * Does nothing if a set is already filled.
  * @param {{ref: string, equipped: boolean, ranged: boolean}[]} weapons
  */
 export function seedWeapons(layout, weapons) {
@@ -426,13 +423,13 @@ export function seedWeapons(layout, weapons) {
 }
 
 /**
- * Clé stable d'une forme (Forme sauvage, métamorphose) : l'empreinte des objets que la forme apporte, absents
- * de l'acteur d'origine. dnd5e recopie les objets de la créature source avec leurs ids (documents/actor/actor.mjs,
- * `transformInto` : `items: sourceData.items`) : la même forme redonne la même clé, transformation après
- * transformation, alors que l'acteur transformé, lui, est recréé à chaque fois.
- * @param {string[]} shapedIds     Ids des objets de l'acteur transformé (hors objets posés à chaque fois).
- * @param {string[]} originalIds   Ids des objets de l'acteur d'origine.
- * @returns {string|null}          null si la forme n'apporte aucun objet.
+ * Stable key for a form (Wild Shape, polymorph): a hash of the items the form brings that the original actor lacks.
+ * dnd5e copies the source creature's items with their ids (documents/actor/actor.mjs, `transformInto`:
+ * `items: sourceData.items`), so the same form gives the same key on every transformation, whereas the transformed
+ * actor itself is recreated each time.
+ * @param {string[]} shapedIds     Item ids of the transformed actor (excluding items added each time).
+ * @param {string[]} originalIds   Item ids of the original actor.
+ * @returns {string|null}          null if the form brings no items.
  */
 export function formKey(shapedIds, originalIds) {
   const own = new Set(originalIds);

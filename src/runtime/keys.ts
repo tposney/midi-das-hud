@@ -1,18 +1,17 @@
 /**
- * Raccourcis clavier (SPEC §8.4), modifiables dans « Configurer les contrôles » de Foundry.
- * Chaque raccourci ne « prend » la touche (retour true) que s'il a quelque chose à faire ; sinon la touche
- * garde son rôle dans le cœur (client/helpers/interaction/client-keybindings.mjs) :
- * - 1 – 0 : cases de l'onglet Personnalisé, avant les macros du cœur (`executeMacro`, DEFERRED, :654) ;
- *   une case vide laisse passer la macro ;
- * - T : épingle l'infobulle de la case survolée ; sinon le ciblage du cœur (`target`, :411) ;
- * - F : jeu d'armes suivant (Maj+F : précédent, §52), sauf pendant une règle ou un glisser de token (`rulerWaypoint`, :647).
- * Jamais Échap ni Entrée (le moteur de combat les écoute pour sa visée). Aucune touche pour Fin du tour
- * (décision de l'utilisateur, SPEC §11).
+ * Keybindings, editable in Foundry's "Configure Controls".
+ * Each binding only takes the key (returns true) if it has something to do; otherwise the key
+ * keeps its core role (client/helpers/interaction/client-keybindings.mjs):
+ * - 1 – 0: Custom tab slots, before core macros (`executeMacro`, DEFERRED, :654);
+ *   an empty slot lets the macro through;
+ * - T: pins the hovered slot's tooltip; otherwise core targeting (`target`, :411);
+ * - F: next weapon set (Shift+F: previous), except during a ruler or token drag (`rulerWaypoint`, :647).
+ * Never Escape or Enter (the combat engine listens to them for its targeting). No key for End Turn.
  */
 import { CUSTOM_KEYS } from "../apps/bar.js";
 import { MODULE_ID } from "../shared.js";
 
-/** Actions de base du moteur qu'on peut lier à une touche (aucune par défaut : Foundry prend déjà beaucoup de lettres). */
+/** The engine's basic actions that can be bound to a key (none by default: Foundry already takes many letters). */
 const BASIC_ACTIONS = ["dash", "disengage", "dodge", "hide", "search", "help", "ready", "escape"];
 
 const KEY_CODES = {
@@ -48,13 +47,13 @@ export function registerKeys(getBar) {
     editable: [{ key: "KeyF" }],
     precedence: PRIORITY,
     onDown: () => {
-      // Pendant une mesure ou un glisser de token, F pose un point de passage (cœur) : on laisse faire.
+      // During a measurement or token drag, F places a waypoint (core): let it.
       if ( canvas.ready && (canvas.controls?.ruler?.active || canvas.tokens?._draggedToken) ) return false;
       return !!getBar()?.swapWeapons();
     }
   });
 
-  // §52 : le jeu d'armes précédent (F : le suivant), Maj+F par défaut.
+  // The previous weapon set (F: the next), Shift+F by default.
   game.keybindings.register(MODULE_ID, "prevWeapons", {
     name: "DDU.Keys.PrevWeapons",
     hint: "DDU.Keys.PrevWeaponsHint",
@@ -66,7 +65,7 @@ export function registerKeys(getBar) {
     }
   });
 
-  // §51 : replier / déplier la Barre. Aucune touche par défaut, comme les actions de base.
+  // Collapse / expand the bar. No key by default, like the basic actions.
   game.keybindings.register(MODULE_ID, "toggleBar", {
     name: "DDU.Keys.ToggleBar",
     hint: "DDU.Keys.ToggleBarHint",

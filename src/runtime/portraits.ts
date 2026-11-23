@@ -1,10 +1,10 @@
 /**
- * Rafraîchissement des portraits vivants quand leur acteur ou leur token change.
+ * Refreshes live portraits when their actor or token changes.
  */
 import { Portrait } from "../apps/portrait.js";
 import { route } from "./router.js";
 
-/** Acteur porteur d'un effet (l'effet peut vivre sur un item de l'acteur). */
+/** The actor holding an effect (the effect may live on one of the actor's items). */
 function actorOfEffect(effect) {
   const parent = effect?.parent;
   return parent?.documentName === "Item" ? parent.parent : parent;
@@ -13,13 +13,13 @@ function actorOfEffect(effect) {
 export function registerPortraits() {
   route("updateActor", "portraits", actor => Portrait.refreshFor(actor));
   route("updateToken", "portraits", (token, changes) => {
-    // Un token non lié garde ses PV dans son delta : c'est une vraie variation de PV.
+    // An unlinked token keeps its HP in its delta: this is a real HP change.
     if ( "delta" in changes ) Portrait.refreshFor(token.actor);
-    // §46 : la hauteur du grimpeur (témoin d'escalade) — le portrait d'un acteur (Barre, Groupe) n'a pas de token à lui.
+    // The climber's height (climb badge) — an actor portrait (bar, party) has no token of its own.
     else if ( ("elevation" in changes) || ("movementAction" in changes) || changes.flags?.["dnd5e-combat"] ) Portrait.refreshFor(token.actor, { flash: false });
     else Portrait.refreshToken(token);
   });
-  // Les points d'une réserve (Égide arcanique) sont les utilisations de son item.
+  // A pool's points (Arcane Ward) are its item's uses.
   route("updateItem", "portraits", item => {
     if ( item.parent?.documentName === "Actor" ) Portrait.refreshFor(item.parent, { flash: false });
   });

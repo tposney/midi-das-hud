@@ -1,12 +1,12 @@
 /**
- * La Barre : HUD du bas façon BG3 (SPEC §5).
+ * The bar: a BG3-style bottom HUD.
  *
- *   [d20] (portrait) [armes] | filtres au-dessus | grille à conteneurs + barres rouges | [verrou + −] (Fin du tour)
- *                            | onglets en dessous                                        |
+ *   [d20] (portrait) [weapons] | filters above | container grid + red bars | [lock + −] (End turn)
+ *                              | tabs below    |
  *
- * Composant DOM posé dans #ui-bottom. Toute action passe par le système : `activity.use()` / `item.use()`
- * (le moteur de combat s'y branche), `combat.nextTurn()`, `actor.shortRest()`… La disposition (cases,
- * largeurs, rangées, jeux d'armes) est un flag de l'acteur, modifié par glisser-déposer.
+ * DOM component in #ui-bottom. Every action goes through the system: `activity.use()` / `item.use()`
+ * (where the engine hooks in), `combat.nextTurn()`, `actor.shortRest()`… The layout (cells, widths, rows,
+ * weapon sets) is an actor flag, changed by drag and drop.
  */
 import { Portrait } from "./portrait.js";
 import { D20Panel } from "./d20.js";
@@ -35,10 +35,10 @@ import { MODULE_ID, loc, setting, hudChosen } from "../shared.js";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
-/** Touches des 12 premières cases de l'onglet Personnalisé (BG3 : 1 – 0, -, =). */
+/** Keys for the Custom tab's first 12 cells (BG3: 1 – 0, -, =). */
 export const CUSTOM_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
 
-/** §52 : durée de l'animation de rotation des jeux d'armes (la même qu'en CSS, `ddu-weapons-spin`). */
+/** Weapon set rotation animation length (same as the CSS, `ddu-weapons-spin`). */
 const WEAPON_SPIN_MS = 280;
 
 /** What a render works from: the combat, the shown actor's combatant and turn, budget, slots, multiattack */
@@ -118,10 +118,10 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   scheduleRender = foundry.utils.debounce(() => this.render(), 40);
 
   /* -------------------------------------------- */
-  /*  Données                                     */
+  /*  Data                                        */
   /* -------------------------------------------- */
 
-  /** Acteur montré : le token contrôlé (s'il le possède, ou MJ), sinon son personnage. */
+  /** The shown actor: the controlled token (if owned, or GM), else the user's character. */
   #pickActor() {
     const actor = currentActor();
     if ( !actor ) return null;
@@ -130,7 +130,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     return actor;
   }
 
-  /** Peut agir et réarranger : propriétaire de l'acteur montré et de celui qui porte la disposition. */
+  /** Can act and rearrange: owner of the shown actor and of the one holding the layout. */
   get canEdit() {
     return !!this.actor?.isOwner && (this.host?.host?.isOwner ?? true);
   }
@@ -140,25 +140,24 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * Peut changer la disposition des icônes : ni verrou, ni lecture seule. Le verrou fige tout (demande de
-   * l'utilisateur, 2026-09-27) : glisser, déposer, retirer, barres rouges. Utiliser les cases, changer de jeu
-   * d'armes et le nombre de rangées restent libres.
+   * Can change the icon layout: not locked, not read-only. The lock freezes dragging, dropping, removing and the
+   * red bars. Using cells, switching weapon sets and the row count stay free.
    */
   get canArrange() {
     return this.canEdit && !this.locked;
   }
 
   /**
-   * Lit la disposition, retire ce qui n'existe plus, place les nouveautés ; enregistre si besoin. Un acteur
-   * transformé a la sienne par forme, rangée sur l'acteur d'origine (adapter/forms.mjs).
+   * Reads the layout, drops what no longer exists, places new entries; saves if needed. A transformed actor has
+   * one per form, stored on the original actor (adapter/forms.mjs).
    */
   #loadLayout(actor) {
     let layout = normalize(readLayout(this.host!));
     let dirty = false;
     const c = cleanup(layout, validRefs(actor), { macros: existingMacros() });
     if ( c.changed ) { layout = c.layout; dirty = true; }
-    // 0.19.0 : une arme revenue (ramassée, sous un nouvel identifiant) reprend la place qu'elle avait quittée ; équipée si son jeu
-    // est en main (adapter/weapon-return.mjs). Le MJ actif le fait aussi à l'arrivée de l'objet, même sans Barre ouverte.
+    // A returned weapon (picked up, under a new id) retakes the slot it left; equipped if its set is held
+    // (adapter/weapon-return.mjs). The active GM also does this when the item arrives, even without the bar open.
     const back = restoreLost(layout, validRefs(actor), matcherFor(actor, layout));
     if ( back.changed ) {
       layout = back.layout;
@@ -168,7 +167,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     if ( layout.v < VERSION ) { layout = withdrawRefs(layout, inactiveRefs(actor)); dirty = true; }
     const p = populate(layout, autoEntries(actor));
     if ( p.changed ) { layout = p.layout; dirty = true; }
-    // 0.20.2 : un objet que son classement a changé d'onglet y part (puis populateTab l'y range).
+    // An item whose classification changed tab moves there (populateTab then places it).
     const moved = retab(layout, ref => { const item = actor.items.get(ref.split(".")[1]); return item ? tabOf(item) : null; });
     if ( moved.changed ) { layout = moved.layout; dirty = true; }
     for ( const tab of TABS ) {
@@ -182,9 +181,9 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * Écriture groupée de la disposition. Tant qu'elle n'est pas partie et revenue, la disposition locale fait
-   * foi : sinon l'`updateActor` d'une écriture précédente relirait un flag plus ancien et annulerait le
-   * dernier geste (bogue vu en jeu : verrou, rangée et barre rouge revenaient en arrière).
+   * Debounced layout write. Until it has gone out and come back, the local layout is authoritative: otherwise an
+   * earlier write's `updateActor` would re-read an older flag and undo the last gesture (lock, row and red bar
+   * reverted).
    */
   #save(layout) {
     this.pending = true;
@@ -199,7 +198,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     }
   }, 250);
 
-  /** Change la disposition : affichage immédiat, écriture groupée. */
+  /** Changes the layout: shown at once, written debounced. */
   #update(layout) {
     if ( !this.canEdit || layout === this.layout ) return;
     this.layout = layout;
@@ -222,7 +221,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /* -------------------------------------------- */
-  /*  Rendu                                       */
+  /*  Rendering                                   */
   /* -------------------------------------------- */
 
   /** The content for the shown actor (none: hidden); `options.keepLayout` keeps the layout in memory */
@@ -235,12 +234,12 @@ export class Bar extends foundry.applications.api.ApplicationV2<
       this.filter = null;
       this.pending = false;
       this.d20.close();
-      // Calculé une fois par acteur montré : un objet ramassé en forme animale ne doit pas changer de clé.
+      // Computed once per shown actor: an item picked up in beast form must not change the key.
       this.host = actor ? layoutHost(actor) : null;
-      // §62 (issue #9) : l'onglet retenu pour ce personnage sur ce client (le filtre, lui, repart à zéro).
+      // The tab remembered for this character on this client (the filter resets).
       this.tab = this.#restoreTab();
-    } else if ( this.pending ) keepLayout = true;   // une écriture est en route : garder le dernier geste
-    // §58 : le tiroir des PV survit à un rendu du même acteur (ses PV changent pendant la saisie) : rouvert ensuite, saisie gardée.
+    } else if ( this.pending ) keepLayout = true;   // a write is on its way: keep the last gesture
+    // The HP popup survives a render of the same actor (its HP changes while typing): reopened afterwards, input kept.
     const hpDraft = (actor && (actor === this.actor) && (this.popupRef === "hp"))
       ? (this.popup?.querySelector<HTMLInputElement>(".ddu-bar__hpinput")?.value ?? "") : null;
     this.actor = actor;
@@ -252,11 +251,11 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     const ctx = this.#context();
     this.ctx = ctx;
 
-    // §51 : repliée, seul le bouton pour la déplier reste. L'acteur et la disposition restent chargés : les touches 1 – 0 et la manette
-    // (`pages()`, `use()`) continuent de servir. Repliée, `#views` est vide : `refreshPosition` repasse par ici.
+    // Collapsed, only the expand button remains. Actor and layout stay loaded so keys 1 – 0 and the gamepad
+    // (`pages()`, `use()`) still work. Collapsed, `#views` is empty, so `refreshPosition` comes back through here.
     const collapsed = !!setting("barCollapsed");
     this.element.classList.toggle("ddu-bar--collapsed", collapsed);
-    // Tour d'un personnage que l'on joue : la Barre ne s'estompe pas (demande de l'utilisateur, 2026-10-01).
+    // On the turn of a character this user plays, the bar does not fade.
     this.element.classList.toggle("ddu-bar--turn", ctx.myTurn && this.canEdit);
     if ( collapsed ) {
       this.d20.close();
@@ -270,7 +269,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     this.element.classList.toggle("ddu-bar--locked", this.locked);
     this.element.classList.toggle("ddu-bar--readonly", !this.canEdit);
     this.#views = new Map();
-    // §53 : le cercle Repos / Fin du tour se centre sur la hauteur de la grille, qui dépend des rangées affichées (CSS, `.ddu-bar__end`).
+    // The Rest / End turn circle centres on the grid's height, which depends on the rows shown (CSS, `.ddu-bar__end`).
     this.element.style.setProperty("--ddu-grid-rows", String(this.gridRows ?? this.layout!.rows));
     return [this.#left(), this.#center(ctx), this.#rowControls(), this.#endButton(ctx)];
   }
@@ -285,10 +284,10 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     await super._onRender(context, options);
     if ( this.hpDraft !== null && this.hpDraft !== undefined ) this.#reopenHPPopup(this.hpDraft);
     this.hpDraft = null;
-    if ( this.actor && !setting("barCollapsed") ) WeaponSetsConfig.refresh(this);   // §52 : la fenêtre des jeux d'armes suit la Barre
+    if ( this.actor && !setting("barCollapsed") ) WeaponSetsConfig.refresh(this);   // the weapon sets window follows the bar
   }
 
-  /** §51 : repliée, seul ce bouton reste à la place de la Barre (la déplier). Dépliée, il est en tête de `#rowControls`. */
+  /** Collapsed, only this button replaces the bar (to expand it). Expanded, it heads `#rowControls`. */
   #collapseToggle() {
     const button = document.createElement("button");
     button.type = "button";
@@ -299,22 +298,22 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     return button;
   }
 
-  /** §51 : replier ou déplier la Barre (réglage client). @returns {boolean} false si aucune Barre n'est affichée. */
+  /** Collapses or expands the bar (client setting). @returns {boolean} false if no bar is shown. */
   toggleCollapsed() {
     if ( !this.actor || this.element.hidden ) return false;
     game.settings.set(MODULE_ID, "barCollapsed", !setting("barCollapsed"));
     return true;
   }
 
-  /** Les cases du dernier rendu : `conteneur:index` → { container, index, view } (0.25.2, `refreshPosition`). */
+  /** The last render's cells: `container:index` → { container, index, view } (`refreshPosition`). */
   #views = new Map();
 
   /**
-   * 0.25.2 : après un déplacement, seul ce qui dépend de la position est recalculé — les raisons de grisé des cases (le moteur, `issues` :
-   * entrer dans un Silence, une antimagie, un nuage qui interdit d'agir), l'anneau de déplacement et les boutons de « Fin du tour »
-   * (escalade, furtivité). Le coût des cases, le rituel, les emplacements et les utilisations ne bougent pas avec un pas : ils sont repris du
-   * dernier rendu. Une case n'est réécrite que si ses raisons ont changé. Le rendu complet coûtait ~45 ms avec trois rangées (dont ~1/3
-   * pour ces raisons), mesuré le 2026-10-18. Rendu complet si l'acteur montré a changé.
+   * After a move, only what depends on position is recomputed: the cells' greying reasons (the engine's `issues`: entering
+   * a Silence, an antimagic field, a cloud that forbids acting), the movement ring and the End turn buttons (climb,
+   * stealth). Cell cost, ritual, slots and uses don't change with a step: they are reused from the last render. A cell is
+   * rewritten only if its reasons changed. A full render cost ~45 ms with three rows (~1/3 for these reasons). Full render
+   * if the shown actor changed.
    */
   refreshPosition() {
     const actor = hudChosen() ? this.#pickActor() : null;
@@ -378,7 +377,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     return box;
   }
 
-  /** Boutons du MJ autour du portrait : soigner (PV au maximum) en haut à gauche, tuer (0 PV) en bas à droite. */
+  /** GM buttons around the portrait: heal (HP to max) top left, kill (0 HP) bottom right. */
   #gmButtons() {
     return [["gmHeal", "heal", "fa-heart-pulse", "Bar.GMHeal"], ["gmKill", "kill", "fa-skull", "Bar.GMKill"]]
       .map(([action, kind, icon, key]) => {
@@ -394,9 +393,9 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * Écrit les PV par une simple mise à jour : le moteur réagit au changement de PV (son runtime/death.mjs : à 0, Mort
-   * ou Inconscient selon la créature ; au-dessus, il retire ses états Mort et Stabilisé), comme le système
-   * (`updateDowned`). PV max effectifs = max + max temporaires (dnd5e data/actor/templates/attributes.mjs:468).
+   * Writes HP by a plain update: the engine reacts to the HP change (its runtime/death.mjs: at 0, Dead or Unconscious
+   * depending on the creature; above, it removes its Dead and Stable statuses), as the system does (`updateDowned`).
+   * Effective max HP = max + temp max (dnd5e data/actor/templates/attributes.mjs:468).
    */
   #setHP(full) {
     // @ts-expect-error no dnd5e types
@@ -409,9 +408,9 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * §58 (issue #8) : tiroir des PV, ouvert par un clic droit sur les PV du portrait. Champ (« 7 », « -7 », « +5 ») et trois
-   * boutons : Dégâts, Soin, PV temporaires. Entrée applique (le signe décide, dégâts sans signe), Échap ferme. Le propriétaire de
-   * l'acteur seulement (le MJ pour tous, le joueur pour son personnage) ; la règle passe par dnd5e (adapter/actor `adjustHP`).
+   * HP popup, opened by right-clicking the portrait's HP. A field ("7", "-7", "+5") and three buttons: Damage, Heal, Temp
+   * HP. Enter applies (the sign decides; unsigned is damage), Escape closes. Actor owners only (GM for all, a player for
+   * their character); the rules go through dnd5e (adapter/actor `adjustHP`).
    */
   #openHPPopup(anchor) {
     // @ts-expect-error no dnd5e types
@@ -424,7 +423,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
       + button("damage", "fa-burst") + button("heal", "fa-heart") + button("temp", "fa-shield-heart"), "ddu-bar__hppop");
     this.popupRef = "hp";
     const input = this.popup!.querySelector<HTMLInputElement>("input")!;
-    // Entrée et Échap écoutés sur le champ seulement (la Barre n'écoute jamais ces touches ailleurs, SPEC §8.4).
+    // Enter and Escape are listened for on the field only (the bar never listens for these keys elsewhere).
     input.addEventListener("keydown", event => {
       if ( event.key === "Enter" ) {
         event.preventDefault();
@@ -439,7 +438,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     input.focus();
   }
 
-  /** §58 : rouvre le tiroir des PV après un rendu, avec la saisie en cours (rien si un autre tiroir s'est ouvert entre-temps). */
+  /** Reopens the HP popup after a render with the pending input (nothing if another popup opened meanwhile). */
   #reopenHPPopup(draft) {
     const anchor = this.element.querySelector<HTMLElement>(".ddu-bar__portrait .ddu-portrait__hp");
     if ( this.popup || !anchor || anchor.hidden ) return;
@@ -449,7 +448,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     if ( input ) input.value = draft;
   }
 
-  /** §58 : applique la saisie du tiroir des PV (`kind` : le bouton cliqué, null pour Entrée). Saisie invalide : le champ tremble. */
+  /** Applies the HP popup's input (`kind`: the button clicked, null for Enter). Invalid input shakes the field. */
   async #applyHP(kind) {
     const input = this.popup?.querySelector<HTMLInputElement>(".ddu-bar__hpinput");
     if ( !input ) return;
@@ -465,15 +464,15 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     return adjustHP(actor, plan);
   }
 
-  /** Token du personnage de la Barre sur la scène : le contrôlé s'il le porte, sinon le premier. */
+  /** The bar actor's token on the scene: the controlled one if any, else the first. */
   #token() {
     const controlled = canvas.tokens?.controlled.find(t => t.actor === this.actor);
     return controlled ?? this.actor?.getActiveTokens?.(false, false)?.[0] ?? null;
   }
 
   /**
-   * Témoin de luminosité (soleil, demi-lune, lune) : calcul et infobulle du moteur (adapter/engine `lightOf`), affiché
-   * si le moteur est là et que son réglage client « Indicateur de lumière » est actif.
+   * Light level indicator (sun, half moon, moon): computed and tooltipped by the engine (adapter/engine `lightOf`), shown
+   * if the engine is present and its client "Light indicator" setting is on.
    */
   #fillLight(el) {
     const state = lightOf(this.#token());
@@ -488,7 +487,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     el.setAttribute("aria-label", state.name);
   }
 
-  /** Recalcul du seul témoin de lumière (l'éclairage change souvent : pas de redessin complet). */
+  /** Recomputes only the light indicator (lighting changes often: no full redraw). */
   refreshLight = foundry.utils.debounce(() => {
     const el = this.element.querySelector<HTMLElement>(".ddu-bar__light");
     if ( el && this.actor ) this.#fillLight(el);
@@ -514,15 +513,15 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     const count = this.#weaponSetCount();
     const box = document.createElement("div");
     box.className = "ddu-bar__weapons";
-    // §52 : l'animation de rotation d'un changement de jeu ; un nouveau dessin pendant qu'elle se joue (l'équipement qui suit) la reprend
-    // où elle en était (délai négatif) au lieu de la couper.
+    // The set-change rotation animation; a redraw while it plays (the equipping that follows) resumes it where it was
+    // (negative delay) instead of cutting it.
     const spin = this.weaponSpin;
     const elapsed = spin ? Date.now() - spin.at : Infinity;
     if ( spin && (elapsed < WEAPON_SPIN_MS) ) {
       box.classList.add(`ddu-weapons--spin-${spin.dir}`);
       box.style.setProperty("--ddu-spin-delay", `-${elapsed}ms`);
     } else this.weaponSpin = null;
-    // §52 : derrière une arme à deux mains, la main secondaire est grisée et ne reçoit rien.
+    // Behind a two-handed weapon the off hand is greyed and accepts nothing.
     const slot = (set, hand, big) => {
       const ref = sets[set]?.[hand] ?? null;
       const item = resolveRef(this.actor, ref)?.item;
@@ -544,13 +543,12 @@ export class Bar extends foundry.applications.api.ApplicationV2<
         ${item && this.canArrange ? 'draggable="true"' : ""} data-tooltip="${esc(tip)}">
         ${img ? `<img src="${esc(img)}" alt="" draggable="false">` : ""}${enchant.length ? '<span class="ddu-enchant"></span>' : ""}${big ? this.#ammoBadge(item, hand) : ""}</div>`;
     };
-    // 0.25.5 : l'interrupteur des coups non létaux (moteur §210), au coin des armes en main — comme dans Baldur's Gate 3.
+    // The non-lethal toggle (engine), at the corner of the held weapons, as in Baldur's Gate 3.
     const nonLethal = nonLethalOf(this.actor);
     const knock = (nonLethal === null) ? "" : `<button type="button" class="ddu-nonlethal${nonLethal ? " ddu-on" : ""}" data-action="nonLethal"
       ${this.canEdit ? "" : "disabled"} data-tooltip="${esc(loc(nonLethal ? "Bar.NonLethalOn" : "Bar.NonLethalOff"))}"><i class="fa-solid fa-hand-fist"></i></button>`;
-    // §52 (maquette de l'utilisateur, 2026-10-24) : le jeu actif, ce sont les grands emplacements ; le jeu suivant en petit au-dessus, le
-    // précédent en petit en dessous (à deux jeux, rien en dessous) ; les flèches à droite font défiler : ▲ amène le jeu du dessus, ▼ celui
-    // du dessous. Pas de cadre autour de l'ensemble.
+    // The active set is the big slots; the next set small above, the previous small below (with two sets, nothing below);
+    // the arrows on the right cycle: ▲ brings the set above, ▼ the one below. No frame around the whole.
     const column = weaponColumn(active, count);
     const small = (s, role) => (s === null) ? `<div class="ddu-weapons__set ddu-weapons__set--${role} ddu-weapons__set--empty"></div>`
       : `<div class="ddu-weapons__set ddu-weapons__set--${role}"
@@ -569,9 +567,9 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * §56 (issue #7) : la pastille ronde de munition, au coin d'une arme qui en tire (arc, arbalète, fronde) — l'icône et le reste de la
-   * munition que le moteur tirera, grisée à 0 ; un clic choisit parmi celles que la créature porte, une munition glissée de la fiche s'y
-   * dépose. Rien sans moteur qui publie `api.ammo`.
+   * The round ammunition badge at the corner of a weapon that fires it (bow, crossbow, sling): the icon and count of the
+   * ammunition the engine will fire, greyed at 0; a click picks among those the creature carries, and ammunition dragged
+   * from the sheet can be dropped on it. Nothing without an engine that publishes `api.ammo`.
    */
   #ammoBadge(item, hand) {
     const ammo = item ? ammoOf(item) : null;
@@ -585,13 +583,13 @@ export class Bar extends foundry.applications.api.ApplicationV2<
       <span class="ddu-ammo__qty">${quantity}</span></button>`;
   }
 
-  /** L'arme du jeu actif tenue dans cette main. */
+  /** The active set's weapon held in this hand. */
   #weaponInHand(hand) {
     const { sets, active } = this.layout!.weapons;
     return resolveRef(this.actor, sets[active]?.[Number(hand)])?.item ?? null;
   }
 
-  /** §56 : le tiroir des munitions de l'arme, au-dessus de sa pastille. */
+  /** The weapon's ammunition popup, above its badge. */
   #openAmmoMenu(button) {
     const item = this.#weaponInHand(button.dataset.weaponHand);
     const ammo = item ? ammoOf(item) : null;
@@ -679,8 +677,8 @@ export class Bar extends foundry.applications.api.ApplicationV2<
         grid.append(this.#container(c, this.layout!.cells[c], columnsOf(this.layout, c), ctx, this.layout!.rows));
       });
     } else {
-      // Personnalisé et les onglets : toute la largeur ; un onglet s'allonge avec ce qu'il contient, en gardant
-      // toujours une case libre au bout pour y déposer.
+      // Custom and the tabs: full width; a tab grows with its contents, always keeping a free cell at the end
+      // to drop into.
       const key = this.tab === "custom" ? "custom" : tabContainer(this.tab);
       const refs = this.layout!.cells[key] ?? [];
       const cols = columnsOf(this.layout, key);
@@ -696,12 +694,12 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * @param {string} container   Nom du conteneur ("common", "custom", "tab_class"…).
+   * @param {string} container   Container name ("common", "custom", "tab_class"…).
    * @param {(string|null)[]} refs
    * @param {number} cols
    */
   #container(container, refs, cols, ctx, rows) {
-    // Un nombre de rangées entier, sinon celui de la disposition (0.7.0 passait `true` : une seule rangée affichée).
+    // An integer row count, else the layout's (a caller once passed `true`: only one row shown).
     if ( !Number.isInteger(rows) || rows < 1 ) rows = this.layout!.rows;
     const box = document.createElement("div");
     box.className = "ddu-bar__container";
@@ -747,7 +745,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
       <img src="${esc(view.img)}" alt="" draggable="false">${badges.join("")}</div>`;
   }
 
-  /** Touche affichée sur une case Personnalisé : celle réellement liée dans les contrôles de Foundry. */
+  /** Key shown on a Custom cell: the one actually bound in Foundry's controls. */
   #keyLabel(index) {
     if ( index >= CUSTOM_KEYS.length ) return null;
     const binding = game.keybindings.get(MODULE_ID, `customSlot${index + 1}`)?.[0];
@@ -774,7 +772,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     const box = document.createElement("div");
     box.className = "ddu-bar__rows";
     const hidden = this.canEdit ? "" : " hidden";
-    // §51 : replier la Barre — toujours là, même en lecture seule (c'est un réglage de ce client, pas la disposition).
+    // Collapse the bar: always there, even read-only (a client setting, not the layout).
     box.innerHTML = `<button type="button" data-action="hudSwitch" data-tooltip="${esc(loc("Bar.HudSwitch"))}">
         <i class="fa-solid fa-table-cells"></i></button>
       <button type="button" data-action="collapse" data-tooltip="${esc(loc("Bar.Collapse"))}">
@@ -798,7 +796,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
           <circle class="ddu-ring__track" cx="50" cy="50" r="${r}"></circle>
           <circle class="ddu-ring__left" cx="50" cy="50" r="${r}" stroke-dasharray="${c * move.ratio} ${c}"></circle>
         </svg>` : "";
-      // Nom selon ce que ce client a le droit de voir (« ??? » pour une créature au nom masqué).
+      // Name as this client may see it ("???" for a creature with a hidden name).
       const current = ctx.combat.combatant;
       const label = ctx.myTurn ? loc("Bar.EndTurn") : loc("Bar.TurnOf", { name: current ? nameFor(current) : "" });
       box.innerHTML = `${ring}<button type="button" class="ddu-end${ctx.myTurn ? "" : " ddu-end--waiting"}"
@@ -806,12 +804,12 @@ export class Bar extends foundry.applications.api.ApplicationV2<
         data-tooltip="${esc(move ? this.#ringLabel(move) : label)}">
         <span>${esc(label)}</span></button>`;
     } else {
-      // 0.23.0 : la Furtivité du moteur (son §183, §185), hors combat — se cacher ; caché, les cônes de vision des créatures vues s'affichent.
+      // The engine's Stealth, out of combat: hide; while hidden, the vision cones of seen creatures are shown.
       const token = this.#sceneToken();
       const sneaking = sneakingOf(token);
       const sneak = (sneaking === null) ? "" : `<button type="button" class="ddu-sneak${sneaking ? " ddu-on" : ""}" data-action="sneak"
         ${this.canEdit ? "" : "disabled"} data-tooltip="${esc(loc(sneaking ? "Bar.SneakOff" : "Bar.SneakOn"))}"><i class="fa-solid fa-user-ninja"></i></button>`;
-      // §46 : l'escalade du moteur (son §196) — « Grimper » ouvre les mêmes entrées que son menu (mur, plafond, descendre, lâcher).
+      // The engine's climbing: "Climb" opens the same entries as its menu (wall, ceiling, climb down, let go).
       const climbing = climbOf(token);
       const climb = (climbing && climbButtonShown(climbing)) ? `<button type="button" class="ddu-climb${climbing.climbing ? " ddu-on" : ""}"
         data-action="climb" ${this.canEdit ? "" : "disabled"} data-tooltip="${esc(loc(climbing.climbing ? "Bar.ClimbMenu" : "Bar.Climb"))}">
@@ -823,26 +821,26 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     return box;
   }
 
-  /** Le token de l'acteur de la Barre sur la scène affichée (contrôlé d'abord). */
+  /** The bar actor's token on the viewed scene (controlled first). */
   #sceneToken() {
     const tokens = this.actor?.getActiveTokens?.(false, true)?.filter(t => t.parent === canvas?.scene) ?? [];
     return tokens.find(t => t.object?.controlled) ?? tokens[0] ?? null;
   }
 
-  /** L'infobulle de l'anneau : restant / permis ; en escalade, le coût d'une case (§46). */
+  /** The ring's tooltip: remaining / allowed; while climbing, the cost per square. */
   #ringLabel(move) {
     const { key, data } = ringTooltip(move, canvas?.scene?.grid?.distance ?? 5);
     return loc(key, data);
   }
 
-  /** Déplacement restant ce tour (anneau), tel que le moteur le compte ; null sans vitesse, sans token ou sans moteur. */
+  /** Movement left this turn (ring), as the engine counts it; null without speed, token or engine. */
   #movement(ctx) {
     const move = movementOf(ctx.combatant?.token);
     return (move && (move.allowed > 0)) ? move : null;
   }
 
   /* -------------------------------------------- */
-  /*  Gestes                                      */
+  /*  Gestures                                    */
   /* -------------------------------------------- */
 
   #listen() {
@@ -859,8 +857,8 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     });
     el.addEventListener("drop", event => this.#onDrop(event));
     el.addEventListener("dragend", event => this.#onDragEnd(event));
-    // Fermer un tiroir ouvert en cliquant ailleurs (sans rien empêcher : le moteur écoute le canevas).
-    // Alt : infobulle complète tant qu'il est maintenu (Échap et Entrée ne sont jamais écoutés, SPEC §8.4).
+    // Clicking elsewhere closes an open popup (without preventing anything: the engine listens on the canvas).
+    // Alt: full tooltip while held (Escape and Enter are never listened for).
     document.addEventListener("keydown", event => {
       if ( event.key === "Alt" && !event.repeat ) this.onAltKey(true);
     });
@@ -939,10 +937,10 @@ export class Bar extends foundry.applications.api.ApplicationV2<
         const { sets, active } = this.layout!.weapons;
         const ref = sets[active][Number(target.dataset.weaponHand)];
         const item = resolveRef(this.actor, ref)?.item;
-        // 0.20.3 : la main secondaire — l'attaque de l'arme Légère tenue dans l'autre main (mode « offhand » de dnd5e : sans le
-        // modificateur positif aux dégâts ; le moteur la fait payer de l'action Bonus). Une arme qui n'a pas ce mode part normalement.
+        // Off hand: the Light weapon's attack with the other hand (dnd5e's "offhand" mode: no positive damage modifier;
+        // the engine charges the Bonus action). A weapon without that mode is used normally.
         const offhand = (Number(target.dataset.weaponHand) === 1) ? offhandMode(item) : null;
-        // §56 : la munition de la pastille part avec l'attaque — le moteur ne rouvre pas sa fenêtre de choix.
+        // The badge's ammunition goes with the attack, so the engine doesn't reopen its choice dialog.
         const ammunition = item ? (ammoOf(item)?.current ?? null) : null;
         const engine = { ...(offhand ? { attackMode: offhand } : {}), ...(ammunition ? { ammunition } : {}) };
         return item?.use({ event, ...(foundry.utils.isEmpty(engine) ? {} : { "dnd5e-combat": engine }) });
@@ -952,7 +950,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     if ( target.classList.contains("ddu-cell") && target.dataset.ref ) return this.#onCellClick(target, event);
   }
 
-  /** §62 : clé de mémoire de l'onglet — l'acteur qui porte la disposition (le druide pour sa forme sauvage). */
+  /** Tab memory key: the actor holding the layout (the druid for their wild shape). */
   #tabKey() {
     return this.host?.host?.id ?? this.actor?.id ?? null;
   }
@@ -983,8 +981,8 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * Clic sur une case : sort surchargeable → tiroir des niveaux (BG3 P8), sinon utilisation directe. §50 : un sort qui a encore une
-   * incantation gratuite se lance par dnd5e (`item.use`), où le moteur la choisit ; Maj + clic garde le plus petit emplacement.
+   * Cell click: an upcastable spell opens the level popup (as in BG3), else it is used directly. A spell with a free cast left
+   * is cast through dnd5e (`item.use`), where the engine picks it; Shift + click keeps the lowest slot.
    */
   #onCellClick(cell, event) {
     const ref = cell.dataset.ref;
@@ -996,9 +994,9 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * Utilise une case par le système. Avec `slot`, le dialogue de dnd5e est sauté et l'emplacement choisi
-   * est passé tel quel (`usageConfig.spell.slot`). Alt / Ctrl de l'événement restent lus par le système
-   * et le moteur (avantage / désavantage).
+   * Uses a cell through the system. With `slot`, dnd5e's dialog is skipped and the chosen slot passed as is
+   * (`usageConfig.spell.slot`). The event's Alt / Ctrl are still read by the system and the engine
+   * (advantage / disadvantage).
    */
   async #useCell(ref, event, slot: string | null = null) {
     this.#closePopup();
@@ -1007,21 +1005,21 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     if ( r.macro ) return r.macro.execute({ actor: this.actor ?? undefined });
     if ( !this.actor!.isOwner ) return;
     const activities = r.item.system.activities;
-    // 0.18.0 : une source de lumière sans activité pour l'allumer (la Torche du Manuel des joueurs n'a que son attaque) — la case
-    // l'allume ou l'éteint par le moteur. Avec une activité « Lumière » (Lampe, Bougie), on l'utilise : son coût d'action compte.
+    // A light source with no activity to light it (the PHB Torch has only its attack): the cell lights or douses it through
+    // the engine. With a "Light" activity (Lamp, Candle), that is used, so its action cost counts.
     if ( !r.activity && carriedLightOf(r.item) && !activities?.some(a => a.type === "utility") ) return toggleLight(r.item);
     let activity = r.activity ?? (activities?.size === 1 ? activities.contents[0] : null);
-    // Niveau choisi dans le tiroir : l'activité qui dépense l'emplacement (Marque du chasseur en a trois,
-    // dont une seule le consomme), sinon dnd5e ouvrirait son choix d'activité et perdrait le niveau.
+    // Level chosen in the popup: the activity that spends the slot (Hunter's Mark has three, only one consuming it),
+    // otherwise dnd5e would open its activity choice and lose the level.
     if ( slot && !activity ) activity = activities?.find(a => a.requiresSpellSlot && a.consumption?.spellSlot) ?? null;
-    // §65 : par le moteur — un sort refusé par le seul champ antimagie propose « le faire quand même » (adapter/engine.mjs).
+    // Through the engine: a spell refused only by an antimagic field offers "do it anyway" (adapter/engine.mjs).
     if ( slot && activity ) return useFromBar(activity, { event, spell: { slot } }, { configure: false });
     if ( activity ) return useFromBar(activity, { event });
     return useFromBar(r.item, { event });
   }
 
   /**
-   * Clic droit sur un effet actif : le retirer. Sur les PV du portrait : le tiroir des PV (§58). Cases et armes ont leur
+   * Right-click on an active effect removes it. On the portrait's HP: the HP popup. Cells and weapons have their own
    * menu (#contextMenu).
    */
   #onRightClick(event) {
@@ -1040,7 +1038,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     return parent.effects.get(effect.dataset.effectId ?? "")?.delete();
   }
 
-  /** Référence d'une case ou d'un emplacement d'arme ciblé par le menu. */
+  /** Reference of the cell or weapon slot the menu targets. */
   #refOf(el) {
     if ( el?.classList.contains("ddu-weapon") ) {
       return this.layout!.weapons.sets[Number(el.dataset.weaponSet)]?.[Number(el.dataset.weaponHand)] ?? null;
@@ -1049,8 +1047,8 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * Menu du clic droit sur une case ou une arme (demande de l'utilisateur, 2026-09-27) : Détails (infobulle complète
-   * épinglée), Ouvrir la fiche, Retirer de la barre — ce dernier absent quand la barre est verrouillée.
+   * Right-click menu on a cell or weapon: Details (pinned full tooltip), Open sheet, Remove from bar (absent when the
+   * bar is locked).
    */
   #contextMenu() {
     return new foundry.applications.ux.ContextMenu(this.element, ".ddu-cell[data-ref], .ddu-weapon", [
@@ -1060,7 +1058,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
         onClick: (_e, t) => this.#showFull(t, { locked: true })
       },
       {
-        // 0.18.0 : allumer / éteindre une source de lumière portée, case ou arme (une torche dans un jeu d'armes).
+        // Light / douse a carried light source, cell or weapon (a torch in a weapon set).
         label: "DDU.Bar.Menu.Light", icon: '<i class="fa-solid fa-fire"></i>',
         visible: t => {
           const item = resolveRef(this.actor, this.#refOf(t))?.item;
@@ -1069,7 +1067,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
         onClick: (_e, t) => toggleLight(resolveRef(this.actor, this.#refOf(t))?.item)
       },
       {
-        // §61 : ce seul lancement par dnd5e, sans DAS (moteur §395) — MJ et joueurs, sur ce qu'ils possèdent.
+        // This one use through dnd5e alone, without the engine: GM and players, on what they own.
         label: "DDU.Bar.Menu.WithoutDas", icon: '<i class="fa-solid fa-dice-d20"></i>',
         visible: t => {
           const r = resolveRef(this.actor, this.#refOf(t));
@@ -1081,7 +1079,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
         }
       },
       {
-        // §61 : la correction du MJ (moteur §396) — rattraper une erreur : dégâts, effets, concentration au choix.
+        // The GM's correction (engine): fix a mistake in damage, effects or concentration.
         label: "DDU.Bar.Menu.Correction", icon: '<i class="fa-solid fa-screwdriver-wrench"></i>',
         visible: t => {
           const r = resolveRef(this.actor, this.#refOf(t));
@@ -1117,7 +1115,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     ], { jQuery: false, fixed: true });
   }
 
-  /** Survol d'une case : les pastilles qu'elle consommerait s'allument (SPEC §5.4). */
+  /** Hovering a cell lights the pips it would consume. */
   #previewCost(event, on) {
     const cell = (event.target as HTMLElement).closest?.<HTMLElement>(".ddu-cell[data-ref]");
     if ( !cell ) return;
@@ -1134,24 +1132,24 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     const level = Number(cell.dataset.level);
     if ( level > 0 ) {
       const view = cellView(this.actor, cell.dataset.ref, this.ctx);
-      const slot = view?.freeCast ? null : view?.upcast?.[0]?.key;   // §50 : l'incantation gratuite ne prend pas d'emplacement
+      const slot = view?.freeCast ? null : view?.upcast?.[0]?.key;   // a free cast takes no slot
       if ( slot ) this.element.querySelector<HTMLElement>(`.ddu-filter[data-slot="${slot}"]`)?.classList.add("ddu-filter--preview");
     }
   }
 
   /* -------------------------------------------- */
-  /*  Infobulles complètes, épinglage, clavier    */
+  /*  Full tooltips, pinning, keyboard            */
   /* -------------------------------------------- */
 
   /**
-   * Remplace l'infobulle courte d'une case par la complète (description enrichie).
+   * Replaces a cell's short tooltip with the full one (enriched description).
    * @param {HTMLElement} cell
    * @param {object} [options]
-   * @param {boolean} [options.now]      L'afficher tout de suite (Alt), sinon au délai normal du cœur.
-   * @param {boolean} [options.locked]   L'épingler (touche d'épinglage).
+   * @param {boolean} [options.now]      Show it at once (Alt), else after core's normal delay.
+   * @param {boolean} [options.locked]   Pin it (pin key).
    */
   async #showFull(cell, { now = false, locked = false } = {}) {
-    if ( this.popup ) return false;                // infobulles tues pendant un tiroir (#muteTooltips)
+    if ( this.popup ) return false;                // tooltips muted while a popup is open (#muteTooltips)
     const view = cellView(this.actor, cell.dataset.ref, this.ctx);
     if ( !view ) return false;
     cell.dataset.shortTooltip ??= cell.dataset.tooltipHtml;
@@ -1162,14 +1160,14 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     return true;
   }
 
-  /** Revient à l'infobulle courte (Alt relâché). */
+  /** Back to the short tooltip (Alt released). */
   #showShort(cell) {
     if ( !cell?.dataset.shortTooltip || setting("barFullTooltips") || this.popup ) return;
     cell.dataset.tooltipHtml = cell.dataset.shortTooltip;
     if ( game.tooltip.element === cell ) game.tooltip.activate(cell, { html: cell.dataset.shortTooltip, direction: "UP" });
   }
 
-  /** Alt maintenu sur une case : infobulle complète (BG3 : touche d'infobulle détaillée). */
+  /** Alt held over a cell: full tooltip (BG3's detailed tooltip key). */
   onAltKey(down) {
     const cell = this.hoverCell;
     if ( !cell?.isConnected ) return;
@@ -1177,7 +1175,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     else this.#showShort(cell);
   }
 
-  /** Épingle l'infobulle complète de la case survolée. @returns {boolean} true si une case était survolée. */
+  /** Pins the hovered cell's full tooltip. @returns {boolean} true if a cell was hovered. */
   pinHovered() {
     const cell = this.hoverCell;
     if ( !cell?.isConnected || this.element.hidden ) return false;
@@ -1186,8 +1184,8 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * Raccourci d'une case de l'onglet Personnalisé.
-   * @returns {boolean} true si la case existait (sinon la touche garde son rôle dans le cœur : macro).
+   * Shortcut for a Custom tab cell.
+   * @returns {boolean} true if the cell existed (otherwise the key keeps its core role: macro).
    */
   useCustomSlot(index, event) {
     if ( !this.actor || this.element.hidden ) return false;
@@ -1197,7 +1195,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     return true;
   }
 
-  /** Raccourci d'une action de base du moteur (clé `basicAction` : dash, dodge…). */
+  /** Shortcut for one of the engine's basic actions (`basicAction` key: dash, dodge…). */
   useBasicAction(key, event) {
     const item = this.actor?.items.find(i => foundry.utils.getProperty(i ?? {}, "flags.dnd5e-combat.basicAction") === key);
     if ( !item ) return false;
@@ -1205,52 +1203,52 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     return true;
   }
 
-  /** Raccourci : passer à l'autre jeu d'armes. */
+  /** Shortcut: switch to the other weapon set. */
   swapWeapons() {
     return this.cycleWeapons(1);
   }
 
-  /** §52 : le jeu d'armes suivant (`delta` 1) ou précédent (-1) dans la rotation de ce client, en boucle. */
+  /** The next (`delta` 1) or previous (-1) weapon set in this client's rotation, wrapping. */
   cycleWeapons(delta) {
     if ( !this.actor || this.element.hidden || !this.canEdit ) return false;
     this.#switchWeapons(cycleWeaponSet(this.layout!.weapons.active, delta, this.#weaponSetCount()));
     return true;
   }
 
-  /** §52 : jeux d'armes de ce client (réglage `weaponSets`), et au moins jusqu'au jeu actif (choisi sur un client qui en montre plus). */
+  /** This client's weapon sets (`weaponSets` setting), at least up to the active set (chosen on a client that shows more). */
   #weaponSetCount() {
     return Math.max(Number(setting("weaponSets")) || 2, 2, this.layout!.weapons.active + 1);
   }
 
-  /** §52 : nombre de jeux d'armes montrés par ce client (pour la fenêtre de configuration). */
+  /** Number of weapon sets this client shows (for the config window). */
   get weaponSetCount() {
     return this.layout ? this.#weaponSetCount() : 2;
   }
 
-  /** §52 : la fenêtre de configuration de tous les jeux d'armes de l'acteur montré. */
+  /** The config window for all the shown actor's weapon sets. */
   openWeaponConfig() {
     if ( !this.actor ) return null;
     return new WeaponSetsConfig(this).render({ force: true });
   }
 
-  /** §52 : poser un objet (`Item.<id>`) dans un emplacement, ou le vider (null) — mêmes règles que le glisser-déposer. */
+  /** Puts an item (`Item.<id>`) in a slot, or empties it (null), with the same rules as drag and drop. */
   async setWeaponSlot(set, hand, ref) {
     if ( !this.canArrange ) return;
     if ( ref ) return this.#placeWeapon(set, hand, ref);
     return this.#updateWeapons(setWeapon(this.layout, set, hand, null));
   }
 
-  /** §52 : prendre en main un jeu d'armes. */
+  /** Takes up a weapon set. */
   selectWeaponSet(set) {
     return this.#switchWeapons(set);
   }
 
-  /** §52 : une arme prend-elle les deux mains (référence) ? */
+  /** Whether a weapon (reference) takes both hands. */
   #twoHanded = ref => isTwoHanded(resolveRef(this.actor, ref)?.item);
 
   /**
-   * §52 : une nouvelle disposition des armes — écrite, puis les objets du jeu actif équipés, ceux des autres jeux et ceux qui sortent
-   * du jeu actif (retirés, remplacés) déséquipés.
+   * A new weapon layout: written, then the active set's items equipped, and those of other sets and those leaving the
+   * active set (removed, replaced) unequipped.
    */
   async #updateWeapons(layout) {
     if ( !this.canEdit || (layout === this.layout) ) return;
@@ -1261,8 +1259,8 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * §52 : poser un objet de l'acteur dans un emplacement d'arme — la main principale d'abord, une arme à deux mains prend les deux ;
-   * refusé derrière une arme à deux mains.
+   * Puts one of the actor's items in a weapon slot: main hand first, a two-handed weapon takes both; refused behind a
+   * two-handed weapon.
    */
   #placeWeapon(set, hand, ref) {
     const item = resolveRef(this.actor, ref)?.item;
@@ -1276,10 +1274,10 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * 0.21.0 : la Barre sans souris, pour une autre façon de jouer (manette : une roue d'actions) — ce que la Barre montre, page par
-   * page, sans DOM. Pages : le jeu d'armes actif, la vue par défaut (conteneurs dans l'ordre), Personnalisé, puis les onglets
-   * (sans Passifs, rien n'y est utilisable). Une page vide est omise. Chaque case est celle que dessine #cell : mêmes grisés,
-   * mêmes raisons (traduites), mêmes niveaux de surcharge.
+   * The bar without a mouse, for other input (a gamepad action wheel): what the bar shows, page by page, without DOM.
+   * Pages: the active weapon set, the default view (containers in order), Custom, then the tabs (not Passives: nothing
+   * there is usable). An empty page is omitted. Each cell is what #cell draws: same greying, same reasons (localized),
+   * same upcast levels.
    * @returns {{tab: string, label: string, cells: object[]}[]}
    */
   pages() {
@@ -1319,10 +1317,10 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * 0.21.0 : utilise une case comme un clic (voir pages()). `slot` : le niveau de surcharge choisi (clé de `upcast`), sans le tiroir.
-   * `hand` : une arme du jeu actif (1 = main secondaire, attaque « offhand » de dnd5e). Les grisés ne bloquent pas, comme à la souris :
-   * le moteur et le système décident.
-   * @returns {boolean} false si la case n'existe pas (ou plus) pour l'acteur affiché.
+   * Uses a cell as a click would (see pages()). `slot`: the chosen upcast level (an `upcast` key), without the popup.
+   * `hand`: a weapon of the active set (1 = off hand, dnd5e's "offhand" attack). Greying doesn't block, as with the mouse:
+   * the engine and the system decide.
+   * @returns {boolean} false if the cell doesn't exist (any more) for the shown actor.
    */
   use(ref, { slot = null, hand = null, event = null }: { slot?: string | null, hand?: number | null, event?: Event | null } = {}) {
     if ( !this.actor || this.element.hidden || !ref ) return false;
@@ -1343,7 +1341,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     const layout = setActiveWeapons(this.layout, set);
     const from = this.layout!.weapons.active;
     if ( layout.weapons.active === from ) return;
-    // §52 : la rotation se voit — le jeu du dessus (suivant) descend au milieu, celui du dessous (précédent) y monte.
+    // The rotation is animated: the set above (next) moves down to the middle, the one below (previous) moves up.
     const count = this.#weaponSetCount();
     const dir = (cycleWeaponSet(from, 1, count) === layout.weapons.active) ? "next"
       : (cycleWeaponSet(from, -1, count) === layout.weapons.active) ? "prev" : "jump";
@@ -1352,7 +1350,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /* -------------------------------------------- */
-  /*  Barres rouges                               */
+  /*  Red bars                                    */
   /* -------------------------------------------- */
 
   #onSeparator(event) {
@@ -1363,7 +1361,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     const startX = event.clientX;
     const start = this.layout;
     let applied = 0;
-    this.pending = true;          // pendant le geste, rien ne relit le flag
+    this.pending = true;          // nothing re-reads the flag during the gesture
     const onMove = e => {
       const delta = Math.round((e.clientX - startX) / cellWidth);
       if ( delta === applied ) return;
@@ -1384,7 +1382,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /* -------------------------------------------- */
-  /*  Glisser-déposer                             */
+  /*  Drag and drop                               */
   /* -------------------------------------------- */
 
   #onDragStart(event) {
@@ -1400,7 +1398,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
       const hand = Number(weapon.dataset.weaponHand);
       this.drag = { kind: "weapon", set, hand, ref: this.layout!.weapons.sets[set][hand] ?? undefined };
     } else return;
-    // Données Foundry : l'objet se lâche aussi sur une fiche ou sur la barre de macros.
+    // Foundry drag data: the document can also be dropped on a sheet or the macro bar.
     const r = resolveRef(this.actor, this.drag!.ref);
     const doc = r?.activity ?? r?.item ?? r?.macro;
     event.dataTransfer.effectAllowed = "copyMove";
@@ -1440,21 +1438,21 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     event.stopPropagation();
     this.dropped = true;
 
-    // Depuis la Barre elle-même.
+    // From the bar itself.
     const drag = this.drag;
     if ( drag ) {
       this.drag = null;
       if ( (target.kind === "weapon") && (await this.#ammoOnWeapon(target, resolveRef(this.actor, drag.ref)?.item)) ) return;
       if ( target.kind === "weapon" ) return this.#placeWeapon(target.set, target.hand, drag.ref);
-      // Dans la vue par défaut et dans un même conteneur : on déplace (ou on échange) ; d'un onglet vers ailleurs :
-      // on copie, l'icône reste dans son onglet (core/layout.mjs#isMove).
+      // Within the default view and within one container: move (or swap); from a tab to elsewhere: copy, the icon
+      // stays in its tab (core/layout.mjs#isMove).
       if ( drag.kind === "cell" && isMove(drag.container, target.container) ) {
         return this.#update(move(this.layout, drag, target));
       }
       return this.#update(place(this.layout, target.container, target.index, drag.ref));
     }
 
-    // Depuis une fiche, un compendium, la barre de macros.
+    // From a sheet, a compendium, the macro bar.
     const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
     const uuid = (data as { uuid?: string } | null)?.uuid;
     const doc = uuid ? await fromUuid(uuid) : null;
@@ -1474,9 +1472,9 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * §56 (retour de l'utilisateur, 2026-10-28) : une munition lâchée sur l'arme elle-même — la pastille est petite, le joueur vise souvent
-   * l'arme. Elle devient la munition de l'arme si celle-ci la tire, sinon elle est refusée ; jamais une munition à la place de l'arme.
-   * true : le dépôt est traité (équipé ou refusé).
+   * Ammunition dropped on the weapon itself (the badge is small, players often aim at the weapon). It becomes the weapon's
+   * ammunition if the weapon fires it, else it is refused; never ammunition in place of the weapon.
+   * true: the drop is handled (equipped or refused).
    */
   async #ammoOnWeapon(target, item) {
     if ( (item?.type !== "consumable") || (item.system.type?.value !== "ammo") ) return false;
@@ -1489,7 +1487,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     return true;
   }
 
-  /** §56 : une munition de la fiche lâchée sur la pastille d'une arme devient celle qu'elle tire. */
+  /** Ammunition from the sheet dropped on a weapon's badge becomes what it fires. */
   async #dropAmmo(event, target) {
     event.preventDefault();
     event.stopPropagation();
@@ -1505,7 +1503,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     if ( !(await setAmmoOf(weapon, doc.id ?? "")) ) ui.notifications.warn(loc("Bar.AmmoWrong", { ammo: doc.name, weapon: weapon.name }));
   }
 
-  /** Lâché hors de la Barre : la case est retirée (BG3), sauf si la barre est verrouillée. */
+  /** Dropped outside the bar: the cell is removed (as in BG3), unless the bar is locked. */
   #onDragEnd(event) {
     const drag = this.drag;
     this.drag = null;
@@ -1518,7 +1516,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /* -------------------------------------------- */
-  /*  Tiroirs                                     */
+  /*  Popups                                      */
   /* -------------------------------------------- */
 
   #openPopup(anchor, html, cls) {
@@ -1533,7 +1531,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     pop.style.bottom = `${b.bottom - a.top + 6}px`;
     this.popup = pop;
     this.#muteTooltips(true);
-    // Les clics dans le tiroir passent par #onClick (data-action) : il est dans la Barre.
+    // Clicks in the popup go through #onClick (data-action): it is inside the bar.
   }
 
   #closePopup() {
@@ -1544,9 +1542,9 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   }
 
   /**
-   * Tiroir ouvert : les infobulles du reste de la Barre se taisent. Celle du cœur est un popover, dans la couche
-   * supérieure du navigateur (client/helpers/interaction/tooltip-manager.mjs:272, `showPopover`) : aucun z-index ne la
-   * passe, et celle de la case cliquée, ouverte vers le haut, couvrait le tiroir (demande de l'utilisateur, 2026-10-03).
+   * While a popup is open, the rest of the bar's tooltips are muted. Core's tooltip is a popover in the browser's top
+   * layer (client/helpers/interaction/tooltip-manager.mjs:272, `showPopover`): no z-index beats it, and the clicked
+   * cell's tooltip, opening upwards, covered the popup.
    */
   #muteTooltips(mute) {
     const keys = ["tooltip", "tooltipHtml", "tooltipText"];
@@ -1577,7 +1575,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     this.popupRef = view.ref;
   }
 
-  /** §46 : les entrées d'escalade du moteur, dans un tiroir au-dessus du bouton (la fenêtre « combien de cases » reste la sienne). */
+  /** The engine's climbing entries, in a popup above the button (the "how many squares" window stays the engine's). */
   #openClimbMenu(button) {
     const entries = climbEntriesOf(this.#sceneToken());
     this.climbEntries = entries;

@@ -1,10 +1,10 @@
 /**
- * Plateau : branchement du tracé adouci, du déplacement adouci et de la caméra qui suit (apps/canvas.mjs).
+ * Canvas: hooks up the soft path, smooth movement and camera follow (apps/canvas.mjs).
  */
 import { installRuler, installMotion, followToken, quietCorePan, refreshRulers, stopCameraFollow } from "../apps/canvas.js";
 import { route } from "./router.js";
 
-/** À l'`init` : le cœur gèle ensuite les actions de déplacement (client/game.mjs:812). */
+/** At `init`: core freezes the movement actions afterwards (client/game.mjs:812). */
 export function registerCanvas() {
   installMotion();
   for ( const hook of ["combatStart", "updateCombat", "deleteCombat", "createCombatant", "deleteCombatant"] ) {
@@ -16,7 +16,7 @@ export function registerCanvas() {
   route("canvasTearDown", "camera: stop following", stopCameraFollow);
 }
 
-/** Au `setup` : classe de règle déjà posée par le système, plateau pas encore dessiné. */
+/** At `setup`: ruler class already set by the system, canvas not drawn yet. */
 export function setupCanvas() {
   installRuler();
 }
