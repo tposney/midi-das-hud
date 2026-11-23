@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pathStyleOf } from "../module/scripts/core/path-style.mjs";
+import { pathStyleOf } from "../src/core/path-style.mjs";
 
 describe("tracé du chemin (§49)", () => {
   it("les trois choix se lisent tels quels", () => {

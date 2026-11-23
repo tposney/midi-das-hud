@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isVideoSrc, stillFor } from "../module/scripts/core/media.mjs";
+import { isVideoSrc, stillFor } from "../src/core/media.mjs";
 
 // Les extensions du cœur V14 (common/constants.mjs:1654).
 const EXT = ["m4v", "mp4", "ogv", "webm"];

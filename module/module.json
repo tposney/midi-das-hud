@@ -1,17 +1,23 @@
 {
-  "id": "darsh-dnd-ui",
-  "title": "DAS · Combat UI",
-  "description": "A Baldur's Gate 3-style combat UI for dnd5e: action bar, party portraits, initiative strip. Built on the dnd5e-combat engine (turn budget, movement, reasons why actions are greyed out).",
-  "version": "0.36.0",
+  "id": "midi-hud",
+  "title": "Midi-QOL HUD",
+  "description": "A turn HUD for dnd5e on midi-qol's turn model: action bar, party portraits, initiative strip, with midi's action economy, movement and the reasons an action is greyed out. Started from DAS \u00b7 Combat UI by Darshyne (MIT).",
+  "version": "0.1.0",
   "authors": [
     {
-      "name": "Darshyne"
+      "name": "Tim Posney"
+    },
+    {
+      "name": "Darshyne",
+      "flags": {
+        "role": "DAS \u00b7 Combat UI (MIT), which this module started from"
+      }
     }
   ],
-  "url": "https://github.com/Darshyne/darsh-dnd-ui",
-  "license": "https://github.com/Darshyne/darsh-dnd-ui/blob/main/LICENSE",
-  "manifest": "https://github.com/Darshyne/darsh-dnd-ui/releases/latest/download/module.json",
-  "download": "https://github.com/Darshyne/darsh-dnd-ui/releases/latest/download/module.zip",
+  "url": "",
+  "license": "LICENSE",
+  "manifest": "",
+  "download": "",
   "compatibility": {
     "minimum": "14",
     "verified": "14.370"
@@ -22,16 +28,16 @@
         "id": "dnd5e",
         "type": "system",
         "compatibility": {
-          "minimum": "6.0.0"
+          "minimum": "6.1.0"
         }
       }
     ],
     "requires": [
       {
-        "id": "dnd5e-combat",
+        "id": "midi-qol",
         "type": "module",
         "compatibility": {
-          "minimum": "0.146.0"
+          "minimum": "15.0.0"
         }
       }
     ],
@@ -50,11 +56,16 @@
         "id": "party-monitor-dock",
         "type": "module",
         "reason": "The Party replaces it: two portrait columns would be shown."
+      },
+      {
+        "id": "darsh-dnd-ui",
+        "type": "module",
+        "reason": "DAS \u00b7 Combat UI: the same bar on DAS's engine."
       }
     ]
   },
   "esmodules": [
-    "scripts/darsh-dnd-ui.mjs"
+    "midi-hud.js"
   ],
   "styles": [
     "styles/darsh-dnd-ui.css"
@@ -67,12 +78,12 @@
     },
     {
       "lang": "fr",
-      "name": "Français",
+      "name": "Fran\u00e7ais",
       "path": "lang/fr.json"
     },
     {
       "lang": "pt-BR",
-      "name": "Português (Brasil)",
+      "name": "Portugu\u00eas (Brasil)",
       "path": "lang/pt-BR.json"
     }
   ]

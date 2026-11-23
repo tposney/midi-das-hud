@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BAR_TABS, rememberedTab, rememberTab } from "../module/scripts/core/bar-tab.mjs";
+import { BAR_TABS, rememberedTab, rememberTab } from "../src/core/bar-tab.mjs";
 
 describe("onglet retenu de la Barre (§62, issue #9)", () => {
   it("connaît les six onglets", () => {

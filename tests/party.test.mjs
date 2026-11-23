@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { orderMembers, moveMember, effectColumn } from "../module/scripts/core/party.mjs";
+import { orderMembers, moveMember, effectColumn } from "../src/core/party.mjs";
 
 const m = (id, name) => ({ id, name });
 const members = [m("c", "Clerc"), m("a", "Ariane"), m("r", "Roublard"), m("b", "Basile")];

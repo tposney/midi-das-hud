@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { valueBetween, reorder, hasPlayed } from "../module/scripts/core/initiative.mjs";
+import { valueBetween, reorder, hasPlayed } from "../src/core/initiative.mjs";
 
 /** Applique des mises à jour puis trie comme le cœur (décroissant, égalité par id). */
 function apply(order, updates) {

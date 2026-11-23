@@ -18,7 +18,7 @@
  * Réglage, `tests/das-tests.json` :
  *   "i18n": {
  *     "namespaces": ["DLO"],                       // premiers segments des clés du module : "DLO.Window.Title" est une clé
- *     "sources": ["module/scripts", "tools/macros"],   // dossiers lus (.mjs, .js, .hbs) ; défaut : module/scripts
+ *     "sources": ["src", "tools/macros"],   // dossiers lus (.mjs, .js, .hbs) ; défaut : module/scripts
  *     "minKeys": 100,                              // garde-fou : le relevé doit trouver au moins tant de clés
  *     "constants": { "NS": "DLO" },                // `${NS}` dans un gabarit vaut "DLO"
  *     "calls": [{ "fn": "loc", "prefix": "DLO." }],    // loc("Window.Title") demande DLO.Window.Title
@@ -236,7 +236,7 @@ function scan() {
   const add = (map, key, where) => { if ( !map.has(key) ) map.set(key, where); };
   const groups = SETTINGS.groups ? new Set(Object.keys(EN).filter(k => k.startsWith(`${SETTINGS.groups}.`)).map(k => k.split(".")[1])) : new Set();
   const nsRe = NS.length ? NS.map(escapeRe).join("|") : null;
-  const sources = SETTINGS.sources ?? ["module/scripts"];
+  const sources = SETTINGS.sources ?? ["src"];
   for ( const dir of sources ) for ( const file of filesUnder(join(ROOT, dir), [".mjs", ".js", ".hbs"]) ) {
     let code = clean(readFileSync(file, "utf8"));
     for ( const [name, value] of Object.entries(SETTINGS.constants ?? {}) ) code = code.replaceAll("${" + name + "}", value);

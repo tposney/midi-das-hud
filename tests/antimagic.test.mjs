@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { useFromBar } from "../module/scripts/adapter/engine.mjs";
+import { useFromBar } from "../src/adapter/engine.mjs";
 
 /**
  * §65 : un sort lancé depuis la barre passe par le moteur (`api.antimagic.use`) — dans un champ antimagie, dnd5e le refuse sans hook,

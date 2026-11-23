@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GROUPS, PRESETS, PRESET_IDS, TOKENS, TOKEN_KEYS, activeTheme, cleanColors, diffColors, exportTheme, fullColors,
-  importTheme, isColor, joinColor, parseColor, splitColor } from "../module/scripts/core/themes.mjs";
+  importTheme, isColor, joinColor, parseColor, splitColor } from "../src/core/themes.mjs";
 
 const moduleDir = join(import.meta.dirname, "..", "module");
 const css = readFileSync(join(moduleDir, "styles", "darsh-dnd-ui.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");

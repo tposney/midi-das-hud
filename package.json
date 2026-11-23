@@ -1,7 +1,19 @@
 {
-  "name": "darsh-dnd-ui",
-  "private": true,
+  "name": "midi-hud",
+  "version": "0.1.0",
+  "description": "Midi-QOL HUD: a turn HUD on midi-qol's turn model (from DAS \u00b7 Combat UI, MIT)",
   "type": "module",
-  "scripts": { "test": "vitest run" },
-  "devDependencies": { "vitest": "^3.0.0" }
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit -p . && node tools/build.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "fvtt-types": "14.370.0-beta.20261107215328",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.0",
+    "vite": "^7.3.8"
+  }
 }

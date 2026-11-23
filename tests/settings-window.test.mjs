@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { TABS } from "../module/scripts/core/settings-tabs.mjs";
+import { TABS } from "../src/core/settings-tabs.mjs";
 
 /** Les réglages visibles déclarés (config: true), relevés dans le code : `name: "DDU.Settings.<clé>.Name"` ou `DDU.Settings.${key}`. */
 function visibleKeys() {
-  const src = readFileSync(new URL("../module/scripts/settings.mjs", import.meta.url), "utf8");
-  const shared = readFileSync(new URL("../module/scripts/shared.mjs", import.meta.url), "utf8");
+  const src = readFileSync(new URL("../src/settings.mjs", import.meta.url), "utf8");
+  const shared = readFileSync(new URL("../src/shared.mjs", import.meta.url), "utf8");
   const scale = JSON.parse(shared.match(/SCALE_KEYS = Object\.freeze\((\[[^\]]*\])\)/)[1]);
   const direct = [...src.matchAll(/register\(MODULE_ID, "(\w+)", \{[^}]*?config: true/gs)].map(m => m[1]);
   const helpers = [...src.matchAll(/^\s*(?:client|world|reg)\("(\w+)"/gm)].map(m => m[1]);

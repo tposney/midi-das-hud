@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { retab, populateTab } from "../module/scripts/core/layout.mjs";
+import { retab, populateTab } from "../src/core/layout.mjs";
 
 describe("0.20.2 : retab", () => {
   it("un objet rangé dans un onglet qui n'est plus le sien en sort et redevient nouveau pour le bon", () => {

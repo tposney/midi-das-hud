@@ -4,7 +4,7 @@
  * dans tous les modules ; ce qui est propre à un module va dans `tests/das-tests.json`, section `"manifest"`.
  *
  * Vérifie, sans Foundry :
- *   1. chaque `.mjs` de `module/scripts/` s'analyse sans erreur de syntaxe (une coquille dans un fichier qu'aucun test
+ *   1. chaque `.mjs` de `src/` s'analyse sans erreur de syntaxe (une coquille dans un fichier qu'aucun test
  *      n'importe empêche tout le module de se charger en jeu : vu sur DAS · Combat UI 0.25.2) ;
  *   2. chaque import relatif (`from "./x.mjs"`, `import("./x.mjs")`) vise un fichier qui existe, et chaque nom importé
  *      (`import { a } from`) est exporté par ce fichier — sous Vitest un nom absent devient `undefined` sans erreur ;
@@ -30,7 +30,8 @@ const ROOT = join(import.meta.dirname, "..");
 // occupent tous les cœurs, plusieurs secondes. Même délai que le chargement du module (tests/load.test.mjs du moteur).
 vi.setConfig({ testTimeout: 60000 });
 const MODULE = join(ROOT, "module");
-const SCRIPTS = join(MODULE, "scripts");
+// midi-hud: the scripts are src/ (TypeScript as they are ported, bundled into dist/)
+const SCRIPTS = join(ROOT, "src");
 const configFile = join(ROOT, "tests/das-tests.json");
 const CONFIG = existsSync(configFile) ? JSON.parse(readFileSync(configFile, "utf8")) : {};
 const SETTINGS = CONFIG.manifest ?? {};
@@ -125,7 +126,7 @@ const CODE = Object.fromEntries(FILES.map(f => [f, clean(readFileSync(f, "utf8")
 
 describe("syntaxe des scripts du module", () => {
   it("chaque fichier .mjs s'analyse sans erreur", () => {
-    expect(FILES.length, "aucun fichier dans module/scripts/").toBeGreaterThan(0);
+    expect(FILES.length, "aucun fichier dans src/").toBeGreaterThan(0);
     // Un seul processus pour tous les fichiers (vm.SourceTextModule analyse sans exécuter) ; `node --check` ensuite,
     // sur les seuls fichiers en faute, pour la ligne.
     const script = `const vm = require("node:vm"), fs = require("node:fs");
@@ -141,7 +142,7 @@ describe("syntaxe des scripts du module", () => {
     const bad = JSON.parse(r.stdout).filter(({ f }) => !excepted(`syntax:${rel(f)}`)).map(({ f, message }) => {
       const check = spawnSync(process.execPath, ["--check", f], { encoding: "utf8" });
       const where = check.stderr.match(/:(\d+)\s*\n/)?.[1];
-      return `module/scripts/${rel(f)}${where ? `:${where}` : ""} — ${message} → corriger la syntaxe de ce fichier`;
+      return `src/${rel(f)}${where ? `:${where}` : ""} — ${message} → corriger la syntaxe de ce fichier`;
     });
     expect(bad, "fichiers qui ne s'analysent pas (le module entier ne se chargerait pas en jeu)").toEqual([]);
   });
@@ -188,7 +189,7 @@ describe("imports relatifs du module", () => {
         const target = resolve(dirname(file), m[1]);
         if ( existsSync(target) ) continue;
         if ( excepted(`imports:${rel(file)} → ${m[1]}`) ) continue;
-        missing.push(`module/scripts/${rel(file)}:${lineOf(code, m.index + m[0].lastIndexOf(m[1]))} — « ${m[1]} » n'existe pas → corriger le chemin ou créer le fichier`
+        missing.push(`src/${rel(file)}:${lineOf(code, m.index + m[0].lastIndexOf(m[1]))} — « ${m[1]} » n'existe pas → corriger le chemin ou créer le fichier`
           + ` (exception : "imports:${rel(file)} → ${m[1]}")`);
       }
     }
@@ -216,7 +217,7 @@ describe("imports relatifs du module", () => {
           if ( available.has(n) ) continue;
           const key = `exports:${rel(file)} → ${rel(target)}#${n}`;
           if ( excepted(key) ) continue;
-          missing.push(`module/scripts/${rel(file)}:${lineOf(code, m.index + m[0].indexOf("import"))} — « ${n} » n'est pas exporté par ${rel(target)}`
+          missing.push(`src/${rel(file)}:${lineOf(code, m.index + m[0].indexOf("import"))} — « ${n} » n'est pas exporté par ${rel(target)}`
             + ` → l'exporter là-bas ou corriger l'import (exception : "${key}")`);
         }
       }

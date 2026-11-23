@@ -2,7 +2,7 @@
  * Contrat avec DAS · Core (`dnd5e-combat`) — fichier COPIÉ tel quel depuis le dépôt du moteur
  * (`tools/contract/core-contract.test.mjs`) : ne pas le modifier ici, le recopier quand il change là-bas.
  *
- * Ce module appelle l'API publique du moteur et écoute ses hooks. Ce test lit `module/scripts/` et vérifie que chaque
+ * Ce module appelle l'API publique du moteur et écoute ses hooks. Ce test lit `src/` et vérifie que chaque
  * chose demandée au moteur existe dans son contrat, `docs/reference/surface.json` (généré là-bas depuis le code) :
  *   - chaque chemin d'API (`….api.ui.budget`, `engine()?.climb?.state`…) ;
  *   - chaque hook `dnd5e-combat.<nom>` écouté (un hook émis par le moteur, ou un moment) ;
@@ -29,7 +29,7 @@ import { join, relative } from "node:path";
 
 const CORE_ID = "dnd5e-combat";
 const ROOT = join(import.meta.dirname, "..");
-const SCRIPTS = join(ROOT, "module/scripts");
+const SCRIPTS = join(ROOT, "src");
 
 const corePath = [process.env.DAS_CORE, join(ROOT, "../Foundry dnd5e moteur de combat"), join(ROOT, "core")]
   .filter(Boolean).find(dir => existsSync(join(dir, "docs/reference/surface.json")));

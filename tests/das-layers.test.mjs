@@ -5,8 +5,8 @@
  * section `"layers"`. Une règle que le réglage ne déclare pas est sautée.
  *
  * Les couches tiennent par leurs imports et par ce que leur code nomme, pas par convention. Un « dossier » est le premier
- * dossier sous `module/scripts/` (`runtime/diagnostic/x.mjs` est dans `runtime`) ; `"."` désigne les fichiers posés à la
- * racine de `module/scripts/` (point d'entrée, `shared.mjs`…).
+ * dossier sous `src/` (`runtime/diagnostic/x.mjs` est dans `runtime`) ; `"."` désigne les fichiers posés à la
+ * racine de `src/` (point d'entrée, `shared.mjs`…).
  *
  * Réglage, `tests/das-tests.json` :
  *   "layers": {
@@ -31,7 +31,7 @@ const ROOT = join(import.meta.dirname, "..");
 // Ces tests lisent tout le code du module : sur le moteur (~510 fichiers), dans la passe complète où les autres fichiers de test
 // occupent tous les cœurs, plusieurs secondes. Même délai que le chargement du module (tests/load.test.mjs du moteur).
 vi.setConfig({ testTimeout: 60000 });
-const SCRIPTS = join(ROOT, "module/scripts");
+const SCRIPTS = join(ROOT, "src");
 const configFile = join(ROOT, "tests/das-tests.json");
 const CONFIG = existsSync(configFile) ? JSON.parse(readFileSync(configFile, "utf8")) : {};
 const SETTINGS = CONFIG.layers ?? {};
@@ -147,7 +147,7 @@ describe("couches du module", () => {
         if ( !forbidden.includes(folder) ) continue;
         const key = `imports:${f.path} → ${target}`;
         if ( excepted(key) ) continue;
-        problems.push(`module/scripts/${f.path}:${lineOf(f.code, index)} — ${f.folder === "." ? "la racine" : `${f.folder}/`} importe ${target}`
+        problems.push(`src/${f.path}:${lineOf(f.code, index)} — ${f.folder === "." ? "la racine" : `${f.folder}/`} importe ${target}`
           + ` (${folder === "." ? "racine" : `${folder}/`} lui est interdit) → passer par une couche permise (exception : "${key}")`);
       }
     }
@@ -167,13 +167,13 @@ describe("couches du module", () => {
       for ( const { name, re } of patterns ) for ( const m of text.matchAll(re) ) {
         const key = `pure:${f.path}:${name}`;
         if ( excepted(key) ) continue;
-        problems.push(`module/scripts/${f.path}:${lineOf(text, m.index)} — « ${name} » dans un dossier pur → passer la valeur en argument depuis adapter/ ou runtime/ (exception : "${key}")`);
+        problems.push(`src/${f.path}:${lineOf(text, m.index)} — « ${name} » dans un dossier pur → passer la valeur en argument depuis adapter/ ou runtime/ (exception : "${key}")`);
       }
       for ( const { spec, index } of importsOf(f) ) {
         if ( spec.startsWith(".") ) continue;
         const key = `pure:${f.path}:${spec}`;
         if ( excepted(key) ) continue;
-        problems.push(`module/scripts/${f.path}:${lineOf(f.code, index)} — import non relatif « ${spec} » dans un dossier pur → l'importer hors du dossier pur (exception : "${key}")`);
+        problems.push(`src/${f.path}:${lineOf(f.code, index)} — import non relatif « ${spec} » dans un dossier pur → l'importer hors du dossier pur (exception : "${key}")`);
       }
     }
     expect(problems, "dossiers purs qui touchent à Foundry").toEqual([]);
@@ -185,7 +185,7 @@ describe("couches du module", () => {
       for ( const m of f.bare.matchAll(/(?<![\w$.])Hooks\s*\.\s*on\s*\(/g) ) {
         const key = `router:${f.path}`;
         if ( excepted(key) ) continue;
-        problems.push(`module/scripts/${f.path}:${lineOf(f.bare, m.index)} — Hooks.on hors de ${SETTINGS.router} → inscrire l'écouteur auprès du routeur (exception : "${key}")`);
+        problems.push(`src/${f.path}:${lineOf(f.bare, m.index)} — Hooks.on hors de ${SETTINGS.router} → inscrire l'écouteur auprès du routeur (exception : "${key}")`);
       }
     }
     expect(problems, "écouteurs posés hors du routeur").toEqual([]);
@@ -199,7 +199,7 @@ describe("couches du module", () => {
         if ( index < 0 ) continue;
         const key = `names:${name}:${f.path}`;
         if ( excepted(key) ) continue;
-        problems.push(`module/scripts/${f.path}:${lineOf(f.code, index)} — nomme « ${name} », réservé à ${only.join(", ")}${why ? ` (${why})` : ""} → passer par ${only[0]} (exception : "${key}")`);
+        problems.push(`src/${f.path}:${lineOf(f.code, index)} — nomme « ${name} », réservé à ${only.join(", ")}${why ? ` (${why})` : ""} → passer par ${only[0]} (exception : "${key}")`);
       }
     }
     expect(problems, "noms réservés employés ailleurs").toEqual([]);
@@ -214,7 +214,7 @@ describe("couches du module", () => {
         for ( const m of text.matchAll(re) ) {
           const key = `forbid:${name}:${f.path}`;
           if ( excepted(key) ) continue;
-          problems.push(`module/scripts/${f.path}:${lineOf(text, m.index)} — « ${m[0].trim()} » interdit (${name}${why ? ` : ${why}` : ""}) (exception : "${key}")`);
+          problems.push(`src/${f.path}:${lineOf(text, m.index)} — « ${m[0].trim()} » interdit (${name}${why ? ` : ${why}` : ""}) (exception : "${key}")`);
         }
       }
     }

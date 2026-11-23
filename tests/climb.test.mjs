@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { climbBadge, climbButtonShown, ringTooltip } from "../module/scripts/core/climb.mjs";
+import { climbBadge, climbButtonShown, ringTooltip } from "../src/core/climb.mjs";
 
 const state = over => ({
   climbing: false, onCeiling: false, height: 0, units: "ft", canClimb: false, canRun: false, canCeiling: false, canDown: false, canDrop: false,

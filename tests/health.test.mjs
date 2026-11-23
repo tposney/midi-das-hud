@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readHealth, tierOf, veilFor, changeOf, TIER_VEIL } from "../module/scripts/core/health.mjs";
+import { readHealth, tierOf, veilFor, changeOf, TIER_VEIL } from "../src/core/health.mjs";
 
 const h = (value, max, extra = {}) => readHealth({ value, max, ...extra });
 

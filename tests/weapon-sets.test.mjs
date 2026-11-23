@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   emptyLayout, normalize, setWeapon, setActiveWeapons, placeWeapon, cycleWeaponSet, weaponColumn, MAX_WEAPON_SETS
-} from "../module/scripts/core/layout.mjs";
+} from "../src/core/layout.mjs";
 
 const twoHanded = ref => ref === "Item.greataxe";
 
