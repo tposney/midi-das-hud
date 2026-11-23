@@ -161,6 +161,13 @@ describe("populate", () => {
 });
 
 describe("cleanup", () => {
+  it("with the existing macros given (a GM's client), forgets a deleted macro's cell", () => {
+    const l = place(place(emptyLayout(), "common", 0, "Macro.gone"), "common", 1, "Macro.kept");
+    const { layout, changed } = cleanup(l, new Set(), { macros: new Set(["Macro.kept"]) });
+    expect(changed).toBe(true);
+    expect(layout.cells.common).toEqual([null, "Macro.kept"]);
+  });
+
   it("oublie les références disparues, garde les macros", () => {
     let l = place(place(emptyLayout(), "common", 0, "Item.gone"), "common", 1, "Macro.m");
     l = setWeapon(l, 0, 0, "Item.gone");

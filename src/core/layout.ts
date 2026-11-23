@@ -235,15 +235,16 @@ export function populate(layout, entries) {
 }
 
 /**
- * Oublie les références qui n'existent plus (objet supprimé, activité retirée).
- * @param {Set<string>} valid
+ * Forgets references that no longer exist (an item deleted, an activity removed). A macro reference is judged only when
+ * `macros` (the macros that exist) is given: a player's client sees only the macros it may, so it keeps them.
  */
-export function cleanup(layout, valid) {
+export function cleanup(layout: Layout, valid: Set<string>, { macros = null }: { macros?: Set<string> | null } = {}) {
   let changed = false;
   const out = clone(layout);
   for ( const k of Object.keys(out.cells) ) {
     out.cells[k] = out.cells[k].map(ref => {
-      if ( ref && !valid.has(ref) && !ref.startsWith("Macro.") ) { changed = true; return null; }
+      const gone = ref?.startsWith("Macro.") ? (macros !== null && !macros.has(ref)) : (!!ref && !valid.has(ref));
+      if ( gone ) { changed = true; return null; }
       return ref;
     });
   }

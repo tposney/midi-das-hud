@@ -5,6 +5,7 @@ import { Bar } from "../apps/bar.js";
 import { route } from "./router.js";
 import { setting, log } from "../shared.js";
 import { recordDeparture, returnWeapons } from "../adapter/weapon-return.js";
+import { forgetMacro } from "../adapter/forms.js";
 
 let bar: Bar | null = null;
 
@@ -76,6 +77,10 @@ export function registerBar() {
   }
   // 0.19.0 : une arme d'un jeu qui quitte la fiche est notée ; ramassée, elle reprend sa place (équipée si son jeu est en main).
   // Chez le MJ actif (adapter/weapon-return.mjs).
+  // A deleted macro leaves every bar it was on (the active GM)
+  route("deleteMacro", "bar", macro => {
+    if ( game.users.activeGM?.isSelf ) void forgetMacro(macro.id);
+  });
   route("preDeleteItem", "bar", item => {
     if ( game.users.activeGM?.isSelf ) recordDeparture(item);
   });

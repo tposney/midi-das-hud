@@ -19,7 +19,7 @@ import type { Layout } from "../core/layout.js";
 import { roman, matchesFilter } from "../core/cells.js";
 import { rememberedTab, rememberTab } from "../core/bar-tab.js";
 import {
-  refOf, resolveRef, validRefs, inactiveRefs, autoEntries, tabRefs, classLabel, slotsOf, hasCantrips, classResources,
+  refOf, resolveRef, validRefs, existingMacros, inactiveRefs, autoEntries, tabRefs, classLabel, slotsOf, hasCantrips, classResources,
   cellView, weaponsOf, equipWeaponSet, enchantmentsOf, tabOf, offhandMode, isTwoHanded
 } from "../adapter/items.js";
 import { iconEffectsOf, adjustHP } from "../adapter/actor.js";
@@ -155,7 +155,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   #loadLayout(actor) {
     let layout = normalize(readLayout(this.host!));
     let dirty = false;
-    const c = cleanup(layout, validRefs(actor));
+    const c = cleanup(layout, validRefs(actor), { macros: existingMacros() });
     if ( c.changed ) { layout = c.layout; dirty = true; }
     // 0.19.0 : une arme revenue (ramassée, sous un nouvel identifiant) reprend la place qu'elle avait quittée ; équipée si son jeu
     // est en main (adapter/weapon-return.mjs). Le MJ actif le fait aussi à l'arrivée de l'objet, même sans Barre ouverte.

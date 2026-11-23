@@ -81,6 +81,11 @@ export function resolveRef(actor, ref) {
 }
 
 /** Toutes les références valides de l'acteur (objets et leurs activités). */
+/** The macros that exist, on a GM's client (which sees them all); null on a player's, which can't judge */
+export function existingMacros(): Set<string> | null {
+  return game.user.isGM ? new Set(game.macros.map(m => `Macro.${m.id}`)) : null;
+}
+
 export function validRefs(actor): Set<string> {
   const set = new Set<string>();
   for ( const item of actor?.items ?? [] ) {
