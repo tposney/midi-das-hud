@@ -1,10 +1,10 @@
 /**
  * Branchement du Groupe sur les hooks du cœur (SPEC §4.3).
  */
-import { Party } from "../apps/party.mjs";
-import { route } from "./router.mjs";
+import { Party } from "../apps/party.js";
+import { route } from "./router.js";
 import { AWAITING_HOOKS } from "../adapter/engine.js";
-import { MODULE_ID } from "../shared.mjs";
+import { MODULE_ID } from "../shared.js";
 
 /** @type {Party|null} */
 let party = null;

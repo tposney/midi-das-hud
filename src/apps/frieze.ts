@@ -6,17 +6,17 @@
  * cœur ; toute modification passe par les méthodes du cœur (rollInitiative, combatant.update, nextTurn…),
  * donc le tracker natif et la Frise restent synchronisés dans les deux sens.
  */
-import { Portrait } from "./portrait.mjs";
-import { markAwaited } from "./awaiting.mjs";
+import { Portrait } from "./portrait.js";
+import { markAwaited } from "./awaiting.js";
 import { reorder } from "../core/initiative.js";
 import {
   viewedCombat, friezeWanted, entriesOf, nameFor, subtitleFor, initiativeVisible, tokenVisible,
   toggleDefeated, rollInitiativeFor
-} from "../adapter/combat.mjs";
+} from "../adapter/combat.js";
 import { budgetOf } from "../adapter/engine.js";
-import { iconEffectsOf, healthOf, healthPolicyFor, isDead } from "../adapter/actor.mjs";
+import { iconEffectsOf, healthOf, healthPolicyFor, isDead } from "../adapter/actor.js";
 import { veilFor } from "../core/health.js";
-import { loc, setting, hudChosen } from "../shared.mjs";
+import { loc, setting, hudChosen } from "../shared.js";
 
 /** États montrés en pastille sur le portrait, du plus important au moins important. */
 const STATUS_PRIORITY = [

@@ -42,7 +42,7 @@ const excepted = key => { if ( key in EXCEPT ) { used.add(key); return true; } r
 const posix = p => p.split(sep).join("/");
 const filesUnder = dir => existsSync(dir) ? readdirSync(dir).sort().flatMap(name => {
   const full = join(dir, name);
-  return statSync(full).isDirectory() ? filesUnder(full) : (name.endsWith(".mjs") ? [full] : []);
+  return statSync(full).isDirectory() ? filesUnder(full) : (/\.(mjs|ts)$/.test(name) ? [full] : []);
 }) : [];
 const lineOf = (text, index) => text.slice(0, index).split("\n").length;
 

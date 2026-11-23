@@ -7,7 +7,7 @@
  * helpers/interaction/tooltip-manager.mjs:227-281) : clic droit sur l'infobulle épinglée ou éloigner la
  * souris la ferme ; le clic du milieu épingle aussi, nativement.
  */
-import { loc } from "../shared.mjs";
+import { loc } from "../shared.js";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 const cache = new Map();

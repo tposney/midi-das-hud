@@ -1,10 +1,10 @@
 /**
  * Branchement de la Frise sur les hooks du cœur (SPEC §4.3).
  */
-import { Frieze } from "../apps/frieze.mjs";
-import { route } from "./router.mjs";
+import { Frieze } from "../apps/frieze.js";
+import { route } from "./router.js";
 import { AWAITING_HOOKS } from "../adapter/engine.js";
-import { setting } from "../shared.mjs";
+import { setting } from "../shared.js";
 import { autoSelectsTurn } from "../core/select.js";
 
 /** @type {Frieze|null} */

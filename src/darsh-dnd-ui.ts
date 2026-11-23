@@ -5,27 +5,27 @@
  * applications) ← runtime/ (hooks) ← ce fichier. L'interface lit l'état et lance les activités par
  * `activity.use()` ; elle ne décide aucune règle.
  */
-import { MODULE_ID, log, setHudChosen } from "./shared.mjs";
+import { MODULE_ID, log, setHudChosen } from "./shared.js";
 import { registerSettings, registerFriezeSettings, registerPartySettings, registerBarSettings,
-  registerCanvasSettings } from "./settings.mjs";
-import { refreshRulers } from "./apps/canvas.mjs";
-import { registerBar, startBar, getBar } from "./runtime/bar.mjs";
-import { applyScale, applyFade, startDisplay, migrateScale } from "./runtime/display.mjs";
-import { registerKeys } from "./runtime/keys.mjs";
-import { registerPortraits } from "./runtime/portraits.mjs";
-import { registerFrieze, startFrieze, getFrieze } from "./runtime/frieze.mjs";
-import { registerParty, startParty, getParty } from "./runtime/party.mjs";
-import { registerCanvas, setupCanvas } from "./runtime/canvas.mjs";
-import { route, listRoutes } from "./runtime/router.mjs";
+  registerCanvasSettings } from "./settings.js";
+import { refreshRulers } from "./apps/canvas.js";
+import { registerBar, startBar, getBar } from "./runtime/bar.js";
+import { applyScale, applyFade, startDisplay, migrateScale } from "./runtime/display.js";
+import { registerKeys } from "./runtime/keys.js";
+import { registerPortraits } from "./runtime/portraits.js";
+import { registerFrieze, startFrieze, getFrieze } from "./runtime/frieze.js";
+import { registerParty, startParty, getParty } from "./runtime/party.js";
+import { registerCanvas, setupCanvas } from "./runtime/canvas.js";
+import { route, listRoutes } from "./runtime/router.js";
 import { engineActive, engineReason } from "./adapter/engine.js";
 import { midi } from "./adapter/midi-api.js";
-import { Portrait } from "./apps/portrait.mjs";
-import { PortraitPreview } from "./apps/preview.mjs";
-import { registerTheme, startTheme } from "./runtime/theme.mjs";
-import { hudSettings, HUD_CREDIT } from "./runtime/settings-window.mjs";
-import { registerRollWindow } from "./runtime/roll-window.mjs";
-import { ThemeEditor } from "./apps/theme-editor.mjs";
-import { currentTheme } from "./adapter/theme.mjs";
+import { Portrait } from "./apps/portrait.js";
+import { PortraitPreview } from "./apps/preview.js";
+import { registerTheme, startTheme } from "./runtime/theme.js";
+import { hudSettings, HUD_CREDIT } from "./runtime/settings-window.js";
+import { registerRollWindow } from "./runtime/roll-window.js";
+import { ThemeEditor } from "./apps/theme-editor.js";
+import { currentTheme } from "./adapter/theme.js";
 
 let preview = null;
 

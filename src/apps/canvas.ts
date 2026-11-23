@@ -7,7 +7,7 @@
  * .getAnimationOptions`, client/game.mjs:825). Purement visuel et local à chaque client : aucun
  * document n'est écrit, le moteur de combat (qui lit `_source`) n'en voit rien.
  */
-import { setting } from "../shared.mjs";
+import { setting } from "../shared.js";
 import { pathStyleOf, DOT_SIZE } from "../core/path-style.js";
 import { segmentPlan } from "../core/motion.js";
 import { settled, smoothDamp2D, viewAhead } from "../core/camera.js";

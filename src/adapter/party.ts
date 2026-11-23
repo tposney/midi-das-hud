@@ -5,7 +5,7 @@
  *   (`flags.dnd5e.summon.origin` = uuid de l'objet d'invocation, documents/activity/summon.mjs:145).
  * - Inspiration héroïque : system.attributes.inspiration (data/actor/character.mjs:83).
  */
-import { iconEffectsOf } from "./actor.mjs";
+import { iconEffectsOf } from "./actor.js";
 
 /**
  * Personnages du groupe.

@@ -2,7 +2,7 @@
  * Routeur de hooks : un seul écouteur Foundry par hook, les fonctionnalités s'y inscrivent dans
  * l'ordre de leur enregistrement. Une erreur dans l'une n'empêche pas les suivantes.
  */
-import { log } from "../shared.mjs";
+import { log } from "../shared.js";
 
 const routes = new Map();
 

@@ -2,11 +2,11 @@
  * Réglages du socle. Les réglages propres à la Barre, au Groupe et à la Frise arrivent avec eux
  * (SPEC §9).
  */
-import { MODULE_ID, SCALE_KEYS } from "./shared.mjs";
+import { MODULE_ID, SCALE_KEYS } from "./shared.js";
 import { POLICIES } from "./core/health.js";
 import { GM_SELECT_MODES } from "./core/select.js";
 import { PATH_STYLES } from "./core/path-style.js";
-import { Portrait } from "./apps/portrait.mjs";
+import { Portrait } from "./apps/portrait.js";
 
 const refreshAll = () => Portrait.refreshFor(null, { flash: false });
 

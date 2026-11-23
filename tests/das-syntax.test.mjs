@@ -6,7 +6,7 @@
  * Vérifie, sans Foundry :
  *   1. chaque `.mjs` de `src/` s'analyse sans erreur de syntaxe (une coquille dans un fichier qu'aucun test
  *      n'importe empêche tout le module de se charger en jeu : vu sur DAS · Combat UI 0.25.2) ;
- *   2. chaque import relatif (`from "./x.mjs"`, `import("./x.mjs")`) vise un fichier qui existe, et chaque nom importé
+ *   2. chaque import relatif (`from "./x.js"`, `import("./x.js")`) vise un fichier qui existe, et chaque nom importé
  *      (`import { a } from`) est exporté par ce fichier — sous Vitest un nom absent devient `undefined` sans erreur ;
  *   3. chaque fichier cité par `module/module.json` existe : `esmodules`, `scripts`, `styles`, `languages`, et `packs`
  *      (un compendium construit par `npm run packs` n'est pas versionné : sa source se déclare dans `packSources`) ;
@@ -43,7 +43,7 @@ const excepted = key => { if ( key in EXCEPT ) { used.add(key); return true; } r
 const posix = p => p.split(sep).join("/");
 const filesUnder = dir => existsSync(dir) ? readdirSync(dir).sort().flatMap(name => {
   const full = join(dir, name);
-  return statSync(full).isDirectory() ? filesUnder(full) : (name.endsWith(".mjs") ? [full] : []);
+  return statSync(full).isDirectory() ? filesUnder(full) : (/\.(mjs|ts)$/.test(name) ? [full] : []);
 }) : [];
 const FILES = filesUnder(SCRIPTS);
 const rel = file => posix(relative(SCRIPTS, file));
@@ -125,14 +125,16 @@ function clean(src, { strings = true } = {}) {
 const CODE = Object.fromEntries(FILES.map(f => [f, clean(readFileSync(f, "utf8"))]));
 
 describe("syntaxe des scripts du module", () => {
-  it("chaque fichier .mjs s'analyse sans erreur", () => {
+  it("chaque fichier .mjs / .ts s'analyse sans erreur", () => {
     expect(FILES.length, "aucun fichier dans src/").toBeGreaterThan(0);
     // Un seul processus pour tous les fichiers (vm.SourceTextModule analyse sans exécuter) ; `node --check` ensuite,
     // sur les seuls fichiers en faute, pour la ligne.
     const script = `const vm = require("node:vm"), fs = require("node:fs");
       const bad = [];
       for ( const f of JSON.parse(fs.readFileSync(0, "utf8")) ) {
-        try { new vm.SourceTextModule(fs.readFileSync(f, "utf8"), { identifier: f }); }
+        // midi-hud: a .ts file is stripped of its types first (esbuild, as the build does)
+        try { const code = fs.readFileSync(f, "utf8");
+          new vm.SourceTextModule(f.endsWith(".ts") ? require("esbuild").transformSync(code, { loader: "ts", format: "esm" }).code : code, { identifier: f }); }
         catch ( e ) { bad.push({ f, message: e.message }); }
       }
       process.stdout.write(JSON.stringify(bad));`;

@@ -9,7 +9,7 @@
  * (celle du druide) est ignorée.
  */
 import { formKey } from "../core/layout.js";
-import { MODULE_ID } from "../shared.mjs";
+import { MODULE_ID } from "../shared.js";
 
 /**
  * @returns {{host: Actor, key: string|null, form: string|null}}

@@ -3,8 +3,8 @@
  * (Barre, Groupe, Frise) pour le vérifier en jeu avant que les zones existent. Ouvert par
  * `game.modules.get("darsh-dnd-ui").api.preview()`.
  */
-import { Portrait } from "./portrait.mjs";
-import { loc } from "../shared.mjs";
+import { Portrait } from "./portrait.js";
+import { loc } from "../shared.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 

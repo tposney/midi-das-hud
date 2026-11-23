@@ -1,10 +1,10 @@
 /**
  * Branchement de la Barre sur les hooks du cœur (SPEC §4.3).
  */
-import { Bar } from "../apps/bar.mjs";
-import { route } from "./router.mjs";
-import { setting, log } from "../shared.mjs";
-import { recordDeparture, returnWeapons } from "../adapter/weapon-return.mjs";
+import { Bar } from "../apps/bar.js";
+import { route } from "./router.js";
+import { setting, log } from "../shared.js";
+import { recordDeparture, returnWeapons } from "../adapter/weapon-return.js";
 
 /** @type {Bar|null} */
 let bar = null;

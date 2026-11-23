@@ -8,9 +8,9 @@
  * (le moteur de combat s'y branche), `combat.nextTurn()`, `actor.shortRest()`… La disposition (cases,
  * largeurs, rangées, jeux d'armes) est un flag de l'acteur, modifié par glisser-déposer.
  */
-import { Portrait } from "./portrait.mjs";
-import { D20Panel } from "./d20.mjs";
-import { shortTooltip, fullTooltip } from "./tooltip.mjs";
+import { Portrait } from "./portrait.js";
+import { D20Panel } from "./d20.js";
+import { shortTooltip, fullTooltip } from "./tooltip.js";
 import {
   CONTAINERS, TABS, tabContainer, isMove, normalize, columnsOf, place, remove, move, populate, populateTab, retab, cleanup, withdrawRefs, VERSION,
   resize, setRows, setWeapon, setActiveWeapons, seedWeapons, restoreLost, placeWeapon, cycleWeaponSet, weaponColumn, activeWeaponRefs
@@ -20,17 +20,17 @@ import { rememberedTab, rememberTab } from "../core/bar-tab.js";
 import {
   refOf, resolveRef, validRefs, inactiveRefs, autoEntries, tabRefs, classLabel, slotsOf, hasCantrips, classResources,
   cellView, weaponsOf, equipWeaponSet, enchantmentsOf, tabOf, offhandMode, isTwoHanded
-} from "../adapter/items.mjs";
-import { iconEffectsOf, adjustHP } from "../adapter/actor.mjs";
+} from "../adapter/items.js";
+import { iconEffectsOf, adjustHP } from "../adapter/actor.js";
 import { planOf } from "../core/hp-adjust.js";
-import { layoutHost, readLayout, writeLayout } from "../adapter/forms.mjs";
-import { matcherFor, equipActive } from "../adapter/weapon-return.mjs";
-import { viewedCombat, nameFor } from "../adapter/combat.mjs";
-import { combatantOf, currentActor } from "../adapter/party.mjs";
+import { layoutHost, readLayout, writeLayout } from "../adapter/forms.js";
+import { matcherFor, equipActive } from "../adapter/weapon-return.js";
+import { viewedCombat, nameFor } from "../adapter/combat.js";
+import { combatantOf, currentActor } from "../adapter/party.js";
 import { budgetOf, movementOf, multiattackOf, lightOf, carriedLightOf, toggleLight, sneakingOf, toggleSneak, climbOf, climbEntriesOf, issuesOf, weaponIssuesOf, nonLethalOf, setNonLethalOf, ammoOf, setAmmoOf, withoutDasAvailable, useWithoutDas, correctionAvailable, openCorrection, useFromBar, hudSwitcher } from "../adapter/engine.js";
 import { climbButtonShown, ringTooltip } from "../core/climb.js";
-import { WeaponSetsConfig } from "./weapon-sets.mjs";
-import { MODULE_ID, loc, setting, hudChosen } from "../shared.mjs";
+import { WeaponSetsConfig } from "./weapon-sets.js";
+import { MODULE_ID, loc, setting, hudChosen } from "../shared.js";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 

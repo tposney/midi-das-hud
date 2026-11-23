@@ -9,9 +9,9 @@
  * core/layout.mjs) comme une place restée sur l'ancienne référence (aucune Barre n'affichait ce personnage) sont traitées de même
  * (`cleanup` puis `restoreLost`).
  */
-import { MODULE_ID } from "../shared.mjs";
-import { layoutHost, readLayout, writeLayout } from "./forms.mjs";
-import { validRefs, refOf } from "./items.mjs";
+import { MODULE_ID } from "../shared.js";
+import { layoutHost, readLayout, writeLayout } from "./forms.js";
+import { validRefs, refOf } from "./items.js";
 import { normalize, cleanup, restoreLost, activeWeaponRefs, LOST_MAX } from "../core/layout.js";
 
 const DEPARTED = "departed";

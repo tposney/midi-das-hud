@@ -237,7 +237,7 @@ function scan() {
   const groups = SETTINGS.groups ? new Set(Object.keys(EN).filter(k => k.startsWith(`${SETTINGS.groups}.`)).map(k => k.split(".")[1])) : new Set();
   const nsRe = NS.length ? NS.map(escapeRe).join("|") : null;
   const sources = SETTINGS.sources ?? ["src"];
-  for ( const dir of sources ) for ( const file of filesUnder(join(ROOT, dir), [".mjs", ".js", ".hbs"]) ) {
+  for ( const dir of sources ) for ( const file of filesUnder(join(ROOT, dir), [".mjs", ".js", ".ts", ".hbs"]) ) {
     let code = clean(readFileSync(file, "utf8"));
     for ( const [name, value] of Object.entries(SETTINGS.constants ?? {}) ) code = code.replaceAll("${" + name + "}", value);
     const path = posix(relative(ROOT, file));

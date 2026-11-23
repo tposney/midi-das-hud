@@ -17,10 +17,10 @@
  * Habillage : tout passe par des variables `--ddu-roll-*` ; si les images du cadre sont posées dans `assets/roll/` (gabarit dans
  * `docs/gabarit-cadre-jet.md`), la fenêtre les prend (attribut `data-skin` sur la racine), sinon elle se dessine en CSS.
  */
-import { loc } from "../shared.mjs";
+import { loc } from "../shared.js";
 import { bonusRange, rangeText, diceShown, effectiveMode } from "../core/roll-window.js";
 import { rollBreakdown, rollMode } from "../adapter/engine.js";
-import { stillSrc } from "../adapter/media.mjs";
+import { stillSrc } from "../adapter/media.js";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 const ASSETS = "modules/midi-hud/assets/roll";

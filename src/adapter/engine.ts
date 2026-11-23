@@ -8,7 +8,7 @@
  * Reasons and cost come from midi's turn model, which is async: a cell reads the cached model (`peek`) and asks for a
  * fresh one when it has none; the bar redraws on `midi-qol.turnModelChanged` (runtime/bar.mjs).
  */
-import { log } from "../shared.mjs";
+import { log } from "../shared.js";
 import { midi, type CellView, type TurnModelView } from "./midi-api.js";
 
 type Activity = { uuid?: string, actor?: Actor.Implementation | null, item?: Item.Implementation, activation?: { type?: string } };

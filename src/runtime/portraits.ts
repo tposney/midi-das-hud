@@ -1,8 +1,8 @@
 /**
  * Rafraîchissement des portraits vivants quand leur acteur ou leur token change.
  */
-import { Portrait } from "../apps/portrait.mjs";
-import { route } from "./router.mjs";
+import { Portrait } from "../apps/portrait.js";
+import { route } from "./router.js";
 
 /** Acteur porteur d'un effet (l'effet peut vivre sur un item de l'acteur). */
 function actorOfEffect(effect) {

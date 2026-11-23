@@ -6,15 +6,15 @@
  * au combat, colonne d'effets à droite (concentration d'abord), main levée, inspiration, liseré du joueur.
  * Ses compagnons et invocations suivent, en petit. Les portraits sont gardés d'un rendu à l'autre.
  */
-import { Portrait } from "./portrait.mjs";
-import { markAwaited } from "./awaiting.mjs";
+import { Portrait } from "./portrait.js";
+import { markAwaited } from "./awaiting.js";
 import { orderMembers, moveMember, effectColumn } from "../core/party.js";
 import {
   partyActors, companionsOf, ownerColor, currentActor, tokenOnScene, combatantOf, effectsOf, hasInspiration
-} from "../adapter/party.mjs";
-import { viewedCombat } from "../adapter/combat.mjs";
+} from "../adapter/party.js";
+import { viewedCombat } from "../adapter/combat.js";
 import { budgetOf, setHeroicOf, tokenMenuOf } from "../adapter/engine.js";
-import { MODULE_ID, loc, setting, hudChosen } from "../shared.mjs";
+import { MODULE_ID, loc, setting, hudChosen } from "../shared.js";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 

@@ -33,14 +33,14 @@
         "core"
       ]
     },
-    "router": "runtime/router.mjs",
+    "router": "runtime/router.ts",
     "names": [
       {
         "name": "dnd5e-combat",
         "only": [
-          "adapter/engine.mjs"
+          "adapter/engine.ts"
         ],
-        "why": "seul engine.mjs connaît le moteur (ARCHITECTURE §4)"
+        "why": "seul engine.ts connaît le moteur (ARCHITECTURE §4)"
       }
     ],
     "forbid": [
@@ -51,17 +51,17 @@
       }
     ],
     "except": {
-      "names:dnd5e-combat:adapter/items.mjs": "exception listée dans ARCHITECTURE §4 : cellView appelle api.ui.ritual en direct, et lit les drapeaux du moteur",
-      "names:dnd5e-combat:adapter/forms.mjs": "exception listée dans ARCHITECTURE §4 : lit les drapeaux du moteur (revertForm)",
-      "names:dnd5e-combat:adapter/party.mjs": "exception listée dans ARCHITECTURE §4 : lit les drapeaux du moteur",
-      "names:dnd5e-combat:apps/bar.mjs": "exception listée dans ARCHITECTURE §4 : lit les drapeaux du moteur",
-      "names:dnd5e-combat:runtime/party.mjs": "exception listée dans ARCHITECTURE §4 : redessine sur un changement de flags.dnd5e-combat",
-      "names:dnd5e-combat:runtime/portraits.mjs": "exception listée dans ARCHITECTURE §4 : redessine sur un changement de flags.dnd5e-combat"
+      "names:dnd5e-combat:adapter/items.ts": "exception listée dans ARCHITECTURE §4 : cellView appelle api.ui.ritual en direct, et lit les drapeaux du moteur",
+      "names:dnd5e-combat:adapter/forms.ts": "exception listée dans ARCHITECTURE §4 : lit les drapeaux du moteur (revertForm)",
+      "names:dnd5e-combat:adapter/party.ts": "exception listée dans ARCHITECTURE §4 : lit les drapeaux du moteur",
+      "names:dnd5e-combat:apps/bar.ts": "exception listée dans ARCHITECTURE §4 : lit les drapeaux du moteur",
+      "names:dnd5e-combat:runtime/party.ts": "exception listée dans ARCHITECTURE §4 : redessine sur un changement de flags.dnd5e-combat",
+      "names:dnd5e-combat:runtime/portraits.ts": "exception listée dans ARCHITECTURE §4 : redessine sur un changement de flags.dnd5e-combat"
     }
   },
   "manifest": {
     "except": {
-      "file:midi-hud.js": "the bundle tools/build.mjs builds from src/ into dist/",
+      "file:midi-hud.js": "the bundle tools/build.ts builds from src/ into dist/",
       "manifest:url": "the repository is not chosen yet"
     }
   }

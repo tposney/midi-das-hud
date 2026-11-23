@@ -5,10 +5,10 @@
  * (opacité d'un composant que la souris ne survole pas). Le fondu lui-même est dans la feuille de style.
  */
 import { scaleFor, fadeOpacity } from "../core/scale.js";
-import { MODULE_ID, SCALE_KEYS, setting } from "../shared.mjs";
-import { getBar } from "./bar.mjs";
-import { getFrieze } from "./frieze.mjs";
-import { getParty } from "./party.mjs";
+import { MODULE_ID, SCALE_KEYS, setting } from "../shared.js";
+import { getBar } from "./bar.js";
+import { getFrieze } from "./frieze.js";
+import { getParty } from "./party.js";
 
 /** Classe posée sur un composant qu'un glisser survole : il reste net (le survol CSS est figé pendant un glisser). */
 const AWAKE = "ddu-awake";

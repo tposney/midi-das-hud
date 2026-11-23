@@ -14,7 +14,7 @@
  *
  * Ce que le relevé sait suivre : l'accès direct (`game.modules.get(ID).api.x.y`), le module gardé dans une variable
  * (`const mod = game.modules.get(ID); mod.api.x`), une fonction d'accès (`function engine() { … return ….api; }`, puis
- * `engine()?.x`, ou `engine.content()?.x` après `import * as engine from "./adapter/engine.mjs"`), une variable locale qui reçoit
+ * `engine()?.x`, ou `engine.content()?.x` après `import * as engine from "./adapter/engine.js"`), une variable locale qui reçoit
  * l'API ou un groupe (`const api = engine()?.combat; api.addEvent`).
  * `CONTRACT_LIST=1 npx vitest run tests/core-contract.test.mjs` affiche ce qu'il a relevé.
  *
@@ -86,12 +86,12 @@ const callOf = name => `(?<![.\\w$])${escaped(name)}\\(\\s*\\)`;
 /** Ce fichier connaît-il cette fonction d'accès : il la déclare, ou il l'importe ? */
 const knows = (text, name) => new RegExp(`(?:function\\s+${escaped(name)}\\s*\\(|const\\s+${escaped(name)}\\s*=|import\\s*\\{[^}]*\\b${escaped(name)}\\b[^}]*\\})`).test(text);
 const baseName = path => path.split("/").pop();
-/** Les imports en espace de noms d'un fichier : `import * as engine from "./adapter/engine.mjs"` → `{ name: "engine", file: "engine.mjs" }`. */
+/** Les imports en espace de noms d'un fichier : `import * as engine from "./adapter/engine.js"` → `{ name: "engine", file: "engine.mjs" }`. */
 const namespaces = text => [...text.matchAll(new RegExp(`import\\s*\\*\\s*as\\s+(${NAME})\\s+from\\s*["']([^"']+)["']`, "g"))]
   .map(found => ({ name: found[1], file: baseName(found[2]) }));
 /**
  * Les façons d'appeler, dans ce fichier, les fonctions d'accès connues : par leur nom (déclarées ou importées ici), ou par
- * l'espace de noms du fichier qui les déclare (`engine.content()` après `import * as engine from "./adapter/engine.mjs"`).
+ * l'espace de noms du fichier qui les déclare (`engine.content()` après `import * as engine from "./adapter/engine.js"`).
  */
 function accessorRoots(text, known) {
   const spaces = namespaces(text);

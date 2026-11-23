@@ -8,7 +8,7 @@
  *   themeLibrary        (utilisateur) les thèmes personnels : `[{ id, name, colors }]`
  * Portée « user » (common/constants.mjs, SETTING_SCOPES.USER) : enregistrée sur le serveur, suit l'utilisateur d'un poste à l'autre.
  */
-import { MODULE_ID } from "../shared.mjs";
+import { MODULE_ID } from "../shared.js";
 import { TOKENS, activeTheme, cleanColors, diffColors } from "../core/themes.js";
 
 const get = key => game.settings.get(MODULE_ID, key);

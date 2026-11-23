@@ -2,8 +2,8 @@
  * DAS HUD's settings as midi-qol's Turn HUD window draws them (passed when it registers with midi's HUD registry): the
  * tabs of core/settings-tabs (DAS's settings window), the colour editor as a tool on Appearance.
  */
-import { MODULE_ID } from "../shared.mjs";
-import { ThemeEditor } from "../apps/theme-editor.mjs";
+import { MODULE_ID } from "../shared.js";
+import { ThemeEditor } from "../apps/theme-editor.js";
 import { TABS } from "../core/settings-tabs.js";
 
 const OPEN = Object.freeze({ theme: () => new ThemeEditor().render({ force: true }) });

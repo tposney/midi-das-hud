@@ -5,9 +5,9 @@
  * Dice So Nice, s'il est installé, lance les dés de ce jet comme d'habitude — mais chacun ne voit que son propre jet : sur les autres postes, le
  * hook `diceSoNiceMessagePreProcess` (prévu par Dice So Nice pour qu'un module change sa décision d'animer, son main.js 6.4.4) l'éteint.
  */
-import { MODULE_ID } from "../shared.mjs";
-import { route } from "./router.mjs";
-import { RollWindow, OPEN_WINDOWS } from "../apps/roll-window.mjs";
+import { MODULE_ID } from "../shared.js";
+import { route } from "./router.js";
+import { RollWindow, OPEN_WINDOWS } from "../apps/roll-window.js";
 import { GROUP_ROLL_PROMPT_HOOK, isGroupRollResult } from "../adapter/engine.js";
 
 export function registerRollWindow() {

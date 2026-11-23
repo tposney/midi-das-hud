@@ -9,8 +9,8 @@
  * Jamais Échap ni Entrée (le moteur de combat les écoute pour sa visée). Aucune touche pour Fin du tour
  * (décision de l'utilisateur, SPEC §11).
  */
-import { CUSTOM_KEYS } from "../apps/bar.mjs";
-import { MODULE_ID } from "../shared.mjs";
+import { CUSTOM_KEYS } from "../apps/bar.js";
+import { MODULE_ID } from "../shared.js";
 
 /** Actions de base du moteur qu'on peut lier à une touche (aucune par défaut : Foundry prend déjà beaucoup de lettres). */
 const BASIC_ACTIONS = ["dash", "disengage", "dodge", "hide", "search", "help", "ready", "escape"];
@@ -20,7 +20,7 @@ const KEY_CODES = {
   "7": "Digit7", "8": "Digit8", "9": "Digit9", "0": "Digit0", "-": "Minus", "=": "Equal"
 };
 
-/** @param {() => import("../apps/bar.mjs").Bar|null} getBar */
+/** @param {() => import("../apps/bar.js").Bar|null} getBar */
 export function registerKeys(getBar) {
   const PRIORITY = CONST.KEYBINDING_PRECEDENCE.PRIORITY;
 

@@ -25,7 +25,7 @@ run("midi-qol contract (docs/surface.json)", () => {
   });
 
   it("every midi hook the bar listens to is published", () => {
-    const files = ["src/adapter/engine.ts", "src/runtime/bar.mjs"];
+    const files = ["src/adapter/engine.ts", "src/runtime/bar.ts"];
     // Hooks: the AWAITING_HOOK(S) constants and route(...) calls (not interaction ids such as "midi-qol.hide")
     const hookLines = f => readFileSync(join(ROOT, f), "utf8").split("\n").filter(l => /AWAITING_HOOKS?\s*=|route\(/.test(l));
     const used = files.flatMap(f => hookLines(f).flatMap(l => [...l.matchAll(/"(midi-qol\.[\w.]+)"/g)].map(m => m[1])));

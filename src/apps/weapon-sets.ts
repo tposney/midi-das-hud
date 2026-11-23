@@ -7,8 +7,8 @@
  * (`setWeaponSlot`, `selectWeaponSet`) : mêmes règles que le glisser-déposer sur la Barre — main principale d'abord, arme à deux mains,
  * équipement du jeu en main.
  */
-import { MODULE_ID, loc } from "../shared.mjs";
-import { resolveRef, isTwoHanded, weaponSetCandidates } from "../adapter/items.mjs";
+import { MODULE_ID, loc } from "../shared.js";
+import { resolveRef, isTwoHanded, weaponSetCandidates } from "../adapter/items.js";
 import { carriedLightOf } from "../adapter/engine.js";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -34,7 +34,7 @@ export class WeaponSetsConfig extends ApplicationV2 {
     if ( open.key !== open.#keyOf() ) open.render();
   }
 
-  /** @param {import("./bar.mjs").Bar} bar */
+  /** @param {import("./bar.js").Bar} bar */
   constructor(bar, options={}) {
     super(options);
     this.bar = bar;

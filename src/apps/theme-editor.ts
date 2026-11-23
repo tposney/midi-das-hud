@@ -5,11 +5,11 @@
  * aussitôt, puis on l'applique, l'enregistre sous un nom, l'exporte en JSON ou en importe un. Fermer sans appliquer remet le
  * thème en vigueur. Le MJ peut en faire le thème de la table (copié dans la bibliothèque de la table s'il est personnel).
  */
-import { MODULE_ID, loc } from "../shared.mjs";
+import { MODULE_ID, loc } from "../shared.js";
 import { GROUPS, PRESETS, PRESET_IDS, TOKENS, exportTheme, fullColors, importTheme, joinColor, splitColor }
   from "../core/themes.js";
 import { applyTheme, chooseTheme, chooseWorldTheme, currentTheme, deleteCustomTheme, paintColors, saveCustomTheme, themeState }
-  from "../adapter/theme.mjs";
+  from "../adapter/theme.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));

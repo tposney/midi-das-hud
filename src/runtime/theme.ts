@@ -2,9 +2,9 @@
  * Thèmes de couleurs (SPEC §45) : réglages, bouton « Couleurs de l'interface » dans les réglages du module (ouvert à tous :
  * chacun choisit son thème ; le MJ choisit en plus celui de la table), application au chargement et à chaque changement.
  */
-import { MODULE_ID } from "../shared.mjs";
-import { applyTheme } from "../adapter/theme.mjs";
-import { ThemeEditor } from "../apps/theme-editor.mjs";
+import { MODULE_ID } from "../shared.js";
+import { applyTheme } from "../adapter/theme.js";
+import { ThemeEditor } from "../apps/theme-editor.js";
 
 export function registerTheme() {
   const hidden = (key, scope, type, def) => game.settings.register(MODULE_ID, key, {

@@ -5,7 +5,7 @@
  * rollInitiativeDialog:1909). Libellés tirés de CONFIG.DND5E, donc traduits par les modules FR.
  * Maj+clic : sans dialogue ; Alt / Ctrl : avantage / désavantage (lus par le système).
  */
-import { loc } from "../shared.mjs";
+import { loc } from "../shared.js";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 const signed = n => (n >= 0 ? `+${n}` : String(n));
