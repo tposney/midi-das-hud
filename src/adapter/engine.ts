@@ -66,6 +66,13 @@ export function issuesOf(activity: Activity | null | undefined): string[] | null
   return cell ? cell.issues.map(i => i.label) : null;
 }
 
+/** Why a weapon held in the bar's active set can't attack now: midi's reasons for its attack (none: it can) */
+export function weaponIssuesOf(item: Item.Implementation | null | undefined): string[] {
+  const attack = (item?.system as { activities?: { contents?: Activity[] } } | undefined)?.activities?.contents
+    ?.find(a => (a as { type?: string }).type === "attack");
+  return attack ? issuesOf(attack) ?? [] : [];
+}
+
 const KINDS = ["action", "bonus", "reaction"] as const;
 
 /** A cell's reasons and the kind it costs (midi's cost: Cunning Action's Dash a bonus action...) */

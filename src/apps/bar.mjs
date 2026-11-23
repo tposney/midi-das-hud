@@ -27,7 +27,7 @@ import { layoutHost, readLayout, writeLayout } from "../adapter/forms.mjs";
 import { matcherFor, equipActive } from "../adapter/weapon-return.mjs";
 import { viewedCombat, nameFor } from "../adapter/combat.mjs";
 import { combatantOf, currentActor } from "../adapter/party.mjs";
-import { budgetOf, movementOf, multiattackOf, lightOf, carriedLightOf, toggleLight, sneakingOf, toggleSneak, climbOf, climbEntriesOf, issuesOf, nonLethalOf, setNonLethalOf, ammoOf, setAmmoOf, withoutDasAvailable, useWithoutDas, correctionAvailable, openCorrection, useFromBar } from "../adapter/engine.js";
+import { budgetOf, movementOf, multiattackOf, lightOf, carriedLightOf, toggleLight, sneakingOf, toggleSneak, climbOf, climbEntriesOf, issuesOf, weaponIssuesOf, nonLethalOf, setNonLethalOf, ammoOf, setAmmoOf, withoutDasAvailable, useWithoutDas, correctionAvailable, openCorrection, useFromBar } from "../adapter/engine.js";
 import { climbButtonShown, ringTooltip } from "../core/climb.js";
 import { WeaponSetsConfig } from "./weapon-sets.mjs";
 import { MODULE_ID, loc, setting } from "../shared.mjs";
@@ -276,6 +276,12 @@ export class Bar {
     }
     this.element.classList.toggle("ddu-bar--turn", ctx.myTurn && this.canEdit);
     this.element.querySelector(".ddu-bar__end")?.replaceWith(this.#endButton(ctx));
+    // The held weapons' reasons changed: redraw the weapon sets (not during a drag)
+    const weaponIssues = JSON.stringify([0, 1].map(h => weaponIssuesOf(this.#weaponInHand(h))));
+    if ( (weaponIssues !== this.weaponIssues) && !this.drag ) {
+      this.weaponIssues = weaponIssues;
+      this.element.querySelector(".ddu-bar__weapons")?.replaceWith(this.#weapons());
+    }
   }
 
   #left() {
@@ -460,11 +466,14 @@ export class Bar {
       const ghost = blocked ? mainItem : null;
       const img = item?.img ?? ghost?.img;
       const enchant = enchantmentsOf(item);
-      const tip = item ? (enchant.length ? `${item.name} — ${loc("Bar.Enchanted", { names: enchant.join(", ") })}` : item.name)
+      // midi's reasons it can't attack now (the action spent, a two-handed weapon with a shield): greyed, the reason shown
+      const issues = (big && item) ? weaponIssuesOf(item) : [];
+      const named = item ? (enchant.length ? `${item.name} — ${loc("Bar.Enchanted", { names: enchant.join(", ") })}` : item.name) : "";
+      const tip = item ? (issues.length ? `${named} — ${issues.join("; ")}` : named)
         : blocked ? loc("Bar.TwoHandedOff", { name: mainItem.name })
         : loc(hand ? "Bar.OffHand" : "Bar.MainHand");
       const classes = ["ddu-weapon", big ? "ddu-weapon--big" : "ddu-weapon--small", ghost ? "ddu-weapon--ghost" : "",
-        blocked ? "ddu-weapon--blocked" : ""].filter(Boolean).join(" ");
+        blocked ? "ddu-weapon--blocked" : "", issues.length ? "ddu-weapon--disabled" : ""].filter(Boolean).join(" ");
       return `<div class="${classes}"
         data-weapon-set="${set}" data-weapon-hand="${hand}" ${big && !blocked ? 'data-action="useWeapon"' : ""}
         ${item && this.canArrange ? 'draggable="true"' : ""} data-tooltip="${esc(tip)}">
