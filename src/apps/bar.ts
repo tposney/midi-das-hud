@@ -9,7 +9,7 @@
  * weapon sets) is an actor flag, changed by drag and drop.
  */
 import { Portrait } from "./portrait.js";
-import { pipHtml } from "./pip.js";
+import { pipHtml, extraPips } from "./pip.js";
 import { D20Panel } from "./d20.js";
 import { shortTooltip, fullTooltip } from "./tooltip.js";
 import {
@@ -623,7 +623,8 @@ export class Bar extends foundry.applications.api.ApplicationV2<
       ${pipHtml(kind, { spent: on === false })}</button>`;
     let html = pip("action", budget ? budget.action : undefined)
       + pip("bonus", budget ? budget.bonus : undefined)
-      + pip("reaction", budget ? budget.reaction : undefined);
+      + pip("reaction", budget ? budget.reaction : undefined)
+      + (budget?.extra?.length ? `<span class="ddu-budget">${extraPips(budget.extra)}</span>` : "");
     for ( const s of ctx.slots ) {
       const on = typeof f === "object" && f?.level === s.level && !s.pact;
       html += `<button type="button" class="ddu-filter ddu-filter--slot${on ? " ddu-filter--on" : ""}${s.pact ? " ddu-filter--pact" : ""}"

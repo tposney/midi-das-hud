@@ -470,6 +470,9 @@
   -webkit-mask: var(--ddu-pip-icon) center / contain no-repeat; mask: var(--ddu-pip-icon) center / contain no-repeat; }
 .ddu-pip--icon.ddu-pip--bonus.ddu-pip--spent { background: var(--ddu-bonus); opacity: 0.3; }
 .ddu-pip--icon.ddu-pip--reaction.ddu-pip--spent { background: var(--ddu-reaction); opacity: 0.3; }
+/* A budget kind a module registered (legendary actions...): its icon in the theme's gold */
+.ddu-pip--icon:not(.ddu-pip--action):not(.ddu-pip--bonus):not(.ddu-pip--reaction) { background: var(--ddu-gold); }
+.ddu-pip--icon.ddu-pip--spent:not(.ddu-pip--action):not(.ddu-pip--bonus):not(.ddu-pip--reaction) { background: var(--ddu-gold); opacity: 0.3; }
 
 /* ---------- Groupe (SPEC §6) ---------- */
 

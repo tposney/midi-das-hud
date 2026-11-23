@@ -4,6 +4,7 @@
  */
 
 export interface WindowView { used: number, max: number, exhausted: boolean, counters: Record<string, number | boolean> }
+export interface KindView { id: string, label: string, img?: string, core: boolean, tracked?: boolean }
 export interface MovementView { spent: number, speed: number, dashes: number, allowed: number, remaining: number, action: string, units: string }
 export interface OfferView { id: string, label: string, icon?: string, img?: string, hint?: string, reason?: string }
 export interface IssueView { id: string, label: string, kind?: string, policy?: string }
@@ -25,7 +26,9 @@ type Ref = TokenDocument.Implementation | Actor.Implementation | string;
 
 export interface MidiApi {
   economy: {
-    ledger(ref: Ref): Record<"action" | "bonus" | "reaction", WindowView>;
+    ledger(ref: Ref): Record<"action" | "bonus" | "reaction", WindowView> & Record<string, WindowView>;
+    /** The budget kinds (midi's three, then registered ones); given an actor, whether each is tracked for it */
+    kinds(ref?: Ref): KindView[];
     movement(ref: Ref): MovementView | undefined;
   };
   turnModel: {

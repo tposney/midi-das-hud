@@ -50,7 +50,11 @@ export function budgetOf(combatant: Combatant.Implementation | null | undefined)
   if (!api || !actor || !(game.user?.isGM || combatant?.isOwner)) return null;
   try {
     const ledger = api.economy.ledger(actor);
-    return { action: !ledger.action.exhausted, bonus: !ledger.bonus.exhausted, reaction: !ledger.reaction.exhausted, attacksLeft: Number(ledger.action.counters.attacksLeft ?? 0) };
+    // Budget kinds a module registered (legendary actions...), tracked for this creature: a pip each, with its icon
+    const extra = api.economy.kinds(actor).filter(k => !k.core && k.tracked && (ledger[k.id]?.max ?? 0) > 0)
+      .map(k => ({ id: k.id, label: k.label, img: k.img, left: !ledger[k.id].exhausted }));
+    return { action: !ledger.action.exhausted, bonus: !ledger.bonus.exhausted, reaction: !ledger.reaction.exhausted,
+      attacksLeft: Number(ledger.action.counters.attacksLeft ?? 0), extra };
   } catch (err) { log.warn("midi: budget failed", err); return null; }
 }
 
