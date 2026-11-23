@@ -53,7 +53,13 @@ type BarDrag = { kind: "cell" | "weapon", container?: string, index?: number, se
  * The bar: a frameless ApplicationV2 (like core's Hotbar) at the top of #ui-bottom. Rendering builds its content
  * (_renderHTML); its own pointer, drag and key listeners are attached once (_onFirstRender).
  */
-export class Bar extends foundry.applications.api.ApplicationV2 {
+/** The bar's render options: keepLayout keeps the layout in memory (a gesture's write is on its way) */
+interface BarRenderOptions extends foundry.applications.api.ApplicationV2.RenderOptions {
+  keepLayout?: boolean;
+}
+
+export class Bar extends foundry.applications.api.ApplicationV2<
+  foundry.applications.api.ApplicationV2.RenderContext, foundry.applications.api.ApplicationV2.Configuration, BarRenderOptions> {
   static DEFAULT_OPTIONS = {
     id: "ddu-bar",
     tag: "section",
@@ -263,7 +269,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     this.element.classList.toggle("ddu-bar--readonly", !this.canEdit);
     this.#views = new Map();
     // §53 : le cercle Repos / Fin du tour se centre sur la hauteur de la grille, qui dépend des rangées affichées (CSS, `.ddu-bar__end`).
-    this.element.style.setProperty("--ddu-grid-rows", String(this.gridRows ?? this.layout.rows));
+    this.element.style.setProperty("--ddu-grid-rows", String(this.gridRows ?? this.layout!.rows));
     return [this.#left(ctx), this.#center(ctx), this.#rowControls(), this.#endButton(ctx)];
   }
 
@@ -346,12 +352,12 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     portraitBox.className = "ddu-bar__portrait";
     portraitBox.dataset.action = "portrait";
     portraitBox.append(this.portrait.element);
-    const ac = this.actor.system.attributes?.ac?.value;
-    const speed = this.actor.system.attributes?.movement?.walk;
-    portraitBox.dataset.tooltip = [this.actor.name, this.host?.key ? loc("Bar.Form", { name: this.host.form }) : null,
+    const ac = this.actor!.system.attributes?.ac?.value;
+    const speed = this.actor!.system.attributes?.movement?.walk;
+    portraitBox.dataset.tooltip = [this.actor!.name, this.host?.key ? loc("Bar.Form", { name: this.host.form }) : null,
       ac ? `${loc("Bar.AC")} ${ac}` : null,
       speed ? `${loc("Bar.Speed")} ${speed}` : null].filter(Boolean).join(" · ")
-      + (this.actor.isOwner && this.actor.system.attributes?.hp ? `<br>${loc("Bar.HP.Hint")}` : "");
+      + (this.actor!.isOwner && this.actor!.system.attributes?.hp ? `<br>${loc("Bar.HP.Hint")}` : "");
 
     const conc = this.#concentration();
     if ( conc ) portraitBox.append(conc);
@@ -390,7 +396,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     if ( !game.user.isGM || !hp ) return;
     const value = full ? Math.max(0, hp.effectiveMax ?? hp.max ?? 0) : 0;
     if ( hp.value === value ) return;
-    return this.actor.update({ "system.attributes.hp.value": value });
+    return this.actor!.update({ "system.attributes.hp.value": value });
   }
 
   /**
@@ -399,7 +405,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
    * l'acteur seulement (le MJ pour tous, le joueur pour son personnage) ; la règle passe par dnd5e (adapter/actor `adjustHP`).
    */
   #openHPPopup(anchor) {
-    if ( !this.actor?.isOwner || !this.actor.system.attributes?.hp ) return;
+    if ( !this.actor?.isOwner || !this.actor!.system.attributes?.hp ) return;
     if ( this.popup && (this.popupRef === "hp") ) return this.#closePopup();
     const button = (kind, icon) => `<button type="button" data-action="hpApply" data-kind="${kind}"
       data-tooltip="${esc(loc(`Bar.HP.${kind}Tip`))}"><i class="fa-solid ${icon}"></i> ${esc(loc(`Bar.HP.${kind}`))}</button>`;
@@ -478,10 +484,10 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   }, 150);
 
   #concentration() {
-    const effect = [...(this.actor.concentration?.effects ?? [])][0];
+    const effect = [...(this.actor!.concentration?.effects ?? [])][0];
     if ( !effect ) return null;
     const itemData = effect.getFlag?.("dnd5e", "item");
-    const item = itemData?.id ? this.actor.items.get(itemData.id) : null;
+    const item = itemData?.id ? this.actor!.items.get(itemData.id) : null;
     const el = document.createElement("div");
     el.className = "ddu-bar__concentration ddu-frame ddu-frame--concentration";
     el.dataset.tooltip = loc("Bar.Concentration", { name: item?.name ?? effect.name });
@@ -492,7 +498,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   }
 
   #weapons() {
-    const { sets, active } = this.layout.weapons;
+    const { sets, active } = this.layout!.weapons;
     const count = this.#weaponSetCount();
     const box = document.createElement("div");
     box.className = "ddu-bar__weapons";
@@ -569,7 +575,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
 
   /** L'arme du jeu actif tenue dans cette main. */
   #weaponInHand(hand) {
-    const { sets, active } = this.layout.weapons;
+    const { sets, active } = this.layout!.weapons;
     return resolveRef(this.actor, sets[active]?.[Number(hand)])?.item ?? null;
   }
 
@@ -646,8 +652,8 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   #grid(ctx) {
     const grid = document.createElement("div");
     grid.className = "ddu-bar__grid";
-    grid.style.setProperty("--ddu-rows", String(this.layout.rows));
-    this.gridRows = this.layout.rows;
+    grid.style.setProperty("--ddu-rows", String(this.layout!.rows));
+    this.gridRows = this.layout!.rows;
     if ( this.tab === "default" ) {
       CONTAINERS.forEach((c, i) => {
         if ( i > 0 ) {
@@ -658,17 +664,17 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
           sep.dataset.tooltip = loc("Bar.Separator");
           grid.append(sep);
         }
-        grid.append(this.#container(c, this.layout.cells[c], columnsOf(this.layout, c), ctx, this.layout.rows));
+        grid.append(this.#container(c, this.layout!.cells[c], columnsOf(this.layout, c), ctx, this.layout!.rows));
       });
     } else {
       // Personnalisé et les onglets : toute la largeur ; un onglet s'allonge avec ce qu'il contient, en gardant
       // toujours une case libre au bout pour y déposer.
       const key = this.tab === "custom" ? "custom" : tabContainer(this.tab);
-      const refs = this.layout.cells[key] ?? [];
+      const refs = this.layout!.cells[key] ?? [];
       const cols = columnsOf(this.layout, key);
       let last = refs.length - 1;
       while ( last >= 0 && !refs[last] ) last--;
-      const rows = Math.max(this.layout.rows, Math.ceil((last + 2) / cols));
+      const rows = Math.max(this.layout!.rows, Math.ceil((last + 2) / cols));
       grid.style.setProperty("--ddu-rows", String(Math.min(rows, 4)));
       this.gridRows = Math.min(rows, 4);
       grid.classList.toggle("ddu-bar__grid--scroll", rows > 4);
@@ -684,15 +690,15 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
    */
   #container(container, refs, cols, ctx, rows) {
     // Un nombre de rangées entier, sinon celui de la disposition (0.7.0 passait `true` : une seule rangée affichée).
-    if ( !Number.isInteger(rows) || rows < 1 ) rows = this.layout.rows;
+    if ( !Number.isInteger(rows) || rows < 1 ) rows = this.layout!.rows;
     const box = document.createElement("div");
     box.className = "ddu-bar__container";
     box.dataset.container = container;
     box.style.setProperty("--ddu-cols", String(cols));
-    const html = [];
+    const html: string[] = [];
     for ( let i = 0; i < cols * rows; i++ ) {
       const ref = refs[i] ?? null;
-      const view = ref ? cellView(this.actor, ref, ctx) : null;
+      const view = ref ? cellView(this.actor!, ref, ctx) : null;
       if ( view ) this.#views.set(`${container}:${i}`, { container, index: i, view });
       html.push(this.#cell(container, i, view));
     }
@@ -711,7 +717,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     if ( view.enchantments?.length ) cls.push("ddu-cell--enchanted");
     if ( view.light?.lit ) cls.push("ddu-cell--lit");
     const draggable = this.canArrange;
-    const badges = [];
+    const badges: string[] = [];
     if ( view.uses ) badges.push(`<span class="ddu-cell__uses">${view.uses.value}/${view.uses.max}</span>`);
     else if ( view.quantity !== null && view.quantity !== undefined && view.quantity !== 1 ) {
       badges.push(`<span class="ddu-cell__uses">${view.quantity}</span>`);
@@ -761,9 +767,9 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
         <i class="fa-solid fa-table-cells"></i></button>
       <button type="button" data-action="collapse" data-tooltip="${esc(loc("Bar.Collapse"))}">
         <i class="fa-solid fa-chevron-down"></i></button>
-      <button type="button" data-action="lock" class="${this.layout.locked ? "ddu-on" : ""}"${hidden}
-        data-tooltip="${esc(loc(this.layout.locked ? "Bar.Unlock" : "Bar.Lock"))}">
-        <i class="fa-solid ${this.layout.locked ? "fa-lock" : "fa-lock-open"}"></i></button>
+      <button type="button" data-action="lock" class="${this.layout!.locked ? "ddu-on" : ""}"${hidden}
+        data-tooltip="${esc(loc(this.layout!.locked ? "Bar.Unlock" : "Bar.Lock"))}">
+        <i class="fa-solid ${this.layout!.locked ? "fa-lock" : "fa-lock-open"}"></i></button>
       <button type="button" data-action="addRow"${hidden} data-tooltip="${esc(loc("Bar.AddRow"))}"><i class="fa-solid fa-plus"></i></button>
       <button type="button" data-action="removeRow"${hidden} data-tooltip="${esc(loc("Bar.RemoveRow"))}"><i class="fa-solid fa-minus"></i></button>`;
     return box;
@@ -863,21 +869,21 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     const action = target.dataset.action;
     switch ( action ) {
       case "d20": return this.d20.toggle(target);
-      case "portrait": return this.actor.sheet.render(true);
+      case "portrait": return this.actor!.sheet.render(true);
       case "collapse": return this.toggleCollapsed();
       case "gmHeal": return this.#setHP(true);
       case "gmKill": return this.#setHP(false);
       case "hpApply": return this.#applyHP(target.dataset.kind);
-      case "endConcentration": return this.canEdit && this.actor.endConcentration();
+      case "endConcentration": return this.canEdit && this.actor!.endConcentration();
       case "filter": return this.#toggleFilter(target);
       case "hudSwitch": return hudSwitcher(target);
       case "barTab":
         this.tab = target.dataset.tab;
         this.#saveTab();
         return this.render({ keepLayout: true });
-      case "lock": return this.#update({ ...this.layout, locked: !this.layout.locked });
-      case "addRow": return this.#update(setRows(this.layout, this.layout.rows + 1));
-      case "removeRow": return this.#update(setRows(this.layout, this.layout.rows - 1));
+      case "lock": return this.#update({ ...this.layout, locked: !this.layout!.locked });
+      case "addRow": return this.#update(setRows(this.layout, this.layout!.rows + 1));
+      case "removeRow": return this.#update(setRows(this.layout, this.layout!.rows - 1));
       case "endTurn": {
         const combat = viewedCombat();
         const mine = combatantOf(this.actor, combat);
@@ -908,14 +914,14 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
         this.#closePopup();
         return entry?.run?.(event);
       }
-      case "shortRest": this.#closePopup(); return this.actor.shortRest();
-      case "longRest": this.#closePopup(); return this.actor.longRest();
+      case "shortRest": this.#closePopup(); return this.actor!.shortRest();
+      case "longRest": this.#closePopup(); return this.actor!.longRest();
       case "switchWeapons": return this.#switchWeapons(Number(target.dataset.weaponSet));
       case "prevWeapons": return this.cycleWeapons(-1);
       case "nextWeapons": return this.cycleWeapons(1);
       case "weaponConfig": return this.openWeaponConfig();
       case "useWeapon": {
-        const { sets, active } = this.layout.weapons;
+        const { sets, active } = this.layout!.weapons;
         const ref = sets[active][Number(target.dataset.weaponHand)];
         const item = resolveRef(this.actor, ref)?.item;
         // 0.20.3 : la main secondaire — l'attaque de l'arme Légère tenue dans l'autre main (mode « offhand » de dnd5e : sans le
@@ -984,7 +990,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     const r = resolveRef(this.actor, ref);
     if ( !r ) return;
     if ( r.macro ) return r.macro.execute({ actor: this.actor });
-    if ( !this.actor.isOwner ) return;
+    if ( !this.actor!.isOwner ) return;
     const activities = r.item.system.activities;
     // 0.18.0 : une source de lumière sans activité pour l'allumer (la Torche du Manuel des joueurs n'a que son attaque) — la case
     // l'allume ou l'éteint par le moteur. Avec une activité « Lumière » (Lampe, Bougie), on l'utilise : son coût d'action compte.
@@ -1021,7 +1027,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   /** Référence d'une case ou d'un emplacement d'arme ciblé par le menu. */
   #refOf(el) {
     if ( el?.classList.contains("ddu-weapon") ) {
-      return this.layout.weapons.sets[Number(el.dataset.weaponSet)]?.[Number(el.dataset.weaponHand)] ?? null;
+      return this.layout!.weapons.sets[Number(el.dataset.weaponSet)]?.[Number(el.dataset.weaponHand)] ?? null;
     }
     return el?.dataset.ref ?? null;
   }
@@ -1191,13 +1197,13 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   /** §52 : le jeu d'armes suivant (`delta` 1) ou précédent (-1) dans la rotation de ce client, en boucle. */
   cycleWeapons(delta) {
     if ( !this.actor || this.element.hidden || !this.canEdit ) return false;
-    this.#switchWeapons(cycleWeaponSet(this.layout.weapons.active, delta, this.#weaponSetCount()));
+    this.#switchWeapons(cycleWeaponSet(this.layout!.weapons.active, delta, this.#weaponSetCount()));
     return true;
   }
 
   /** §52 : jeux d'armes de ce client (réglage `weaponSets`), et au moins jusqu'au jeu actif (choisi sur un client qui en montre plus). */
   #weaponSetCount() {
-    return Math.max(Number(setting("weaponSets")) || 2, 2, this.layout.weapons.active + 1);
+    return Math.max(Number(setting("weaponSets")) || 2, 2, this.layout!.weapons.active + 1);
   }
 
   /** §52 : nombre de jeux d'armes montrés par ce client (pour la fenêtre de configuration). */
@@ -1247,7 +1253,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     const itemRef = item ? `Item.${item.id}` : ref;
     const { layout, hand: used } = placeWeapon(this.layout, set, hand, itemRef, this.#twoHanded);
     if ( used === null ) {
-      const main = resolveRef(this.actor, this.layout.weapons.sets[set]?.[0])?.item;
+      const main = resolveRef(this.actor, this.layout!.weapons.sets[set]?.[0])?.item;
       return ui.notifications.info(loc("Bar.OffHandBlocked", { name: main?.name ?? "" }));
     }
     return this.#updateWeapons(layout);
@@ -1263,9 +1269,9 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   pages() {
     if ( !this.actor || this.element.hidden || !this.layout ) return [];
     const ctx = this.ctx ?? this.#context();
-    const out = [];
+    const out: { tab: string, label: string, cells: object[] }[] = [];
     const cell = (ref, extra = {}) => {
-      const view = ref ? cellView(this.actor, ref, ctx) : null;
+      const view = ref ? cellView(this.actor!, ref, ctx) : null;
       if ( !view ) return null;
       return {
         ref: view.ref, name: view.name, img: view.img, cost: view.cost ?? null, spellLevel: view.spellLevel ?? null,
@@ -1281,17 +1287,17 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
       const list = cells.filter(Boolean);
       if ( list.length ) out.push({ tab, label, cells: list });
     };
-    const { sets, active } = this.layout.weapons;
+    const { sets, active } = this.layout!.weapons;
     add("weapons", loc("Bar.WeaponSet", { n: active + 1 }), [0, 1].map(hand => {
       const item = resolveRef(this.actor, sets[active][hand])?.item;
       if ( !item || (hand === 1 && !offhandMode(item)) ) return null;
       return cell(sets[active][hand], { hand });
     }));
-    add("default", loc("Bar.Tab.default"), CONTAINERS.flatMap(c => this.layout.cells[c] ?? []).map(ref => cell(ref)));
-    add("custom", loc("Bar.Tab.custom"), (this.layout.cells.custom ?? []).map(ref => cell(ref)));
+    add("default", loc("Bar.Tab.default"), CONTAINERS.flatMap(c => this.layout!.cells[c] ?? []).map(ref => cell(ref)));
+    add("custom", loc("Bar.Tab.custom"), (this.layout!.cells.custom ?? []).map(ref => cell(ref)));
     for ( const tab of ["common", "class", "items"] ) {
       const label = tab === "class" ? (classLabel(this.actor) || loc("Bar.Tab.class")) : loc(`Bar.Tab.${tab}`);
-      add(tab, label, (this.layout.cells[tabContainer(tab)] ?? []).map(ref => cell(ref)));
+      add(tab, label, (this.layout!.cells[tabContainer(tab)] ?? []).map(ref => cell(ref)));
     }
     return out;
   }
@@ -1319,7 +1325,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   async #switchWeapons(set) {
     if ( !this.canEdit ) return;
     const layout = setActiveWeapons(this.layout, set);
-    const from = this.layout.weapons.active;
+    const from = this.layout!.weapons.active;
     if ( layout.weapons.active === from ) return;
     // §52 : la rotation se voit — le jeu du dessus (suivant) descend au milieu, celui du dessous (précédent) y monte.
     const count = this.#weaponSetCount();
@@ -1376,7 +1382,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     } else if ( weapon ) {
       const set = Number(weapon.dataset.weaponSet);
       const hand = Number(weapon.dataset.weaponHand);
-      this.drag = { kind: "weapon", set, hand, ref: this.layout.weapons.sets[set][hand] };
+      this.drag = { kind: "weapon", set, hand, ref: this.layout!.weapons.sets[set][hand] };
     } else return;
     // Données Foundry : l'objet se lâche aussi sur une fiche ou sur la barre de macros.
     const r = resolveRef(this.actor, this.drag.ref);
@@ -1441,7 +1447,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
       return;
     }
     const item = doc.documentName === "Item" ? doc : doc.item;
-    if ( !item || item.parent?.id !== this.actor.id ) {
+    if ( !item || item.parent?.id !== this.actor!.id ) {
       return ui.notifications.warn(loc("Bar.NotOwnedItem"));
     }
     const ref = refOf(doc);
@@ -1457,7 +1463,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
    */
   async #ammoOnWeapon(target, item) {
     if ( (item?.type !== "consumable") || (item.system.type?.value !== "ammo") ) return false;
-    const weapon = resolveRef(this.actor, this.layout.weapons.sets[target.set]?.[target.hand])?.item ?? null;
+    const weapon = resolveRef(this.actor, this.layout!.weapons.sets[target.set]?.[target.hand])?.item ?? null;
     if ( !weapon || !ammoOf(weapon) ) {
       ui.notifications.warn(loc("Bar.AmmoNoWeapon", { ammo: item.name }));
       return true;
@@ -1477,7 +1483,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     const doc = data?.uuid ? await fromUuid(data.uuid) : null;
     const weapon = this.#weaponInHand(target.hand);
     if ( !doc || (doc.documentName !== "Item") || !weapon ) return;
-    if ( doc.parent?.id !== this.actor.id ) return ui.notifications.warn(loc("Bar.NotOwnedItem"));
+    if ( doc.parent?.id !== this.actor!.id ) return ui.notifications.warn(loc("Bar.NotOwnedItem"));
     if ( !(await setAmmoOf(weapon, doc.id)) ) ui.notifications.warn(loc("Bar.AmmoWrong", { ammo: doc.name, weapon: weapon.name }));
   }
 

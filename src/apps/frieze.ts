@@ -35,6 +35,13 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
     window: { frame: false, positioned: false }
   };
 
+  declare portraits: Map<string, Portrait>;
+  declare hoveredId: string | null;
+  declare highlighted: Token.Implementation | null;
+  declare dragId: string | null | undefined;
+  /** Whether the last render showed the strip */
+  declare shown: boolean;
+
   constructor(options = {}) {
     super(options);
     /**
@@ -249,7 +256,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
     const button = (action, icon, label) =>
       `<button type="button" data-action="${action}" data-tooltip="${esc(loc(label))}">`
       + `<i class="fa-solid ${icon}"></i></button>`;
-    const html = [];
+    const html: string[] = [];
     if ( game.user.isGM ) {
       if ( !combat.started ) {
         html.push(button("rollAll", "fa-users", "Frieze.RollAll"));

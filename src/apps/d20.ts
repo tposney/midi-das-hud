@@ -1,3 +1,4 @@
+import type { Bar } from "./bar.js";
 /**
  * Panneau du bouton d20 (SPEC §5.3 bis) : tests de caractéristique, sauvegardes, compétences,
  * initiative et concentration, lancés par l'API dnd5e 6 de l'acteur (documents/actor/actor.mjs :
@@ -11,7 +12,10 @@ const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 const signed = n => (n >= 0 ? `+${n}` : String(n));
 
 export class D20Panel {
-  constructor(bar) {
+  bar: Bar;
+  element: HTMLElement | null;
+
+  constructor(bar: Bar) {
     this.bar = bar;
     this.element = null;
   }

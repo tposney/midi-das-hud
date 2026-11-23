@@ -67,7 +67,7 @@ export function companionsOf(actor, members) {
   const scene = canvas.scene;
   if ( !scene ) return [];
   const owners = game.users.filter(u => !u.isGM && actor.testUserPermission(u, "OWNER"));
-  const out = [];
+  const out: TokenDocument.Implementation[] = [];
   for ( const token of scene.tokens ) {
     const tActor = token.actor;
     if ( !tActor || members.has(tActor) || tActor.id === actor.id ) continue;

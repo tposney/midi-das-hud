@@ -12,9 +12,43 @@
  * Actions de base du moteur : items portant flags["dnd5e-combat"].basicAction (SPEC §4.1).
  */
 import { reasonsFor, upcastOptions } from "../core/cells.js";
-import { cellStateOf, movableZoneOf, carriedLightOf, ritualCastOf } from "./engine.js";
+import { cellStateOf, movableZoneOf, carriedLightOf, ritualCastOf, type Activity, type CarriedLight } from "./engine.js";
 
-const TIMED = ["action", "bonus", "reaction"];
+/** A cell's display model (cellView): what it is, its cost, badges, and why it is greyed */
+export interface CellViewData {
+  ref: string;
+  kind: "macro" | "activity" | "item";
+  name: string;
+  img: string;
+  cost: string | null;
+  spellLevel: number | null;
+  /** DDU.Reason.* keys of the cell's own */
+  reasons: string[];
+  /** The engine's (midi's) reasons, worded */
+  issues: string[];
+  item?: Item.Implementation;
+  activity?: Activity | null;
+  /** The activity the cell uses (its own, else the item's first) */
+  primary?: Activity | null;
+  needsSlot?: boolean;
+  uses?: { value: number, max: number, period?: string } | null;
+  quantity?: number | null;
+  unprepared?: boolean;
+  moves?: boolean;
+  freeCast?: boolean;
+  canUpcast?: boolean;
+  ritualCast?: boolean;
+  concentration?: boolean;
+  ritual?: boolean;
+  equipped?: boolean | null;
+  basic?: boolean;
+  enchantments?: string[];
+  light?: CarriedLight | null;
+  multi?: "left" | "spent" | null;
+  upcast?: { key: string, level: number, value: number, max: number, pact: boolean }[];
+}
+
+const TIMED: (string | null)[] = ["action", "bonus", "reaction"];
 
 /* -------------------------------------------- */
 /*  Références                                  */
@@ -117,7 +151,7 @@ export function isSpellReady(item) {
  * Onglet où va un objet : "common" (actions de base, armes), "class" (sorts, aptitudes),
  * "items" (consommables et autres objets à activité), "passives" (aptitude sans activité qu'on déclenche) ou null.
  */
-export function tabOf(item) {
+export function tabOf(item): string | null {
   // 0.20.2 : la copie d'un sort que dnd5e garde pour une activité « cast » (Ennemi juré → Marque du chasseur, objet magique) — la
   // fiche de dnd5e la cache ; la Barre en faisait une seconde case « non préparé ».
   if ( item?.getFlag?.("dnd5e", "cachedFor") ) return null;
@@ -138,7 +172,7 @@ export function tabOf(item) {
  * @returns {{ref: string, container: string}[]}
  */
 export function autoEntries(actor) {
-  const out = [];
+  const out: { ref: string, container: string }[] = [];
   const items = [...(actor?.items ?? [])].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
   for ( const item of items ) {
     const tab = tabOf(item);
@@ -162,7 +196,7 @@ function spellOrder(actor, ref) {
 export function inactiveRefs(actor) {
   const set = new Set();
   for ( const item of actor?.items ?? [] ) {
-    if ( ["common", "class", "items"].includes(tabOf(item)) ) continue;
+    if ( ["common", "class", "items"].includes(tabOf(item) ?? "") ) continue;
     set.add(`Item.${item.id}`);
     for ( const a of item.system.activities ?? [] ) set.add(`Item.${item.id}.Activity.${a.id}`);
   }
@@ -199,13 +233,13 @@ export function classLabel(actor) {
 
 /** Emplacements de sorts de l'acteur (ceux qu'il a). */
 export function slotsOf(actor) {
-  const spells = actor?.system?.spells ?? {};
-  const out = [];
+  const spells: Record<string, { value?: number, max?: number, level?: number }> = actor?.system?.spells ?? {};
+  const out: { key: string, level: number, value: number, max: number, pact: boolean }[] = [];
   for ( const [key, s] of Object.entries(spells) ) {
-    if ( !(s?.max > 0) ) continue;
+    if ( !((s?.max ?? 0) > 0) ) continue;
     const level = key === "pact" ? (s.level ?? 0) : Number(key.replace("spell", ""));
     if ( !(level > 0) ) continue;
-    out.push({ key, level, value: s.value ?? 0, max: s.max, pact: key === "pact" });
+    out.push({ key, level, value: s.value ?? 0, max: s.max ?? 0, pact: key === "pact" });
   }
   return out.sort((a, b) => (a.level - b.level) || (a.pact ? 1 : -1));
 }
@@ -228,7 +262,7 @@ function usesOf(doc) {
  * Ki, Inspiration bardique…). Déduites des objets, pas d'une liste en dur (SPEC §5.4).
  */
 export function classResources(actor) {
-  const out = [];
+  const out: { item: Item.Implementation, value: number, max: number, period: string }[] = [];
   for ( const item of actor?.items ?? [] ) {
     if ( item.type !== "feat" || isBasicAction(item) ) continue;
     const uses = usesOf(item);
@@ -259,11 +293,11 @@ export function enchantmentsOf(item) {
  * @param {object} ctx   { slots, multi }
  *   `reasons` : clés DDU.Reason.* propres à la case ; `issues` : phrases du moteur (tour, budget, états), déjà traduites.
  */
-export function cellView(actor, ref, ctx) {
+export function cellView(actor, ref, ctx): CellViewData | null {
   const r = resolveRef(actor, ref);
   if ( !r ) return null;
   if ( r.macro ) {
-    return { ref, kind: "macro", name: r.macro.name, img: r.macro.img, cost: null, reasons: [], issues: [], spellLevel: null };
+    return { ref, kind: "macro", name: r.macro.name, img: r.macro.img ?? "", cost: null, reasons: [], issues: [], spellLevel: null };
   }
   const { item } = r;
   if ( item.getFlag?.("dnd5e", "cachedFor") ) return null;   // 0.20.2 : copie de sort d'une activité « cast » (voir tabOf)
@@ -293,11 +327,12 @@ export function cellView(actor, ref, ctx) {
   // à utilisations limitées (les siennes ou celles de l'objet). Les activités sans emplacement d'un sort en cours (« Dégâts bonus de
   // marque », « Déplacer la marque » de Marque du chasseur) n'en sont pas : elles laissaient la case active sans emplacement, et le clic
   // ne faisait rien (dnd5e refusait le lancement).
-  const limited = a => (usesOf(a)?.max > 0) || (a?.consumption?.targets ?? []).some(t => (t.type === "itemUses") && !t.target);
+  const limited = a => ((usesOf(a)?.max ?? 0) > 0) || (a?.consumption?.targets ?? []).some(t => (t.type === "itemUses") && !t.target);
   const freeCast = a => free(a) && ((a.type === "forward") || limited(a));
   // Le sort déjà en cours (concentration sur lui) : ses activités sans emplacement servent (déplacer la marque).
   // Lancé par un autre objet (Ennemi juré), la concentration porte sur la copie du sort que dnd5e crée : même identifiant.
-  const running = isSpell && Array.from(item.actor?.concentration?.items ?? []).some(i => (i === item)
+  const running = isSpell && Array.from<Item.Implementation>(item.actor?.concentration?.items ?? []).some(i => (i === item)
+    // @ts-expect-error no dnd5e types
     || (!!item.system.identifier && (i.system?.identifier === item.system.identifier)));
   // 0.20.0 : un sort que le moteur lancera en rituel d'office (hors combat, sans emplacement — même non préparé avec Savoir rituel,
   // moteur §139) n'est grisé ni « non préparé » ni « pas d'emplacement », et n'ouvre pas le tiroir des niveaux.
@@ -311,7 +346,7 @@ export function cellView(actor, ref, ctx) {
   const counted = (item.type === "consumable") || ((item.type === "weapon") && (item.system.type?.value !== "natural"));
   const quantity = counted ? (item.system.quantity ?? null) : null;
   const unprepared = isSpell && !ritualCast && !isSpellReady(item);
-  const view = {
+  const view: CellViewData = {
     ref, kind: r.activity ? "activity" : "item", item, activity: r.activity ?? null, primary: activity,
     name: r.activity ? `${item.name} : ${r.activity.name}` : item.name,
     img: r.activity?.img || item.img,
@@ -327,7 +362,8 @@ export function cellView(actor, ref, ctx) {
     basic: isBasicAction(item),
     enchantments: enchantmentsOf(item),
     // 0.18.0 : torche, lampe, lanterne, bougie — allumée ou non, temps restant (moteur, SPEC §121).
-    light: carriedLightOf(item)
+    light: carriedLightOf(item),
+    reasons: [], issues: []
   };
   // 0.35.0 : le moteur (≥ son §410) juge lui-même emplacements, utilisations, quantité et préparation, et le clic ouvre sa fenêtre
   // « Utiliser quand même » : ses raisons suffisent (les nôtres les doublaient). Moteur plus ancien : les nôtres.
@@ -370,7 +406,7 @@ export async function equipWeaponSet(actor, sets, active, { released=[] }={}) {
   const idOf = r => r.split(".")[1];
   const want = new Set((sets[active] ?? []).filter(Boolean).map(idOf));
   const other = new Set([...sets.flatMap((set, s) => ((s === active) ? [] : set)), ...released].filter(Boolean).map(idOf));
-  const updates = [];
+  const updates: { _id: string, "system.equipped": boolean }[] = [];
   for ( const id of new Set([...want, ...other]) ) {
     const item = actor.items.get(id);
     if ( !item || !("equipped" in (item.system ?? {})) ) continue;
@@ -389,7 +425,7 @@ export function isTwoHanded(item) {
  * §52 : ce qu'on peut mettre dans un jeu d'armes, pour la fenêtre de configuration : les armes (sans l'attaque à mains nues ni les
  * actions de base que le moteur pose) et les boucliers ; `extra(item)` en ajoute d'autres (une source de lumière portée). Par nom.
  */
-export function weaponSetCandidates(actor, extra=() => false) {
+export function weaponSetCandidates(actor, extra: (item: Item.Implementation) => boolean = () => false) {
   return (actor?.items?.contents ?? Array.from(actor?.items ?? []))
     .filter(i => ((i.type === "weapon") && (i.system.identifier !== "unarmed-strike") && !foundry.utils.getProperty(i ?? {}, "flags.dnd5e-combat.basicAction"))
       || ((i.type === "equipment") && (i.system.type?.value === "shield")) || extra(i))

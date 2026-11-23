@@ -11,8 +11,11 @@
 import { log } from "../shared.js";
 import { midi, type CellView, type TurnModelView } from "./midi-api.js";
 
-type Activity = { uuid?: string, actor?: Actor.Implementation | null, item?: Item.Implementation, activation?: { type?: string } };
-type Entry = { icon: string, label: string, run: (event?: Event) => void };
+/** A dnd5e activity, as far as the bar reads one */
+export type Activity = { uuid?: string, id?: string, name?: string, img?: string, type?: string, actor?: Actor.Implementation | null,
+  item?: Item.Implementation, activation?: { type?: string }, use?(usage?: object, dialog?: object, message?: object): unknown };
+/** A menu entry (token menu, climbing) */
+export type Entry = { icon: string, label: string, run: (event?: Event) => void };
 
 export function engineActive(): boolean {
   return !!midi();
@@ -22,9 +25,23 @@ export function engineReason(): string | null {
   return null;
 }
 
-export const carriedLightOf = (_item: unknown) => null;
-export const toggleLight = (_item: unknown) => null;
-export const lightOf = (_token: unknown) => null;
+/* What DAS's engine gave for features midi has no equivalent of yet (their shapes, for the bar): none */
+
+/** A carried light source (torch, lantern): lit, fuel left */
+export interface CarriedLight { uuid: string, name: string, lit: boolean, left: number | null, full: number | null, fuel: object | null }
+/** The token's light level indicator */
+export interface LightState { key: string, icon: string, name: string, tooltip: string, enabled: boolean }
+/** A multiattack in progress: the attacks left and spent */
+export interface MultiattackState { left: Set<string>, spent: Set<string> }
+/** A weapon's ammunition: the choices, the one it fires, whether it asks */
+export interface AmmoState { options: { id: string, name: string, img: string, quantity: number }[], current: string | null, ask?: boolean }
+/** A token's climbing: on a wall or ceiling, height above the ground, speed */
+export interface ClimbState { climbing: boolean, onCeiling?: boolean, height?: number, units?: string, speed?: number, [key: string]: unknown }
+
+export const carriedLightOf = (_item: unknown): CarriedLight | null => null;
+export type { CarriedLight as CarriedLightState };
+export const toggleLight = (_item: unknown): CarriedLight | null => null;
+export const lightOf = (_token: unknown): LightState | null => null;
 
 /** The turn's budget: true while the action, bonus action or reaction is still to spend */
 export function budgetOf(combatant: Combatant.Implementation | null | undefined) {
@@ -97,7 +114,7 @@ export function tokenMenuOf(token: TokenDocument.Implementation | null | undefin
 }
 
 export const withoutDasAvailable = () => false;
-export const useWithoutDas = (_subject: unknown, _event?: unknown) => null;
+export const useWithoutDas = (_subject: unknown, _event?: unknown): unknown => null;
 
 /** Use an item or activity from the bar: dnd5e's use, which midi runs (its workflow, the user's targets) */
 export function useFromBar(subject: { use(usage?: object, dialog?: object, message?: object): unknown }, usage: object = {}, dialog: object = {}, message: object = {}) {
@@ -113,7 +130,7 @@ export function hudSwitcher(anchor: HTMLElement) {
 export const ritualCastOf = (_activity: unknown) => false;
 
 export const correctionAvailable = () => false;
-export const openCorrection = (_subject: unknown) => null;
+export const openCorrection = (_subject: unknown): unknown => null;
 
 /** GM: give or take a player character's Heroic Inspiration (dnd5e's field) */
 export async function setHeroicOf(actor: Actor.Implementation | null | undefined, on: boolean) {
@@ -123,10 +140,10 @@ export async function setHeroicOf(actor: Actor.Implementation | null | undefined
 
 export const movableZoneOf = (_activity: unknown) => false;
 export const wardsOf = (_actor: unknown) => [] as { name: string, img: string, identifier: string, value: number, max: number }[];
-export const multiattackOf = (_actor: unknown) => null;
-export const nonLethalOf = (_actor: unknown) => null;
-export const setNonLethalOf = (_actor: unknown, _on: boolean) => null;
-export const ammoOf = (_item: unknown) => null;
+export const multiattackOf = (_actor: unknown): MultiattackState | null => null;
+export const nonLethalOf = (_actor: unknown): boolean | null => null;
+export const setNonLethalOf = (_actor: unknown, _on: boolean): boolean | null => null;
+export const ammoOf = (_item: unknown): AmmoState | null => null;
 export const setAmmoOf = async (_item: unknown, _ammoId: string) => false;
 
 /** Hidden: dnd5e's Hiding status (midi's Hide) */
@@ -134,7 +151,7 @@ export function sneakingOf(token: TokenDocument.Implementation | null | undefine
   return token?.actor ? token.actor.statuses.has("hiding") : null;
 }
 
-export const climbOf = (_token: unknown) => null;
+export const climbOf = (_token: unknown): ClimbState | null => null;
 export const climbEntriesOf = (_token: unknown) => [] as Entry[];
 
 /** Hide (midi's interaction), or stop hiding */
@@ -151,9 +168,9 @@ export async function toggleSneak(token: TokenDocument.Implementation | null | u
 
 export const GROUP_ROLL_PROMPT_HOOK = "midi-hud.groupRollPrompt";
 export const GROUP_ROLL_HOOK = "midi-hud.groupRoll";
-export const rollMode = (_actor: unknown, _request: unknown) => null;
+export const rollMode = (_actor: unknown, _request: unknown): { advantage?: boolean, disadvantage?: boolean } | null => null;
 export const isGroupRollResult = (_message: unknown) => false;
-export const rollBreakdown = (_actor: unknown, _request: unknown) => null;
+export const rollBreakdown = (_actor: unknown, _request: unknown): unknown[] | null => null;
 
 /** midi's request core announces a request started and settled */
 export const AWAITING_HOOK = "midi-qol.requestSettled";

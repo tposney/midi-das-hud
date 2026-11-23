@@ -27,7 +27,7 @@ export function lightLine(light) {
 
 export function shortTooltip(view) {
   const lines = [`<strong>${esc(view.name)}</strong>`];
-  const bits = [];
+  const bits: string[] = [];
   if ( view.cost && view.primary ) {
     // 0.19.2 : le coût que le moteur fera payer s'il diffère de la donnée (Observateur : Chercher par une action Bonus).
     const type = ["action", "bonus", "reaction"].includes(view.cost) ? view.cost : view.primary.activation?.type;
@@ -66,7 +66,7 @@ export async function fullTooltip(view) {
   const key = `${view.ref}|${doc?._stats?.modifiedTime ?? ""}|${view.reasons.join(",")}|${(view.issues ?? []).join(",")}`;
   if ( cache.has(key) ) return cache.get(key);
 
-  const extra = [];
+  const extra: string[] = [];
   const labels = view.primary?.labels ?? {};
   for ( const [k, label] of [["target", "Bar.Target"], ["duration", "Bar.Duration"]] ) {
     const value = labels[k];

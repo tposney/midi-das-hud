@@ -65,11 +65,37 @@ function d20Image(value, state="", counting=false) {
 }
 
 /** Les fenêtres ouvertes sur ce poste (runtime/roll-window.mjs les rafraîchit quand un effet change sur leur personnage). */
-export const OPEN_WINDOWS = new Set();
+export const OPEN_WINDOWS = new Set<RollWindow>();
+
+/** What the engine's group roll gives the window (its runtime/group-roll) */
+export interface RollPrompt {
+  actor: Actor.Implementation;
+  request: { dc?: number | null, type?: string, key?: string, [key: string]: unknown };
+  breakdown?: unknown[];
+  signal?: AbortSignal;
+  deadline?: number;
+  [key: string]: unknown;
+}
 
 export class RollWindow {
+  prompt: RollPrompt;
+  actor: Actor.Implementation;
+  request: RollPrompt["request"];
+  tiles: unknown[];
+  /** Each aid's state: pending, granted, refused */
+  aidState: Map<string, "pending" | "granted" | "refused">;
+  helped: boolean;
+  forced: string | null;
+  phase: "ready" | "rolling" | "result";
+  result: { total: number | null, d20s: number[], kept: number | null, shown: number | string, final: boolean, success: boolean | null } | null;
+  skins: Set<string>;
+  element: HTMLElement | null;
+  resolve: ((value: unknown) => void) | undefined;
+  timer: ReturnType<typeof setInterval> | undefined;
+  reserveUsed: boolean | undefined;
+
   /** @param {object} prompt  Ce que le moteur donne (son runtime/group-roll.mjs). */
-  constructor(prompt) {
+  constructor(prompt: RollPrompt) {
     this.prompt = prompt;
     this.actor = prompt.actor;
     this.request = prompt.request;

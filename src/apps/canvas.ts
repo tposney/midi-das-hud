@@ -158,7 +158,7 @@ function buildPlan(document, movement, original) {
     && (b.hasEvent(CONST.REGION_EVENTS.TOKEN_ANIMATE_IN) || b.hasEvent(CONST.REGION_EVENTS.TOKEN_ANIMATE_OUT))));
   if ( animated ) return null;
   const forced = movement.updateOptions?.animation?.movementSpeed;
-  const lengths = [];
+  const lengths: number[] = [];
   let from = movement.origin;
   for ( const waypoint of movement.passed.waypoints ) {
     if ( waypoint.intermediate && !waypoint.explicit ) continue;

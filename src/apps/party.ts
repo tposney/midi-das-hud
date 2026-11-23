@@ -27,6 +27,12 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     window: { frame: false, positioned: false }
   };
 
+  declare portraits: Map<string, Portrait>;
+  declare highlighted: Token.Implementation | null;
+  declare dragId: string | null | undefined;
+  declare menu: foundry.applications.ux.ContextMenu | undefined;
+  declare onResize: (() => void) | undefined;
+
   constructor(options = {}) {
     super(options);
     /** @type {Map<string, Portrait>} clé : "a:<actorId>" ou "t:<tokenId>" */
@@ -105,7 +111,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     const current = currentActor();
 
     // Construire la liste des entrées (membres puis leurs compagnons) avant de réutiliser les portraits.
-    const entries = [];
+    const entries: { key: string, actor: Actor.Implementation, token: TokenDocument.Implementation | null, companion: boolean, of?: Actor.Implementation }[] = [];
     for ( const { actor } of ordered ) {
       entries.push({ key: `a:${actor.id}`, actor, token: null, companion: false });
       if ( setting("partyCompanions") ) {

@@ -1,3 +1,4 @@
+import type { Bar } from "./bar.js";
 /**
  * §52 : la fenêtre de configuration des jeux d'armes, ouverte par l'engrenage sous les flèches de la Barre (demande de l'utilisateur,
  * 2026-10-24). Tous les jeux de l'acteur montré, un par ligne : la main principale (gauche) et la main secondaire (droite) en icônes,
@@ -34,8 +35,12 @@ export class WeaponSetsConfig extends ApplicationV2 {
     if ( open.key !== open.#keyOf() ) open.render();
   }
 
-  /** @param {import("./bar.js").Bar} bar */
-  constructor(bar, options={}) {
+  declare bar: Bar;
+  declare actor: Actor.Implementation | null;
+  /** What the window shows (sets, count, items): redrawn when it changes */
+  declare key: string | undefined;
+
+  constructor(bar: Bar, options = {}) {
     super(options);
     this.bar = bar;
     this.actor = bar.actor;

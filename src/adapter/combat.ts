@@ -26,7 +26,7 @@ export function friezeWanted(combat, { prepToPlayers = false } = {}) {
  * @returns {{combatant: Combatant, index: number, active: boolean, played: boolean}[]}
  */
 export function entriesOf(combat, { hideDefeated = false } = {}) {
-  const out = [];
+  const out: { combatant: Combatant.Implementation, index: number, active: boolean, played: boolean }[] = [];
   combat.turns.forEach((combatant, index) => {
     if ( !combatant.visible ) return;             // caché : les joueurs ne le voient pas (le MJ, si)
     if ( hideDefeated && combatant.isDefeated && !game.user.isGM ) return;
