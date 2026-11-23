@@ -15,7 +15,9 @@ export interface CellView {
 }
 export interface TurnModelView {
   actorUuid: string, tokenUuid?: string, inCombat: boolean, isTurn: boolean,
-  economy: { windows: Record<"action" | "bonus" | "reaction", WindowView & { tracked: boolean }>, attacksLeft: number, movement?: MovementView },
+  economy: { windows: Record<"action" | "bonus" | "reaction", WindowView & { tracked: boolean }>, attacksLeft: number, movement?: MovementView,
+    /** midi's open Multiattack (M21b): activities allowed next and used */
+    multiattack?: { attacksLeft: number | null, made: number, complete: boolean, allowed: string[], used: string[] } },
   activities: CellView[],
   interactions: { self: OfferView[], target: OfferView[], targetUuid?: string },
   pending: number

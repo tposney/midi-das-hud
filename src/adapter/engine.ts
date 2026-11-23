@@ -2,7 +2,7 @@
  * The bar's only link to the rules engine: midi-qol (its turn model and services) in place of DAS's engine
  * (`dnd5e-combat`, the file this replaces). Same exports as DAS's adapter so the rest of the bar is unchanged:
  * budget, movement, a cell's cost and reasons, token menu, using from the bar, who is awaited. What midi has no
- * equivalent of yet answers empty (the bar hides it): carried lights, corrections, multiattack (M21), wards, ammunition
+ * equivalent of yet answers empty (the bar hides it): carried lights, corrections, wards, ammunition
  * choice, climbing, non-lethal blows, group rolls.
  *
  * Reasons and cost come from midi's turn model, which is async: a cell reads the cached model (`peek`) and asks for a
@@ -151,7 +151,16 @@ export async function setHeroicOf(actor: Actor.Implementation | null | undefined
 
 export const movableZoneOf = (_activity: unknown) => false;
 export const wardsOf = (_actor: unknown) => [] as { name: string, img: string, identifier: string, value: number, max: number }[];
-export const multiattackOf = (_actor: unknown): MultiattackState | null => null;
+/** midi's open Multiattack (M21b) by item: those with an activity allowed next ("left"), those used and done ("spent") */
+export function multiattackOf(actor: Actor.Implementation | null | undefined): MultiattackState | null {
+  const found = model(actor);
+  const multi = found?.economy.multiattack;
+  if (!found || !multi) return null;
+  const itemOf = (uuid: string) => found.activities.find(c => c.uuid === uuid)?.itemUuid;
+  const left = new Set(multi.allowed.map(itemOf).filter((u): u is string => !!u));
+  const spent = new Set(multi.used.map(itemOf).filter((u): u is string => !!u && !left.has(u)));
+  return { left, spent };
+}
 export const nonLethalOf = (_actor: unknown): boolean | null => null;
 export const setNonLethalOf = (_actor: unknown, _on: boolean): boolean | null => null;
 export const ammoOf = (_item: unknown): AmmoState | null => null;
