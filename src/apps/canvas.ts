@@ -17,8 +17,8 @@ import { settled, smoothDamp2D, viewAhead } from "../core/camera.js";
 /* -------------------------------------------- */
 
 const TEXTURE_SIZE = 128;
-let softTexture = null;
-let dotTexture = null;
+let softTexture: PIXI.Texture | null = null;
+let dotTexture: PIXI.Texture | null = null;
 
 /**
  * Pastille blanche aux bords fondus, teintée ensuite par la couleur de la case (vert / jaune / rouge
@@ -29,7 +29,7 @@ function cellTexture() {
   if ( softTexture?.valid ) return softTexture;
   const c = document.createElement("canvas");
   c.width = c.height = TEXTURE_SIZE;
-  const ctx = c.getContext("2d");
+  const ctx = c.getContext("2d")!;
   ctx.filter = "blur(6px)";
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
@@ -47,7 +47,7 @@ function dotCellTexture() {
   if ( dotTexture?.valid ) return dotTexture;
   const c = document.createElement("canvas");
   c.width = c.height = TEXTURE_SIZE;
-  const ctx = c.getContext("2d");
+  const ctx = c.getContext("2d")!;
   ctx.filter = "blur(1px)";
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
@@ -66,7 +66,7 @@ function soften(style, offset) {
   if ( (kind === "flat") || !(style.alpha > 0) || (style.texture && (style.texture !== PIXI.Texture.WHITE)) ) {
     return style;
   }
-  const vertices = canvas.grid.getVertices(offset);
+  const vertices = canvas.grid!.getVertices(offset);
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
@@ -138,8 +138,8 @@ const plans = new WeakMap();
  * (client/canvas/placeables/token.mjs:2232, `#getMovementAnimationDuration`).
  */
 function linearDuration(from, to, speed) {
-  const size = canvas.dimensions.size;
-  const dz = ((from.elevation ?? 0) - (to.elevation ?? 0)) * canvas.dimensions.distancePixels;
+  const size = canvas.dimensions!.size;
+  const dz = ((from.elevation ?? 0) - (to.elevation ?? 0)) * canvas.dimensions!.distancePixels;
   const dist = Math.hypot(from.x - to.x, from.y - to.y, dz) / size;
   const resize = Math.hypot((from.width ?? 0) - (to.width ?? 0), (from.height ?? 0) - (to.height ?? 0),
     (from.depth ?? 0) - (to.depth ?? 0)) * 0.5;
@@ -189,7 +189,7 @@ export function installMotion() {
   const original = {};
   for ( const [action, config] of Object.entries(CONFIG.Token.movement.actions) ) {
     // Pas encore de fonction : celle que le cœur poserait (client/game.mjs:825), sur le multiplicateur déclaré.
-    const { speedMultiplier = 1 } = config;
+    const { speedMultiplier = 1 } = config as { speedMultiplier?: number };
     const base = config.getAnimationOptions ?? (() => ({ speedMultiplier }));
     if ( typeof base !== "function" ) continue;
     original[action] = base;
@@ -198,7 +198,7 @@ export function installMotion() {
       try {
         if ( !setting("smoothMovement") || (options?.duration !== undefined) || !canvas.ready ) return options;
         const movement = document?.movement;
-        if ( !movement?.passed?.waypoints?.length || (movement.state === "planned") ) return options;
+        if ( !movement?.passed?.waypoints?.length || ((movement.state as string) === "planned") ) return options;
         let plan = plans.get(movement);
         if ( plan === undefined ) {
           plan = buildPlan(document, movement, original);
@@ -227,7 +227,10 @@ const CAMERA_MAX_CELLS_PER_SECOND = 9;
 const CAMERA_USER_PAN = 2;
 
 /** Le suivi en cours : un seul à la fois, réutilisé quand le token repart (la vitesse est gardée, pas d'à-coup). */
-let follow = null;
+type Point = { x: number, y: number };
+/** The camera following a moving token: its goal, hold or follow, the view's position and velocity */
+type Follow = { document: TokenDocument.Implementation, goal: Point, mode: "hold" | "follow", position: Point, velocity: Point, lastMove: number, tick: () => void };
+let follow: Follow | null = null;
 
 function stopFollow() {
   if ( !follow ) return;
@@ -254,21 +257,21 @@ function followTick() {
   if ( !f ) return;
   const object = f.document.object;
   if ( !canvas.ready || !object || object.destroyed || (f.document.parent !== canvas.scene) ) return stopFollow();
-  const pivot = canvas.stage.pivot;
+  const pivot = canvas.stage!.pivot;
   if ( Math.hypot(pivot.x - f.position.x, pivot.y - f.position.y) > CAMERA_USER_PAN ) return stopFollow();
   const moving = (f.document.movement?.state === "pending") || (performance.now() - f.lastMove < 400);
   const center = object.center;
   // Le token a rattrapé la vue (ou s'est arrêté) : elle le suit.
   if ( (f.mode === "hold") && (!moving || !viewAhead(f.position, center, f.goal)) ) f.mode = "follow";
   const target = (f.mode === "hold") ? f.position : center;
-  const dt = Math.min(canvas.app.ticker.deltaMS / 1000, 0.1);
-  const maxSpeed = canvas.grid.size * CAMERA_MAX_CELLS_PER_SECOND;
+  const dt = Math.min(canvas.app!.ticker.deltaMS / 1000, 0.1);
+  const maxSpeed = canvas.grid!.size * CAMERA_MAX_CELLS_PER_SECOND;
   const step = smoothDamp2D(f.position, target, f.velocity, CAMERA_SMOOTH_TIME, maxSpeed, dt);
   f.velocity = step.velocity;
   if ( Math.hypot(step.position.x - f.position.x, step.position.y - f.position.y) > 0.01 ) {
     canvas.pan({ x: step.position.x, y: step.position.y });
     // `pan` arrondit et borne la vue : on repart de ce qu'il a réellement posé.
-    f.position = { x: canvas.stage.pivot.x, y: canvas.stage.pivot.y };
+    f.position = { x: canvas.stage!.pivot.x, y: canvas.stage!.pivot.y };
   }
   if ( (f.mode === "follow") && !moving && settled(f.position, center, f.velocity, { distance: 2 }) ) stopFollow();
 }
@@ -288,7 +291,7 @@ export function followToken(document, movement, user) {
   const mine = game.user.isGM ? (object.controlled && (user?.id === game.user.id)) : document.isOwner;
   if ( !mine ) return;
   if ( game.user.isGM && (canvas.tokens.controlled.length > 1) ) return;
-  const pivot = { x: canvas.stage.pivot.x, y: canvas.stage.pivot.y };
+  const pivot = { x: canvas.stage!.pivot.x, y: canvas.stage!.pivot.y };
   const goal = goalOf(document, movement);
   if ( follow && (follow.document === document) ) {
     follow.lastMove = performance.now();
@@ -303,7 +306,7 @@ export function followToken(document, movement, user) {
   stopFollow();
   follow = { document, goal, mode: viewAhead(pivot, object.center, goal) ? "hold" : "follow",
     position: pivot, velocity: { x: 0, y: 0 }, lastMove: performance.now(), tick: followTick };
-  canvas.app.ticker.add(followTick);
+  canvas.app!.ticker.add(followTick);
 }
 
 /**
