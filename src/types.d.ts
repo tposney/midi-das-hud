@@ -61,7 +61,6 @@ declare global {
 
 declare global {
   interface SettingConfig {
-    "midi-hud.rollWindow": boolean;
     "midi-hud.portraitImage": "actor" | "token";
     "midi-hud.scale": number;
     "midi-hud.scaleFrieze": number;

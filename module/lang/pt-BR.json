@@ -340,10 +340,6 @@
       "weaponSets": {
         "Name": "Conjuntos de armas",
         "Hint": "Define quantos conjuntos de armas podem ser alternados neste dispositivo (pelas setas ao lado dos conjuntos ou pelos atalhos para o próximo e o anterior). Cada conjunto tem um espaço para a mão principal (à esquerda) e outro para a mão secundária (à direita)."
-      },
-      "rollWindow": {
-        "Name": "Janela de rolagem no estilo BG3",
-        "Hint": "Quando o mestre solicita uma rolagem, ela é aberta em uma janela no estilo de Baldur's Gate 3 (CD, d20 clicável, bônus em blocos e auxílios). Desmarcado: usa a janela de rolagem do dnd5e."
       }
     },
     "Theme": {
@@ -441,18 +437,7 @@
         "light-dark": "Escuridão",
         "gm-heal": "Mestre: curar",
         "gm-kill": "Mestre: matar",
-        "text-on-image": "Texto sobre retratos",
-        "roll-veil": "Véu de fundo",
-        "roll-panel-hi": "Medalhão (centro)",
-        "roll-panel-lo": "Medalhão (borda)",
-        "roll-die": "d20 (faces)",
-        "roll-die-face": "d20 (face frontal)",
-        "roll-die-edge": "d20 (arestas)",
-        "roll-die-text": "d20 (número)",
-        "roll-tile-hi": "Bloco (superior)",
-        "roll-tile-lo": "Bloco (inferior)",
-        "roll-success": "Sucesso, Vantagem",
-        "roll-failure": "Falha, Desvantagem"
+        "text-on-image": "Texto sobre retratos"
       },
       "Group": {
         "frames": "Molduras e fundos",
@@ -461,8 +446,7 @@
         "health": "Pontos de Vida",
         "sides": "Lados e turnos",
         "buttons": "Botões, abas e separadores",
-        "states": "Condições e efeitos",
-        "roll": "Janela de rolagem"
+        "states": "Condições e efeitos"
       },
       "Preset": {
         "bg3": "BG3",
@@ -510,57 +494,6 @@
       "Locked": "A Barra está travada: os espaços não podem ser alterados.",
       "Pool": "Arraste uma arma para um espaço; solte um espaço aqui para esvaziá-lo.",
       "None": "Nenhuma arma, escudo ou fonte de luz."
-    },
-    "Roll": {
-      "DC": "Classe de Dificuldade",
-      "Click": "Clique nos dados para rolar",
-      "Waiting": "Aguardando o auxílio…",
-      "Rolling": "Rolando…",
-      "Advantage": "Vantagem",
-      "Disadvantage": "Desvantagem",
-      "Total": "Bônus total",
-      "Cancel": "Cancelar",
-      "Success": "Sucesso",
-      "Failure": "Falha",
-      "CheckOf": "Teste de {ability}",
-      "Check": "Teste de Atributo",
-      "Save": "Salvaguarda",
-      "Proficiency": "Proficiência: {name}",
-      "GMModifier": "Modificador do mestre",
-      "Aid": {
-        "Guidance": "Orientação de {name}",
-        "Inspiration": "Inspiração de {name}",
-        "Help": "Ajuda de {name}"
-      },
-      "AidHint": {
-        "guidance": "Peça a este personagem para conjurar Orientação em você: +1d4 neste teste.",
-        "inspiration": "Peça Inspiração de Bardo: o dado será adicionado se o teste falhar.",
-        "help": "Peça Ajuda: o teste terá Vantagem."
-      },
-      "AidState": {
-        "pending": "Solicitação enviada…",
-        "granted": "Concedido",
-        "refused": "Recusado",
-        "taken": "Um auxílio desse tipo já foi solicitado para esta rolagem"
-      },
-      "Source": {
-        "gm": "solicitado pelo mestre",
-        "help": "Ajudar",
-        "system": "condição, talento ou magia",
-        "forced": "forçado"
-      },
-      "Force": {
-        "advantage": "Forçar Vantagem",
-        "disadvantage": "Forçar Desvantagem"
-      },
-      "ForceHint": {
-        "advantage": "Role com Vantagem, independentemente do que o mestre e a ficha indicarem. Clique novamente para cancelar.",
-        "disadvantage": "Role com Desvantagem, independentemente do que o mestre e a ficha indicarem. Clique novamente para cancelar."
-      },
-      "Inspired": "Inspiração de {name}",
-      "Reserve": "em caso de falha",
-      "ReserveHint": "Já recebido: após uma falha, você poderá optar por adicionar este dado.",
-      "Close": "Fechar"
     }
   }
 }

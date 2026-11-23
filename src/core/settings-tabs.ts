@@ -8,7 +8,7 @@ export interface SettingsTab { id: string, icon: string, keys: readonly string[]
 
 export const TABS: readonly SettingsTab[] = Object.freeze([
   { id: "appearance", icon: "fa-solid fa-palette",
-    keys: ["portraitImage", "scaleBar", "scaleFrieze", "scaleParty", "scaleAuto", "fadeOpacity", "enemyHealth", "rollWindow"],
+    keys: ["portraitImage", "scaleBar", "scaleFrieze", "scaleParty", "scaleAuto", "fadeOpacity", "enemyHealth"],
     tools: [{ id: "theme", icon: "fa-solid fa-palette", everyone: true }] },
   { id: "bar", icon: "fa-solid fa-table-cells", keys: ["barFullTooltips", "barLockPlayers", "barRememberTab", "weaponSets"] },
   { id: "frieze", icon: "fa-solid fa-list-ol",

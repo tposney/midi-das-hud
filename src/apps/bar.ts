@@ -277,6 +277,8 @@ export class Bar extends foundry.applications.api.ApplicationV2<
 
   _replaceHTML(result, content) {
     content.replaceChildren(...result);
+    // The d20 panel lives in the bar's element: kept open across the bar's redraws
+    if ( this.d20?.rendered ) content.append(this.d20.element);
   }
 
   async _onRender(context, options) {
@@ -867,7 +869,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     });
     document.addEventListener("pointerdown", event => {
       if ( this.popup && !this.popup.contains(event.target as Node | null) ) this.#closePopup();
-      if ( this.d20.element && !this.d20.element.contains(event.target as Node | null)
+      if ( this.d20.rendered && !this.d20.element.contains(event.target as Node | null)
         && !(event.target as HTMLElement).closest?.<HTMLElement>('[data-action="d20"]') ) this.d20.close();
     });
   }

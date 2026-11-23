@@ -166,13 +166,6 @@ export async function toggleSneak(token: TokenDocument.Implementation | null | u
   return { hidden: token.actor.statuses.has("hiding"), ...(result.reason ? { reason: result.reason } : {}) };
 }
 
-export const GROUP_ROLL_PROMPT_HOOK = "midi-hud.groupRollPrompt";
-export const GROUP_ROLL_HOOK = "midi-hud.groupRoll";
-export const rollMode = (_actor: unknown, _request: unknown): { advantage?: boolean, disadvantage?: boolean } | null => null;
-export const isGroupRollResult = (_message: unknown) => false;
-export const rollBreakdown = (_actor: unknown, _request: unknown):
-  { kind: string, value: number | string, key?: string, label?: string, img?: string | null, reserve?: boolean }[] | null => null;
-
 /** midi's request core announces a request started and settled */
 export const AWAITING_HOOK = "midi-qol.requestSettled";
 export const AWAITING_HOOKS = ["midi-qol.requestStarted", "midi-qol.requestSettled"];

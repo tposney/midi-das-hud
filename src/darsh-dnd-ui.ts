@@ -23,7 +23,6 @@ import { Portrait } from "./apps/portrait.js";
 import { PortraitPreview } from "./apps/preview.js";
 import { registerTheme, startTheme } from "./runtime/theme.js";
 import { hudSettings, HUD_CREDIT } from "./runtime/settings-window.js";
-import { registerRollWindow } from "./runtime/roll-window.js";
 import { ThemeEditor } from "./apps/theme-editor.js";
 import { currentTheme } from "./adapter/theme.js";
 
@@ -42,7 +41,6 @@ Hooks.once("init", () => {
   registerCanvasSettings(refreshRulers);
   registerCanvas();
   registerTheme();
-  registerRollWindow();   // §54 : la fenêtre de jet à la BG3 quand le MJ demande un jet (moteur ≥ 0.262.0)
 
   game.modules.get(MODULE_ID).api = {
     /** État vu par le module (le moteur est lu à la demande : il pose son api à son propre init). */
