@@ -23,8 +23,10 @@ export class ThemeEditor extends ApplicationV2 {
   };
 
   /** Le thème de départ (id du sélecteur), les couleurs en cours, et « Avancé ». */
-  #source = null;
-  #colors = null;
+  /** The theme being edited: a preset id, `custom:<id>`, or "" (follow the table's) */
+  #source = "";
+  /** Its colours, by token key, as edited */
+  #colors: Record<string, string> = {};
   #advanced = false;
 
   /** Le thème d'un id du sélecteur : `{ name, colors, custom, world }`. */
@@ -92,20 +94,23 @@ export class ThemeEditor extends ApplicationV2 {
     content.replaceChildren(result);
   }
 
-  _onRender() {
+  async _onRender(context, options) {
+    await super._onRender(context, options);
     const el = this.element;
-    el.querySelector<HTMLElement>("[data-part=source]")?.addEventListener("change", ev => this.#pick(ev.currentTarget.value));
-    el.querySelector<HTMLElement>("[data-part=advanced]")?.addEventListener("change", ev => { this.#advanced = ev.currentTarget.checked; this.render(); });
+    el.querySelector<HTMLSelectElement>("[data-part=source]")?.addEventListener("change", ev => this.#pick((ev.currentTarget as HTMLSelectElement).value));
+    el.querySelector<HTMLInputElement>("[data-part=advanced]")?.addEventListener("change", ev => { this.#advanced = (ev.currentTarget as HTMLInputElement).checked; this.render(); });
     for ( const row of el.querySelectorAll<HTMLElement>(".ddu-theme__row") ) {
       const update = () => {
-        const alpha = row.querySelector<HTMLElement>("[data-part=alpha]").value;
-        row.querySelector<HTMLElement>(".ddu-theme__alpha").textContent = `${alpha}%`;
-        this.#colors[row.dataset.key] = joinColor(row.querySelector<HTMLElement>("[data-part=hex]").value, alpha);
+        const key = row.dataset.key ?? "";
+        const alpha = row.querySelector<HTMLInputElement>("[data-part=alpha]")!.value;
+        row.querySelector<HTMLElement>(".ddu-theme__alpha")!.textContent = `${alpha}%`;
+        this.#colors[key] = joinColor(row.querySelector<HTMLInputElement>("[data-part=hex]")!.value, Number(alpha));
         paintColors(this.#colors);
       };
       row.querySelectorAll<HTMLElement>("input").forEach(i => i.addEventListener("input", update));
-      row.querySelector<HTMLElement>("[data-action=resetColor]").addEventListener("click", () => {
-        this.#colors[row.dataset.key] = fullColors(this.#themeOf(this.#source).colors)[row.dataset.key];
+      row.querySelector<HTMLElement>("[data-action=resetColor]")!.addEventListener("click", () => {
+        const key = row.dataset.key ?? "";
+        this.#colors[key] = fullColors(this.#themeOf(this.#source).colors)[key];
         paintColors(this.#colors);
         this.render();
       });
@@ -146,16 +151,18 @@ export class ThemeEditor extends ApplicationV2 {
     ui.notifications.info(loc("Theme.Applied", { name: this.#themeOf(this.#source).name }));
   }
 
-  async #ask(title, value) {
-    return foundry.applications.api.DialogV2.prompt({
+  /** The name typed (none: cancelled) */
+  async #ask(title, value): Promise<string | null> {
+    const name = await foundry.applications.api.DialogV2.prompt<foundry.applications.api.DialogV2.PromptConfig>({
       window: { title },
       content: `<input type="text" name="name" value="${esc(value)}" maxlength="60" autofocus>`,
-      ok: { callback: (event, button) => button.form.elements.name.value.trim() },
+      ok: { callback: (_event, button) => (button.form?.elements.namedItem("name") as HTMLInputElement | null)?.value.trim() ?? "" },
       rejectClose: false
     });
+    return typeof name === "string" ? name : null;
   }
 
-  async #saveAs({ andApply=false }={}) {
+  async #saveAs({ andApply=false }: { andApply?: boolean } = {}) {
     const name = await this.#ask(loc("Theme.SaveAs"), loc("Theme.CopyOf", { name: this.#themeOf(this.#source).name }));
     if ( !name ) return;
     const id = await saveCustomTheme({ name, colors: this.#colors });
@@ -194,7 +201,7 @@ export class ThemeEditor extends ApplicationV2 {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".json,application/json";
-    const file = await new Promise(resolve => {
+    const file = await new Promise<File | null>(resolve => {
       input.addEventListener("change", () => resolve(input.files?.[0] ?? null), { once: true });
       input.click();
     });
@@ -214,7 +221,7 @@ export class ThemeEditor extends ApplicationV2 {
   /** MJ : ce thème devient celui de la table (un thème personnel ou retouché est d'abord copié dans la bibliothèque de la table). */
   async #setTable() {
     const theme = this.#themeOf(this.#source);
-    let id = this.#source;
+    let id: string = this.#source;
     if ( !id ) return;   // « suivre la table » : rien à changer
     if ( this.#edited() || (theme.custom && !theme.world) ) {
       const name = this.#edited() ? await this.#ask(loc("Theme.SetTable"), theme.name) : theme.name;
@@ -230,7 +237,7 @@ export class ThemeEditor extends ApplicationV2 {
   _onClose(options) {
     // Fermer sans appliquer : on revient au thème en vigueur.
     applyTheme();
-    this.#source = null;
+    this.#source = "";
     super._onClose?.(options);
   }
 }

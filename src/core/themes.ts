@@ -15,7 +15,10 @@ export const GROUPS = Object.freeze(["frames", "text", "economy", "health", "sid
  * Les couleurs du HUD : clé (`--ddu-<clé>`), groupe, valeur par défaut (celle du CSS : `tests/themes.test.mjs` le vérifie),
  * et `main` pour celles que l'éditeur montre d'emblée (les autres sous « Avancé »).
  */
-export const TOKENS = Object.freeze([
+/** A colour of the theme: its CSS variable key, its group in the editor, default, and whether the editor shows it first (main) */
+export interface ThemeToken { key: string, group: string, default: string, main?: boolean }
+
+export const TOKENS: readonly ThemeToken[] = Object.freeze([
   // Cadres et fonds
   { key: "bg", group: "frames", default: "rgba(18, 12, 10, 0.88)", main: true },
   { key: "panel-top", group: "frames", default: "rgba(40, 18, 16, 0.94)", main: true },

@@ -21,7 +21,7 @@ export class WeaponSetsConfig extends ApplicationV2 {
     id: ID,
     classes: ["ddu-weapon-sets-window"],
     window: { title: "DDU.Bar.WeaponConfig", resizable: true, icon: "fa-solid fa-gear" },
-    position: { width: 420, height: "auto" }
+    position: { width: 420, height: "auto" as const }
   };
 
   /**
@@ -30,7 +30,7 @@ export class WeaponSetsConfig extends ApplicationV2 {
    */
   static refresh(bar) {
     const open = foundry.applications.instances.get(ID);
-    if ( !open?.rendered ) return;
+    if ( !(open instanceof WeaponSetsConfig) || !open.rendered ) return;
     if ( (open.bar !== bar) || (open.actor !== bar.actor) ) return open.close();
     if ( open.key !== open.#keyOf() ) open.render();
   }
@@ -58,7 +58,7 @@ export class WeaponSetsConfig extends ApplicationV2 {
   async _renderHTML() {
     const bar = this.bar;
     this.key = this.#keyOf();
-    const { sets, active } = bar.layout.weapons;
+    const { sets, active } = bar.layout!.weapons;
     const count = bar.weaponSetCount;
     const editable = bar.canArrange;
     const placed = new Set(sets.flat().filter(Boolean));
@@ -103,10 +103,11 @@ export class WeaponSetsConfig extends ApplicationV2 {
     content.replaceChildren(result);
   }
 
-  _onRender() {
+  async _onRender(context, options) {
+    await super._onRender(context, options);
     const el = this.element;
     el.querySelector<HTMLElement>("[data-part=count]")?.addEventListener("change", async ev => {
-      await game.settings.set(MODULE_ID, "weaponSets", Number(ev.currentTarget.value));
+      await game.settings.set(MODULE_ID, "weaponSets", Number((ev.currentTarget as HTMLInputElement).value));
       this.render();
     });
     // Les boutons du contenu seulement : ceux de l'en-tête de la fenêtre (fermer, contrôles) portent aussi un `data-action`, sans
@@ -114,8 +115,9 @@ export class WeaponSetsConfig extends ApplicationV2 {
     // chaque dessin les empilait.
     for ( const button of el.querySelectorAll<HTMLElement>(".ddu-weapon-sets button[data-action][data-set]") ) {
       button.addEventListener("click", async ev => {
-        const set = Number(ev.currentTarget.dataset.set);
-        if ( ev.currentTarget.dataset.action === "hold" ) await this.bar.selectWeaponSet(set);
+        const button = ev.currentTarget as HTMLElement;
+        const set = Number(button.dataset.set);
+        if ( button.dataset.action === "hold" ) await this.bar.selectWeaponSet(set);
         else {
           await this.bar.setWeaponSlot(set, 1, null);
           await this.bar.setWeaponSlot(set, 0, null);
@@ -126,7 +128,8 @@ export class WeaponSetsConfig extends ApplicationV2 {
   }
 
   /** Les gestes de glisser-déposer, posés une fois sur la fenêtre (son contenu est remplacé à chaque dessin, pas elle). */
-  _onFirstRender() {
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
     const el = this.element;
     // Glisser : depuis la réserve ou un emplacement — les données Foundry d'un objet (une fiche les comprend aussi), plus l'emplacement
     // d'origine pour un emplacement.
@@ -134,8 +137,9 @@ export class WeaponSetsConfig extends ApplicationV2 {
       const from = (ev.target as HTMLElement).closest?.<HTMLElement>(".ddu-weapon-sets__slot[draggable], .ddu-weapon-sets__item[draggable]");
       if ( !from ) return;
       const slot = from.classList.contains("ddu-weapon-sets__slot") ? { set: Number(from.dataset.set), hand: Number(from.dataset.hand) } : null;
-      const item = slot ? resolveRef(this.actor, this.bar.layout.weapons.sets[slot.set]?.[slot.hand])?.item : this.actor.items.get(from.dataset.item);
+      const item = slot ? resolveRef(this.actor, this.bar.layout!.weapons.sets[slot.set]?.[slot.hand])?.item : this.actor?.items.get(from.dataset.item ?? "");
       if ( !item ) return;
+      if ( !ev.dataTransfer ) return;
       ev.dataTransfer.effectAllowed = "move";
       ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: item.uuid, dduWeaponSlot: slot }));
     });
@@ -159,14 +163,15 @@ export class WeaponSetsConfig extends ApplicationV2 {
     ev.stopPropagation();
     // Une case glissée depuis la Barre : lâchée ici, elle n'est pas « lâchée hors de la Barre » (qui la retirerait de la grille).
     this.bar.dropped = true;
-    const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(ev);
+    const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(ev) as
+      { uuid?: string, dduWeaponSlot?: { set: number, hand: number } | null } | null;
     const from = data?.dduWeaponSlot ?? null;
     if ( target.dataset.part === "pool" ) {
       if ( from ) await this.bar.setWeaponSlot(from.set, from.hand, null);
       return this.render();
     }
     const doc = data?.uuid ? await fromUuid(data.uuid) : null;
-    const item = (doc?.documentName === "Item") ? doc : doc?.item;
+    const item = (doc instanceof Item) ? doc : (doc as { item?: Item.Implementation } | null)?.item;
     if ( !item || (item.parent !== this.actor) ) return ui.notifications.warn(loc("Bar.NotOwnedItem"));
     await this.bar.setWeaponSlot(Number(target.dataset.set), Number(target.dataset.hand), `Item.${item.id}`);
     this.render();
