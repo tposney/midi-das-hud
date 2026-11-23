@@ -42,7 +42,7 @@ export function currentFormOf(original) {
 
 /** Acteur qui a invoqué ce token (moteur ou dnd5e), ou null. */
 export function summonerOf(tokenDoc) {
-  const effectUuid = tokenDoc.getFlag?.("dnd5e-combat", "summonedBy");
+  const effectUuid = foundry.utils.getProperty(tokenDoc ?? {}, "flags.dnd5e-combat.summonedBy");
   if ( effectUuid ) {
     const effect = fromUuidSync(effectUuid, { strict: false });
     const owner = effect?.parent?.documentName === "Item" ? effect.parent.parent : effect?.parent;

@@ -61,7 +61,7 @@ export function validRefs(actor) {
 /* -------------------------------------------- */
 
 export function isBasicAction(item) {
-  return !!item.getFlag?.("dnd5e-combat", "basicAction");
+  return !!foundry.utils.getProperty(item ?? {}, "flags.dnd5e-combat.basicAction");
 }
 
 function hasActivities(item) {
@@ -91,7 +91,7 @@ const TRAP_TYPE = /^(traps?|pièges?)$/i;
 function trapActor(actor) {
   const type = actor?.system?.details?.type;
   if ( (type?.value === "custom") && TRAP_TYPE.test(String(type.custom ?? "").trim()) ) return true;
-  return !!actor?.token?.getFlag?.("dnd5e-combat", "object");
+  return !!foundry.utils.getProperty(actor?.token ?? {}, "flags.dnd5e-combat.object");
 }
 
 function isActiveActivity(activity) {
@@ -391,7 +391,7 @@ export function isTwoHanded(item) {
  */
 export function weaponSetCandidates(actor, extra=() => false) {
   return (actor?.items?.contents ?? Array.from(actor?.items ?? []))
-    .filter(i => ((i.type === "weapon") && (i.system.identifier !== "unarmed-strike") && !i.getFlag?.("dnd5e-combat", "basicAction"))
+    .filter(i => ((i.type === "weapon") && (i.system.identifier !== "unarmed-strike") && !foundry.utils.getProperty(i ?? {}, "flags.dnd5e-combat.basicAction"))
       || ((i.type === "equipment") && (i.system.type?.value === "shield")) || extra(i))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

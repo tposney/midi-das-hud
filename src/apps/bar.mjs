@@ -1118,7 +1118,7 @@ export class Bar {
 
   /** Raccourci d'une action de base du moteur (clé `basicAction` : dash, dodge…). */
   useBasicAction(key, event) {
-    const item = this.actor?.items.find(i => i.getFlag?.("dnd5e-combat", "basicAction") === key);
+    const item = this.actor?.items.find(i => foundry.utils.getProperty(i ?? {}, "flags.dnd5e-combat.basicAction") === key);
     if ( !item ) return false;
     this.#useCell(`Item.${item.id}`, event);
     return true;
