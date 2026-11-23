@@ -13,10 +13,29 @@ import { setStill } from "../adapter/media.js";
 import { climbBadge } from "../core/climb.js";
 import { loc, setting } from "../shared.js";
 
-/** @type {Set<Portrait>} */
-const live = new Set();
+const live = new Set<Portrait>();
+
+export interface PortraitOptions {
+  actor?: Actor.Implementation | null;
+  token?: TokenDocument.Implementation | null;
+  shape?: "round" | "card";
+  showSide?: boolean;
+  policy?: string | null;
+  label?: string | null;
+  img?: string | null;
+}
 
 export class Portrait {
+  token: TokenDocument.Implementation | null;
+  actor: Actor.Implementation | null;
+  shape: "round" | "card";
+  showSide: boolean;
+  policy: string | null;
+  label: string | null;
+  img: string | null;
+  element: HTMLElement;
+  health: ReturnType<typeof healthOf>;
+
   /**
    * @param {object} options
    * @param {Actor} [options.actor]
@@ -29,7 +48,7 @@ export class Portrait {
    * @param {string} [options.img]            Image montrée quand il n'y a ni token ni acteur : un évènement de l'initiative
    *                                          du moteur (un piège, une action d'antre, son §250), qui n'est pas une créature.
    */
-  constructor({ actor, token, shape = "card", showSide = false, policy = null, label = null, img = null } = {}) {
+  constructor({ actor, token, shape = "card", showSide = false, policy = null, label = null, img = null }: PortraitOptions = {}) {
     this.token = token ?? null;
     this.actor = token?.actor ?? actor ?? null;
     this.shape = shape;
@@ -67,7 +86,7 @@ export class Portrait {
   }
 
   /** Relit l'acteur et met le DOM à jour. `flash` : animer un changement de PV. */
-  refresh({ flash = true } = {}) {
+  refresh({ flash = true }: { flash?: boolean } = {}) {
     const actor = this.subject;
     const el = this.element;
     if ( !actor ) {
@@ -80,7 +99,7 @@ export class Portrait {
     el.hidden = false;
     el.classList.remove("ddu-portrait--event");
 
-    const img = el.querySelector(".ddu-portrait__image img");
+    const img = el.querySelector<HTMLImageElement>(".ddu-portrait__image img")!;
     const src = portraitImage(actor, this.token, setting("portraitImage"));
     // Token vidéo (JB2A, §64) : sa vignette fixe, l'image de l'acteur en attendant — jamais la vidéo dans l'<img>.
     setStill(img, src, actor.img);
@@ -91,12 +110,12 @@ export class Portrait {
     const health = healthOf(actor);
     const view = health
       ? veilFor(health, this.policy ?? healthPolicyFor(actor, setting("enemyHealth")))
-      : { tier: "unhurt", veil: 0, numbers: false };
+      : { tier: "unhurt", veil: 0, numbers: false, label: false };
     const dead = isDead(actor);
     el.dataset.tier = dead ? "dead" : view.tier;
     el.style.setProperty("--ddu-veil", String(dead ? 1 : view.veil));
 
-    const hp = el.querySelector(".ddu-portrait__hp");
+    const hp = el.querySelector<HTMLElement>(".ddu-portrait__hp")!;
     // Mode paliers : le palier en toutes lettres à la place des chiffres (« Blessé », « À terre », « Mort »).
     const label = health && !view.numbers && (view.label || dead) ? loc(`Portrait.Tier.${dead ? "dead" : view.tier}`) : null;
     hp.hidden = !(health && (view.numbers || label));
@@ -118,7 +137,7 @@ export class Portrait {
     }
 
     // Égide arcanique (réserve du moteur) : une bulle avec ses points, là où les PV se montrent en chiffres (0.16.3).
-    const ward = el.querySelector(".ddu-portrait__ward");
+    const ward = el.querySelector<HTMLElement>(".ddu-portrait__ward")!;
     const wards = (health && view.numbers && !dead) ? wardsOf(actor) : [];
     ward.hidden = !wards.length;
     if ( wards.length ) {
@@ -142,7 +161,7 @@ export class Portrait {
    * du portrait, sinon celui de l'acteur sur la scène affichée (la Barre et le Groupe montrent un acteur).
    */
   #renderClimb(actor) {
-    const el = this.element.querySelector(".ddu-portrait__climb");
+    const el = this.element.querySelector<HTMLElement>(".ddu-portrait__climb")!;
     const token = this.token ?? actor.getActiveTokens?.(false, true)?.find(t => t.parent === canvas?.scene) ?? null;
     const badge = climbBadge(token ? climbOf(token) : null);
     el.hidden = !badge;
@@ -156,18 +175,18 @@ export class Portrait {
   #renderEvent() {
     const el = this.element;
     el.classList.add("ddu-portrait--event");
-    const img = el.querySelector(".ddu-portrait__image img");
+    const img = el.querySelector<HTMLImageElement>(".ddu-portrait__image img")!;
     setStill(img, this.img, null);
     img.alt = this.label ?? "";
     if ( this.showSide ) el.dataset.side = "neutral";   // ni allié ni ennemi : le cadre neutre du thème
     el.dataset.tier = "unhurt";
     el.style.setProperty("--ddu-veil", "0");
-    for ( const part of el.querySelectorAll(".ddu-portrait__hp, .ddu-portrait__ward, .ddu-portrait__climb, .ddu-portrait__death") ) part.hidden = true;
+    for ( const part of el.querySelectorAll<HTMLElement>(".ddu-portrait__hp, .ddu-portrait__ward, .ddu-portrait__climb, .ddu-portrait__death") ) part.hidden = true;
     this.health = null;
   }
 
   #renderDeath(saves) {
-    const box = this.element.querySelector(".ddu-portrait__death");
+    const box = this.element.querySelector<HTMLElement>(".ddu-portrait__death")!;
     box.hidden = !saves;
     if ( !saves ) return;
     const pips = (n, kind) => Array.from({ length: 3 }, (_, i) =>
@@ -189,7 +208,7 @@ export class Portrait {
   }
 
   /** Rafraîchit les portraits d'un acteur (ou de tous). Appelé par les hooks (runtime/portraits). */
-  static refreshFor(actor, options) {
+  static refreshFor(actor, options?: { flash?: boolean }) {
     for ( const p of live ) {
       if ( !p.element.isConnected ) { live.delete(p); continue; }
       if ( !actor || p.subject === actor || p.subject?.id === actor.id ) p.refresh(options);

@@ -16,8 +16,7 @@ export class PortraitPreview extends ApplicationV2 {
     position: { width: 520, height: "auto" }
   };
 
-  /** @type {Portrait[]} */
-  #portraits = [];
+  #portraits: Portrait[] = [];
 
   /** Tokens contrôlés, sinon le personnage de l'utilisateur. */
   #subjects() {

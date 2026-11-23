@@ -1,7 +1,7 @@
 export const MODULE_ID = "midi-hud";
 
 /** Réglages de taille, un par composant (Frise, Groupe, Barre). */
-export const SCALE_KEYS = Object.freeze(["scaleFrieze", "scaleParty", "scaleBar"]);
+export const SCALE_KEYS = Object.freeze(["scaleFrieze", "scaleParty", "scaleBar"] as const);
 
 export const log = {
   info: (...a) => console.log(`${MODULE_ID} |`, ...a),
@@ -10,7 +10,7 @@ export const log = {
 };
 
 /** Traduction d'une clé du module (`DDU.x` → `DDU.x`). */
-export function loc(key, data) {
+export function loc(key: string, data?: Record<string, unknown>): string {
   const full = `DDU.${key}`;
   return data ? game.i18n.format(full, data) : game.i18n.localize(full);
 }
@@ -18,10 +18,13 @@ export function loc(key, data) {
 /** Whether midi's Turn HUD setting has this HUD chosen (midi calls the provider's show / hide); every piece checks it */
 let chosen = false;
 export const hudChosen = () => chosen;
-export function setHudChosen(on) {
+export function setHudChosen(on: boolean) {
   chosen = !!on;
 }
 
-export function setting(key) {
-  return game.settings.get(MODULE_ID, key);
+/** A DAS HUD setting's key (SettingConfig "midi-hud.<key>", types.d.ts) */
+export type HudSettingKey = { [K in keyof SettingConfig]: K extends `midi-hud.${infer R}` ? R : never }[keyof SettingConfig];
+
+export function setting<K extends HudSettingKey>(key: K): SettingConfig[`midi-hud.${K}`] {
+  return game.settings.get(MODULE_ID, key) as SettingConfig[`midi-hud.${K}`];
 }

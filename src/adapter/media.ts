@@ -43,7 +43,7 @@ export function thumbnailOf(src) {
  * @param {string|null} fallback
  * @param {(thumb: string) => void} [onReady]
  */
-export function stillSrc(src, fallback = null, onReady = null) {
+export function stillSrc(src: string, fallback: string | null = null, onReady: ((thumb: string) => void) | null = null) {
   const r = stillFor({ src, extensions: extensions(), thumb: isVideo(src) ? cachedThumb(src) : null, fallback });
   if ( r.video ) thumbnailOf(src).then(t => { if ( t ) onReady?.(t); });
   return r.src ?? "";
@@ -56,7 +56,7 @@ export function stillSrc(src, fallback = null, onReady = null) {
  * @param {string} src
  * @param {string|null} fallback
  */
-export function setStill(img, src, fallback = null) {
+export function setStill(img: HTMLImageElement, src: string, fallback: string | null = null) {
   if ( isVideo(src) ) img.dataset.video = src;
   else delete img.dataset.video;
   const still = stillSrc(src, fallback, thumb => {

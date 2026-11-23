@@ -12,7 +12,7 @@
  * Actions de base du moteur : items portant flags["dnd5e-combat"].basicAction (SPEC §4.1).
  */
 import { reasonsFor, upcastOptions } from "../core/cells.js";
-import { cellStateOf, movableZoneOf, carriedLightOf } from "./engine.js";
+import { cellStateOf, movableZoneOf, carriedLightOf, ritualCastOf } from "./engine.js";
 
 const TIMED = ["action", "bonus", "reaction"];
 
@@ -301,7 +301,7 @@ export function cellView(actor, ref, ctx) {
     || (!!item.system.identifier && (i.system?.identifier === item.system.identifier)));
   // 0.20.0 : un sort que le moteur lancera en rituel d'office (hors combat, sans emplacement — même non préparé avec Savoir rituel,
   // moteur §139) n'est grisé ni « non préparé » ni « pas d'emplacement », et n'ouvre pas le tiroir des niveaux.
-  const ritualCast = isSpell && !!activity && (game.modules.get("dnd5e-combat")?.api?.ui?.ritual?.(r.activity ?? activity) === "ritual");
+  const ritualCast = isSpell && !!activity && ritualCastOf(r.activity ?? activity);
   const needsSlot = !ritualCast && !running && leveled && (r.activity ? slotted(r.activity)
     : acts.length ? (acts.some(slotted) && !acts.some(freeCast)) : !!CONFIG.DND5E.spellcasting[item.system.method]?.slots);
   const castsWithSlot = leveled && (r.activity ? slotted(r.activity) : acts.some(slotted));

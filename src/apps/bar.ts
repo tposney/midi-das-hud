@@ -15,6 +15,7 @@ import {
   CONTAINERS, TABS, tabContainer, isMove, normalize, columnsOf, place, remove, move, populate, populateTab, retab, cleanup, withdrawRefs, VERSION,
   resize, setRows, setWeapon, setActiveWeapons, seedWeapons, restoreLost, placeWeapon, cycleWeaponSet, weaponColumn, activeWeaponRefs
 } from "../core/layout.js";
+import type { Layout } from "../core/layout.js";
 import { roman, matchesFilter } from "../core/cells.js";
 import { rememberedTab, rememberTab } from "../core/bar-tab.js";
 import {
@@ -40,6 +41,14 @@ export const CUSTOM_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-
 /** §52 : durée de l'animation de rotation des jeux d'armes (la même qu'en CSS, `ddu-weapons-spin`). */
 const WEAPON_SPIN_MS = 280;
 
+/** What a render works from: the combat, the shown actor's combatant and turn, budget, slots, multiattack */
+type BarContext = {
+  combat: ReturnType<typeof viewedCombat>, combatant: ReturnType<typeof combatantOf>, inCombat: boolean, myTurn: boolean,
+  budget: ReturnType<typeof budgetOf>, slots: ReturnType<typeof slotsOf>, multi: ReturnType<typeof multiattackOf>
+};
+/** A drag in progress: a grid cell or a weapon slot */
+type BarDrag = { kind: "cell" | "weapon", container?: string, index?: number, set?: number, hand?: number, ref?: string };
+
 /**
  * The bar: a frameless ApplicationV2 (like core's Hotbar) at the top of #ui-bottom. Rendering builds its content
  * (_renderHTML); its own pointer, drag and key listeners are attached once (_onFirstRender).
@@ -51,6 +60,28 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     classes: ["ddu-bar"],
     window: { frame: false, positioned: false }
   };
+
+  declare actor: Actor.Implementation | null;
+  declare portrait: Portrait | null;
+  declare tab: string;
+  declare filter: string | { level: number } | null;
+  declare layout: Layout | null;
+  declare drag: BarDrag | null;
+  declare dropped: boolean;
+  declare d20: D20Panel;
+  declare menu: foundry.applications.ux.ContextMenu | undefined;
+  /** The actor that holds the layout (a polymorphed creature's original), with its form key */
+  declare host: ReturnType<typeof layoutHost> | null;
+  /** A layout write is on its way */
+  declare pending: boolean;
+  declare hpDraft: string | null | undefined;
+  declare ctx: BarContext;
+  declare gridRows: number | undefined;
+  declare hoverCell: HTMLElement | null;
+  declare popup: HTMLElement | null;
+  declare popupRef: string | null | undefined;
+  declare climbEntries: ReturnType<typeof climbEntriesOf> | undefined;
+  declare weaponIssues: string | undefined;
 
   constructor(options = {}) {
     super(options);
@@ -203,7 +234,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     } else if ( this.pending ) keepLayout = true;   // une écriture est en route : garder le dernier geste
     // §58 : le tiroir des PV survit à un rendu du même acteur (ses PV changent pendant la saisie) : rouvert ensuite, saisie gardée.
     const hpDraft = (actor && (actor === this.actor) && (this.popupRef === "hp"))
-      ? (this.popup?.querySelector(".ddu-bar__hpinput")?.value ?? "") : null;
+      ? (this.popup?.querySelector<HTMLElement>(".ddu-bar__hpinput")?.value ?? "") : null;
     this.actor = actor;
     this.element.hidden = !actor;
     this.#closePopup();
@@ -287,16 +318,16 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
       if ( JSON.stringify(issues) === JSON.stringify(entry.view.issues ?? []) ) continue;
       const view = { ...entry.view, issues };
       this.#views.set(key, { ...entry, view });
-      const el = this.element.querySelector(`.ddu-cell[data-container="${entry.container}"][data-index="${entry.index}"]`);
+      const el = this.element.querySelector<HTMLElement>(`.ddu-cell[data-container="${entry.container}"][data-index="${entry.index}"]`);
       if ( el ) el.outerHTML = this.#cell(entry.container, entry.index, view);
     }
     this.element.classList.toggle("ddu-bar--turn", ctx.myTurn && this.canEdit);
-    this.element.querySelector(".ddu-bar__end")?.replaceWith(this.#endButton(ctx));
+    this.element.querySelector<HTMLElement>(".ddu-bar__end")?.replaceWith(this.#endButton(ctx));
     // The held weapons' reasons changed: redraw the weapon sets (not during a drag)
     const weaponIssues = JSON.stringify([0, 1].map(h => weaponIssuesOf(this.#weaponInHand(h))));
     if ( (weaponIssues !== this.weaponIssues) && !this.drag ) {
       this.weaponIssues = weaponIssues;
-      this.element.querySelector(".ddu-bar__weapons")?.replaceWith(this.#weapons());
+      this.element.querySelector<HTMLElement>(".ddu-bar__weapons")?.replaceWith(this.#weapons());
     }
   }
 
@@ -376,7 +407,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
       placeholder="${esc(loc("Bar.HP.Placeholder"))}" aria-label="${esc(loc("Bar.HP.Amount"))}">`
       + button("damage", "fa-burst") + button("heal", "fa-heart") + button("temp", "fa-shield-heart"), "ddu-bar__hppop");
     this.popupRef = "hp";
-    const input = this.popup.querySelector("input");
+    const input = this.popup.querySelector<HTMLElement>("input");
     // Entrée et Échap écoutés sur le champ seulement (la Barre n'écoute jamais ces touches ailleurs, SPEC §8.4).
     input.addEventListener("keydown", event => {
       if ( event.key === "Enter" ) {
@@ -394,16 +425,16 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
 
   /** §58 : rouvre le tiroir des PV après un rendu, avec la saisie en cours (rien si un autre tiroir s'est ouvert entre-temps). */
   #reopenHPPopup(draft) {
-    const anchor = this.element.querySelector(".ddu-bar__portrait .ddu-portrait__hp");
+    const anchor = this.element.querySelector<HTMLElement>(".ddu-bar__portrait .ddu-portrait__hp");
     if ( this.popup || !anchor || anchor.hidden ) return;
     this.#openHPPopup(anchor);
-    const input = this.popup?.querySelector(".ddu-bar__hpinput");
+    const input = this.popup?.querySelector<HTMLElement>(".ddu-bar__hpinput");
     if ( input ) input.value = draft;
   }
 
   /** §58 : applique la saisie du tiroir des PV (`kind` : le bouton cliqué, null pour Entrée). Saisie invalide : le champ tremble. */
   async #applyHP(kind) {
-    const input = this.popup?.querySelector(".ddu-bar__hpinput");
+    const input = this.popup?.querySelector<HTMLElement>(".ddu-bar__hpinput");
     if ( !input ) return;
     const plan = planOf(input.value, kind);
     if ( !plan ) {
@@ -442,7 +473,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
 
   /** Recalcul du seul témoin de lumière (l'éclairage change souvent : pas de redessin complet). */
   refreshLight = foundry.utils.debounce(() => {
-    const el = this.element.querySelector(".ddu-bar__light");
+    const el = this.element.querySelector<HTMLElement>(".ddu-bar__light");
     if ( el && this.actor ) this.#fillLight(el);
   }, 150);
 
@@ -821,13 +852,13 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     document.addEventListener("pointerdown", event => {
       if ( this.popup && !this.popup.contains(event.target) ) this.#closePopup();
       if ( this.d20.element && !this.d20.element.contains(event.target)
-        && !event.target.closest?.('[data-action="d20"]') ) this.d20.close();
+        && !(event.target as HTMLElement).closest?.('[data-action="d20"]') ) this.d20.close();
     });
   }
 
   async #onClick(event) {
     if ( !this.actor ) return;
-    const target = event.target.closest("[data-action], .ddu-cell");
+    const target = (event.target as HTMLElement).closest<HTMLElement>("[data-action], .ddu-cell");
     if ( !target ) return;
     const action = target.dataset.action;
     switch ( action ) {
@@ -948,7 +979,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
    * est passé tel quel (`usageConfig.spell.slot`). Alt / Ctrl de l'événement restent lus par le système
    * et le moteur (avantage / désavantage).
    */
-  async #useCell(ref, event, slot = null) {
+  async #useCell(ref, event, slot: string | null = null) {
     this.#closePopup();
     const r = resolveRef(this.actor, ref);
     if ( !r ) return;
@@ -973,13 +1004,13 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
    * menu (#contextMenu).
    */
   #onRightClick(event) {
-    const hp = event.target.closest(".ddu-bar__portrait .ddu-portrait__hp");
+    const hp = (event.target as HTMLElement).closest<HTMLElement>(".ddu-bar__portrait .ddu-portrait__hp");
     if ( hp ) {
       event.preventDefault();
       event.stopPropagation();
       return this.#openHPPopup(hp);
     }
-    const effect = event.target.closest(".ddu-bar__effect");
+    const effect = (event.target as HTMLElement).closest<HTMLElement>(".ddu-bar__effect");
     if ( !effect ) return;
     event.preventDefault();
     if ( !this.canEdit ) return;
@@ -1066,23 +1097,23 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
 
   /** Survol d'une case : les pastilles qu'elle consommerait s'allument (SPEC §5.4). */
   #previewCost(event, on) {
-    const cell = event.target.closest?.(".ddu-cell[data-ref]");
+    const cell = (event.target as HTMLElement).closest?.(".ddu-cell[data-ref]");
     if ( !cell ) return;
     const related = event.relatedTarget?.closest?.(".ddu-cell");
     if ( related === cell ) return;
-    for ( const el of this.element.querySelectorAll(".ddu-filter--preview") ) el.classList.remove("ddu-filter--preview");
+    for ( const el of this.element.querySelectorAll<HTMLElement>(".ddu-filter--preview") ) el.classList.remove("ddu-filter--preview");
     this.hoverCell = on ? cell : null;
     if ( !on ) return;
     if ( setting("barFullTooltips") || event.altKey ) this.#showFull(cell, { now: event.altKey });
     const cost = cell.dataset.cost;
     if ( ["action", "bonus", "reaction"].includes(cost) ) {
-      this.element.querySelector(`.ddu-filter[data-filter="${cost}"]`)?.classList.add("ddu-filter--preview");
+      this.element.querySelector<HTMLElement>(`.ddu-filter[data-filter="${cost}"]`)?.classList.add("ddu-filter--preview");
     }
     const level = Number(cell.dataset.level);
     if ( level > 0 ) {
       const view = cellView(this.actor, cell.dataset.ref, this.ctx);
       const slot = view?.freeCast ? null : view?.upcast?.[0]?.key;   // §50 : l'incantation gratuite ne prend pas d'emplacement
-      if ( slot ) this.element.querySelector(`.ddu-filter[data-slot="${slot}"]`)?.classList.add("ddu-filter--preview");
+      if ( slot ) this.element.querySelector<HTMLElement>(`.ddu-filter[data-slot="${slot}"]`)?.classList.add("ddu-filter--preview");
     }
   }
 
@@ -1271,7 +1302,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
    * le moteur et le système décident.
    * @returns {boolean} false si la case n'existe pas (ou plus) pour l'acteur affiché.
    */
-  use(ref, { slot = null, hand = null, event = null } = {}) {
+  use(ref, { slot = null, hand = null, event = null }: { slot?: string | null, hand?: number | null, event?: Event | null } = {}) {
     if ( !this.actor || this.element.hidden || !ref ) return false;
     const r = resolveRef(this.actor, ref);
     if ( !r ) return false;
@@ -1303,10 +1334,10 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   /* -------------------------------------------- */
 
   #onSeparator(event) {
-    const sep = event.target.closest?.(".ddu-bar__separator");
+    const sep = (event.target as HTMLElement).closest?.(".ddu-bar__separator");
     if ( !sep || !this.canArrange || event.button !== 0 ) return;
     event.preventDefault();
-    const cellWidth = this.element.querySelector(".ddu-cell")?.getBoundingClientRect().width || 52;
+    const cellWidth = this.element.querySelector<HTMLElement>(".ddu-cell")?.getBoundingClientRect().width || 52;
     const startX = event.clientX;
     const start = this.layout;
     let applied = 0;
@@ -1335,8 +1366,8 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   /* -------------------------------------------- */
 
   #onDragStart(event) {
-    const cell = event.target.closest?.(".ddu-cell[data-ref]");
-    const weapon = event.target.closest?.(".ddu-weapon");
+    const cell = (event.target as HTMLElement).closest?.(".ddu-cell[data-ref]");
+    const weapon = (event.target as HTMLElement).closest?.(".ddu-weapon");
     this.dropped = false;
     this.drag = null;
     if ( !this.canArrange ) return;
@@ -1355,11 +1386,11 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   }
 
   #dropTarget(event) {
-    const ammo = event.target.closest?.(".ddu-ammo");
+    const ammo = (event.target as HTMLElement).closest?.(".ddu-ammo");
     if ( ammo ) return { kind: "ammo", el: ammo, hand: Number(ammo.dataset.weaponHand) };
-    const cell = event.target.closest?.(".ddu-cell");
+    const cell = (event.target as HTMLElement).closest?.(".ddu-cell");
     if ( cell ) return { kind: "cell", el: cell, container: cell.dataset.container, index: Number(cell.dataset.index) };
-    const weapon = event.target.closest?.(".ddu-weapon");
+    const weapon = (event.target as HTMLElement).closest?.(".ddu-weapon");
     if ( weapon ) {
       return { kind: "weapon", el: weapon, set: Number(weapon.dataset.weaponSet), hand: Number(weapon.dataset.weaponHand) };
     }
@@ -1375,7 +1406,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   }
 
   #clearDrop() {
-    for ( const el of this.element.querySelectorAll(".ddu-drop") ) el.classList.remove("ddu-drop");
+    for ( const el of this.element.querySelectorAll<HTMLElement>(".ddu-drop") ) el.classList.remove("ddu-drop");
   }
 
   async #onDrop(event) {
@@ -1496,7 +1527,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   #muteTooltips(mute) {
     const keys = ["tooltip", "tooltipHtml", "tooltipText"];
     if ( mute ) {
-      for ( const el of this.element.querySelectorAll("[data-tooltip], [data-tooltip-html], [data-tooltip-text]") ) {
+      for ( const el of this.element.querySelectorAll<HTMLElement>("[data-tooltip], [data-tooltip-html], [data-tooltip-text]") ) {
         if ( this.popup?.contains(el) ) continue;
         const saved = Object.fromEntries(keys.filter(k => k in el.dataset).map(k => [k, el.dataset[k]]));
         keys.forEach(k => delete el.dataset[k]);
@@ -1506,7 +1537,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
       else game.tooltip.clearPending();
       return;
     }
-    for ( const el of this.element.querySelectorAll("[data-ddu-muted]") ) {
+    for ( const el of this.element.querySelectorAll<HTMLElement>("[data-ddu-muted]") ) {
       Object.assign(el.dataset, JSON.parse(el.dataset.dduMuted));
       delete el.dataset.dduMuted;
     }

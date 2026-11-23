@@ -65,7 +65,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     const top = (window.innerHeight - height) / 2;
     // Bas réel des outils de scène : le dernier bouton affiché, pas l'élément (qui s'étire).
     let controlsBottom = 0;
-    for ( const b of document.querySelectorAll("#scene-controls button") ) {
+    for ( const b of document.querySelectorAll<HTMLElement>("#scene-controls button") ) {
       const r = b.getBoundingClientRect();
       if ( r.height ) controlsBottom = Math.max(controlsBottom, r.bottom);
     }
@@ -254,12 +254,12 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   #listen() {
     const el = this.element;
     el.addEventListener("click", event => {
-      if ( event.target.closest?.(".ddu-party__toggle") ) {
+      if ( (event.target as HTMLElement).closest?.(".ddu-party__toggle") ) {
         return game.settings.set(MODULE_ID, "partyCollapsed", !setting("partyCollapsed"));
       }
       const r = this.#resolve(event.target);
       if ( !r ) return;
-      if ( event.target.closest?.(".ddu-party__inspiration--gm") ) return setHeroicOf(r.actor, !hasInspiration(r.actor));
+      if ( (event.target as HTMLElement).closest?.(".ddu-party__inspiration--gm") ) return setHeroicOf(r.actor, !hasInspiration(r.actor));
       const placeable = r.token?.object;
       if ( !placeable || !placeable.visible ) return;
       if ( r.actor.isOwner ) placeable.control({ releaseOthers: !(event.ctrlKey || event.metaKey || event.shiftKey) });
@@ -284,7 +284,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     });
     el.addEventListener("dragover", event => {
       if ( !this.dragId || !game.user.isGM ) return;
-      const li = event.target.closest?.(".ddu-party__member:not(.ddu-party__member--companion)");
+      const li = (event.target as HTMLElement).closest?.(".ddu-party__member:not(.ddu-party__member--companion)");
       if ( !li ) return;
       event.preventDefault();
       this.#clearDropMarks();
@@ -298,7 +298,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   }
 
   #onHover(event, entering) {
-    const li = event.target.closest?.(".ddu-party__member");
+    const li = (event.target as HTMLElement).closest?.(".ddu-party__member");
     const related = event.relatedTarget?.closest?.(".ddu-party__member");
     if ( li && related === li ) return;
     this.highlighted?._onHoverOut?.(event);
@@ -314,7 +314,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   /** Survol d'un token sur le canevas : surligner son portrait. */
   onTokenHover(token, hovered) {
     const actorId = token.actor?.id;
-    for ( const li of this.element.querySelectorAll(".ddu-party__member") ) {
+    for ( const li of this.element.querySelectorAll<HTMLElement>(".ddu-party__member") ) {
       const match = li.dataset.tokenId ? li.dataset.tokenId === token.id : li.dataset.actorId === actorId;
       if ( match ) li.classList.toggle("ddu-party__member--hover", hovered);
     }
@@ -326,7 +326,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   }
 
   #clearDropMarks() {
-    for ( const li of this.element.querySelectorAll(".ddu-drop--before, .ddu-drop--after") ) {
+    for ( const li of this.element.querySelectorAll<HTMLElement>(".ddu-drop--before, .ddu-drop--after") ) {
       li.classList.remove("ddu-drop--before", "ddu-drop--after");
     }
   }
@@ -334,13 +334,13 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   async #onDrop(event) {
     const id = this.dragId;
     this.dragId = null;
-    const li = event.target.closest?.(".ddu-party__member:not(.ddu-party__member--companion)");
+    const li = (event.target as HTMLElement).closest?.(".ddu-party__member:not(.ddu-party__member--companion)");
     const side = li ? this.#dropSide(event, li) : null;
     this.#clearDropMarks();
     if ( !id || !li || !game.user.isGM ) return;
     event.preventDefault();
     event.stopPropagation();
-    const visible = [...this.element.querySelectorAll(".ddu-party__member:not(.ddu-party__member--companion)")]
+    const visible = [...this.element.querySelectorAll<HTMLElement>(".ddu-party__member:not(.ddu-party__member--companion)")]
       .map(x => x.dataset.actorId);
     const from = visible.indexOf(id);
     let to = visible.indexOf(li.dataset.actorId) + (side === "after" ? 1 : 0);

@@ -48,7 +48,7 @@ export const chooseTheme = id => set("theme", id ?? "");
 export const chooseWorldTheme = id => set("themeWorld", id || "bg3");
 
 /** Enregistre un thème personnel (nouveau, ou remplacé s'il a cet id). Rend son id `custom:<id>`. */
-export async function saveCustomTheme({ id=null, name, colors }, { world=false }={}) {
+export async function saveCustomTheme({ id=null, name, colors }: { id?: string | null, name: string, colors: Record<string, string> }, { world=false }: { world?: boolean } = {}) {
   const key = world ? "themeWorldLibrary" : "themeLibrary";
   const library = list(key).filter(t => t?.id !== id);
   const theme = { id: id ?? foundry.utils.randomID(), name: String(name).trim().slice(0, 60) || "Theme", colors: diffColors(cleanColors(colors).colors) };

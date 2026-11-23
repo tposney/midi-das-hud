@@ -247,21 +247,21 @@ export class RollWindow {
     this.element.dataset.phase = this.phase;
     this.element.innerHTML = html;
     // Sur un petit écran, la fenêtre se réduit pour tenir en hauteur (vu en 1440 × 900 : le titre et Annuler dépassaient).
-    const stage = this.element.querySelector(".ddu-roll__stage");
+    const stage = this.element.querySelector<HTMLElement>(".ddu-roll__stage");
     const fit = Math.min(1, (window.innerHeight * 0.92) / (stage?.offsetHeight || 1));
     if ( stage && (fit < 1) ) stage.style.transform = `scale(${fit.toFixed(3)})`;
   }
 
   #tick() {
-    const clock = this.element?.querySelector(".ddu-roll__clock");
+    const clock = this.element?.querySelector<HTMLElement>(".ddu-roll__clock");
     if ( !clock || !this.prompt.deadline ) return;
     clock.lastChild.textContent = ` ${Math.max(0, Math.ceil((this.prompt.deadline - Date.now()) / 1000))}`;
   }
 
   #onClick(event) {
-    const act = event.target.closest("[data-act]")?.dataset.act;
-    const aid = event.target.closest("[data-aid]");
-    const force = event.target.closest("[data-force]");
+    const act = (event.target as HTMLElement).closest<HTMLElement>("[data-act]")?.dataset.act;
+    const aid = (event.target as HTMLElement).closest<HTMLElement>("[data-aid]");
+    const force = (event.target as HTMLElement).closest<HTMLElement>("[data-force]");
     if ( aid && !aid.disabled ) return this.#askAid(Number(aid.dataset.aid));
     if ( force && (this.phase === "ready") ) {
       this.forced = (this.forced === force.dataset.force) ? null : force.dataset.force;
@@ -362,8 +362,8 @@ export class RollWindow {
       if ( !add ) continue;
       shown += add;
       this.result.shown = shown;
-      this.element.querySelector(`[data-tile="${i}"]`)?.classList.add("applied");
-      const count = this.element.querySelector(".ddu-roll__count");
+      this.element.querySelector<HTMLElement>(`[data-tile="${i}"]`)?.classList.add("applied");
+      const count = this.element.querySelector<HTMLElement>(".ddu-roll__count");
       if ( count ) {
         count.textContent = String(shown);
         count.classList.remove("bump");
@@ -388,9 +388,9 @@ export class RollWindow {
       this.result.shown = shown;
       if ( part.kind === "inspiration" ) {
         this.reserveUsed = true;
-        this.element.querySelector('[data-kind="inspiration"]')?.classList.add("applied");
+        this.element.querySelector<HTMLElement>('[data-kind="inspiration"]')?.classList.add("applied");
       }
-      const count = this.element.querySelector(".ddu-roll__count");
+      const count = this.element.querySelector<HTMLElement>(".ddu-roll__count");
       if ( count ) {
         count.textContent = String(shown);
         count.classList.remove("bump");

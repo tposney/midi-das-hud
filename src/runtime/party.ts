@@ -6,8 +6,7 @@ import { route } from "./router.js";
 import { AWAITING_HOOKS } from "../adapter/engine.js";
 import { MODULE_ID } from "../shared.js";
 
-/** @type {Party|null} */
-let party = null;
+let party: Party | null = null;
 
 export function getParty() {
   return party;

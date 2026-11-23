@@ -94,23 +94,23 @@ export class ThemeEditor extends ApplicationV2 {
 
   _onRender() {
     const el = this.element;
-    el.querySelector("[data-part=source]")?.addEventListener("change", ev => this.#pick(ev.currentTarget.value));
-    el.querySelector("[data-part=advanced]")?.addEventListener("change", ev => { this.#advanced = ev.currentTarget.checked; this.render(); });
-    for ( const row of el.querySelectorAll(".ddu-theme__row") ) {
+    el.querySelector<HTMLElement>("[data-part=source]")?.addEventListener("change", ev => this.#pick(ev.currentTarget.value));
+    el.querySelector<HTMLElement>("[data-part=advanced]")?.addEventListener("change", ev => { this.#advanced = ev.currentTarget.checked; this.render(); });
+    for ( const row of el.querySelectorAll<HTMLElement>(".ddu-theme__row") ) {
       const update = () => {
-        const alpha = row.querySelector("[data-part=alpha]").value;
-        row.querySelector(".ddu-theme__alpha").textContent = `${alpha}%`;
-        this.#colors[row.dataset.key] = joinColor(row.querySelector("[data-part=hex]").value, alpha);
+        const alpha = row.querySelector<HTMLElement>("[data-part=alpha]").value;
+        row.querySelector<HTMLElement>(".ddu-theme__alpha").textContent = `${alpha}%`;
+        this.#colors[row.dataset.key] = joinColor(row.querySelector<HTMLElement>("[data-part=hex]").value, alpha);
         paintColors(this.#colors);
       };
-      row.querySelectorAll("input").forEach(i => i.addEventListener("input", update));
-      row.querySelector("[data-action=resetColor]").addEventListener("click", () => {
+      row.querySelectorAll<HTMLElement>("input").forEach(i => i.addEventListener("input", update));
+      row.querySelector<HTMLElement>("[data-action=resetColor]").addEventListener("click", () => {
         this.#colors[row.dataset.key] = fullColors(this.#themeOf(this.#source).colors)[row.dataset.key];
         paintColors(this.#colors);
         this.render();
       });
     }
-    const on = (action, fn) => el.querySelector(`[data-action=${action}]`)?.addEventListener("click", () => fn().catch(err => {
+    const on = (action, fn) => el.querySelector<HTMLElement>(`[data-action=${action}]`)?.addEventListener("click", () => fn().catch(err => {
       ui.notifications.error(err.message);
       console.error(`${MODULE_ID} | theme`, err);
     }));

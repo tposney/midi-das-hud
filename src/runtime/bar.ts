@@ -6,8 +6,7 @@ import { route } from "./router.js";
 import { setting, log } from "../shared.js";
 import { recordDeparture, returnWeapons } from "../adapter/weapon-return.js";
 
-/** @type {Bar|null} */
-let bar = null;
+let bar: Bar | null = null;
 
 export function getBar() {
   return bar;

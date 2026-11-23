@@ -80,7 +80,7 @@ Hooks.once("init", () => {
       const root = getComputedStyle(document.documentElement);
       const vars = Object.fromEntries(["bg", "gold", "text", "grid", "well", "panel-top", "action"].map(k => [k, root.getPropertyValue(`--ddu-${k}`).trim()]));
       const look = (selector, props) => {
-        const el = document.querySelector(selector);
+        const el = document.querySelector<HTMLElement>(selector);
         if ( !el ) return null;
         const cs = getComputedStyle(el);
         return Object.fromEntries(props.map(p => [p, cs.getPropertyValue(p)]));
@@ -121,7 +121,7 @@ Hooks.once("init", () => {
      * §65 : un clic sur une case de la Barre de `tokenId` (pris en main), comme à la souris (`bar.use`) : `ref` = « Item.<id> » ou
      * « Item.<id>.Activity.<id> », `targetIds` désignés d'abord. N'attend pas la suite (fenêtres, carte) → `{ started }`.
      */
-    async barUse({ tokenId, ref, slot=null, targetIds=null }) {
+    async barUse({ tokenId, ref, slot=null, targetIds=null }: { tokenId: string, ref: string, slot?: string | null, targetIds?: string[] | null }) {
       const token = canvas.tokens.get(tokenId);
       if ( !token ) throw new Error(`token ${tokenId} not drawn`);
       if ( !token.controlled || (canvas.tokens.controlled.length !== 1) ) {
@@ -142,7 +142,12 @@ Hooks.once("init", () => {
      * depuis une case de la grille), `remove: { set, hand }` (glissé hors de la Barre), `cycle: ±1` (flèches). Rend les emplacements
      * dessinés (grands, colonne des petits jeux), la disposition et les armes équipées.
      */
-    async weapons({ tokenId, drop=null, remove=null, cycle=0, sets=null, config=null }) {
+    async weapons({ tokenId, drop=null, remove=null, cycle=0, sets=null, config=null }: {
+      tokenId: string, cycle?: number, sets?: number | null,
+      drop?: { itemId: string, set: number, hand: number, from?: "sheet" | "grid" } | null,
+      remove?: { set: number, hand: number } | null,
+      config?: { hold?: number, set?: number, hand?: number, itemId?: string | null } | null
+    }) {
       const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
       // Le réglage client `weaponSets` de ce client (rendu dans `setsBefore` pour être remis).
       const setsBefore = game.settings.get(MODULE_ID, "weaponSets");
@@ -153,15 +158,15 @@ Hooks.once("init", () => {
       const bar = getBar();
       const el = bar?.element;
       if ( !el || el.hidden ) throw new Error("bar hidden");
-      const slotEl = (set, hand) => el.querySelector(`.ddu-weapon--big[data-weapon-set="${set}"][data-weapon-hand="${hand}"]`)
-        ?? el.querySelector(`.ddu-weapon[data-weapon-set="${set}"][data-weapon-hand="${hand}"]`);
+      const slotEl = (set, hand) => el.querySelector<HTMLElement>(`.ddu-weapon--big[data-weapon-set="${set}"][data-weapon-hand="${hand}"]`)
+        ?? el.querySelector<HTMLElement>(`.ddu-weapon[data-weapon-set="${set}"][data-weapon-hand="${hand}"]`);
       const fire = (target, type, dataTransfer, extra={}) => target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer, ...extra }));
       if ( drop ) {
         const target = slotEl(drop.set, drop.hand);
         if ( !target ) throw new Error(`no slot ${drop.set}/${drop.hand} on screen`);
         const dt = new DataTransfer();
         if ( drop.from === "grid" ) {
-          const cell = el.querySelector(`.ddu-cell[data-ref^="Item.${drop.itemId}"]`);
+          const cell = el.querySelector<HTMLElement>(`.ddu-cell[data-ref^="Item.${drop.itemId}"]`);
           if ( !cell ) throw new Error(`no grid cell for item ${drop.itemId}`);
           fire(cell, "dragstart", dt);
           fire(target, "dragover", dt);
@@ -184,16 +189,16 @@ Hooks.once("init", () => {
       // l'emplacement sur la réserve, qui le vide), `{ hold: set }` prend un jeu.
       let window = null;
       if ( config ) {
-        el.querySelector('[data-action="weaponConfig"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+        el.querySelector<HTMLElement>('[data-action="weaponConfig"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
         await pause(800);
         const app = foundry.applications.instances.get("ddu-weapon-sets");
         if ( !app?.element ) throw new Error("weapon sets window not open");
         const root = app.element;
-        if ( config.hold !== undefined ) root.querySelector(`button[data-action="hold"][data-set="${config.hold}"]`)?.click();
+        if ( config.hold !== undefined ) root.querySelector<HTMLElement>(`button[data-action="hold"][data-set="${config.hold}"]`)?.click();
         else {
-          const tile = root.querySelector(`.ddu-weapon-sets__slot[data-set="${config.set}"][data-hand="${config.hand}"]`);
-          const source = config.itemId ? root.querySelector(`.ddu-weapon-sets__item[data-item="${config.itemId}"]`) : tile;
-          const target = config.itemId ? tile : root.querySelector("[data-part=pool]");
+          const tile = root.querySelector<HTMLElement>(`.ddu-weapon-sets__slot[data-set="${config.set}"][data-hand="${config.hand}"]`);
+          const source = config.itemId ? root.querySelector<HTMLElement>(`.ddu-weapon-sets__item[data-item="${config.itemId}"]`) : tile;
+          const target = config.itemId ? tile : root.querySelector<HTMLElement>("[data-part=pool]");
           if ( !source || !target ) throw new Error(`window: no ${source ? "target" : "source"} for ${JSON.stringify(config)}`);
           const dt = new DataTransfer();
           fire(source, "dragstart", dt);
@@ -202,12 +207,12 @@ Hooks.once("init", () => {
           fire(source, "dragend", dt);
         }
         await pause(1500);
-        const rows = [...root.querySelectorAll(".ddu-weapon-sets__row")];
+        const rows = [...root.querySelectorAll<HTMLElement>(".ddu-weapon-sets__row")];
         window = {
-          rows: rows.map(r => [...r.querySelectorAll(".ddu-weapon-sets__slot")].map(t => ({ img: t.querySelector("img")?.getAttribute("src") ?? null,
+          rows: rows.map(r => [...r.querySelectorAll<HTMLElement>(".ddu-weapon-sets__slot")].map(t => ({ img: t.querySelector<HTMLElement>("img")?.getAttribute("src") ?? null,
             blocked: t.classList.contains("ddu-blocked") }))),
           held: rows.findIndex(r => r.classList.contains("ddu-active")),
-          pool: root.querySelectorAll(".ddu-weapon-sets__item").length
+          pool: root.querySelectorAll<HTMLElement>(".ddu-weapon-sets__item").length
         };
         await app.close();
       }
@@ -216,12 +221,12 @@ Hooks.once("init", () => {
         classes: [...s.classList].filter(c => c.startsWith("ddu-weapon--")), tip: s.dataset.tooltip, action: s.dataset.action ?? null };
       return {
         setsBefore, window,
-        big: [...el.querySelectorAll(".ddu-weapons__active .ddu-weapon")].map(slot),
+        big: [...el.querySelectorAll<HTMLElement>(".ddu-weapons__active .ddu-weapon")].map(slot),
         column: Object.fromEntries(["next", "prev"].map(r => {
-          const s = el.querySelector(`.ddu-weapons__set--${r}`);
+          const s = el.querySelector<HTMLElement>(`.ddu-weapons__set--${r}`);
           return [r, (s?.dataset.weaponSet === undefined) ? null : Number(s.dataset.weaponSet)];
         })),
-        arrows: el.querySelectorAll(".ddu-weapons__arrow").length,
+        arrows: el.querySelectorAll<HTMLElement>(".ddu-weapons__arrow").length,
         weapons: bar.layout.weapons,
         equipped: token.actor.items.filter(i => i.type === "weapon").map(i => ({ id: i.id, name: i.name, equipped: !!i.system.equipped }))
       };

@@ -100,14 +100,14 @@ export class WeaponSetsConfig extends ApplicationV2 {
 
   _onRender() {
     const el = this.element;
-    el.querySelector("[data-part=count]")?.addEventListener("change", async ev => {
+    el.querySelector<HTMLElement>("[data-part=count]")?.addEventListener("change", async ev => {
       await game.settings.set(MODULE_ID, "weaponSets", Number(ev.currentTarget.value));
       this.render();
     });
     // Les boutons du contenu seulement : ceux de l'en-tête de la fenêtre (fermer, contrôles) portent aussi un `data-action`, sans
     // `data-set` — un clic sur la croix vidait le jeu NaN (0.32.1, rapport de bug). L'en-tête n'est pas redessiné : y poser un écouteur à
     // chaque dessin les empilait.
-    for ( const button of el.querySelectorAll(".ddu-weapon-sets button[data-action][data-set]") ) {
+    for ( const button of el.querySelectorAll<HTMLElement>(".ddu-weapon-sets button[data-action][data-set]") ) {
       button.addEventListener("click", async ev => {
         const set = Number(ev.currentTarget.dataset.set);
         if ( ev.currentTarget.dataset.action === "hold" ) await this.bar.selectWeaponSet(set);
@@ -126,7 +126,7 @@ export class WeaponSetsConfig extends ApplicationV2 {
     // Glisser : depuis la réserve ou un emplacement — les données Foundry d'un objet (une fiche les comprend aussi), plus l'emplacement
     // d'origine pour un emplacement.
     el.addEventListener("dragstart", ev => {
-      const from = ev.target.closest?.(".ddu-weapon-sets__slot[draggable], .ddu-weapon-sets__item[draggable]");
+      const from = (ev.target as HTMLElement).closest?.(".ddu-weapon-sets__slot[draggable], .ddu-weapon-sets__item[draggable]");
       if ( !from ) return;
       const slot = from.classList.contains("ddu-weapon-sets__slot") ? { set: Number(from.dataset.set), hand: Number(from.dataset.hand) } : null;
       const item = slot ? resolveRef(this.actor, this.bar.layout.weapons.sets[slot.set]?.[slot.hand])?.item : this.actor.items.get(from.dataset.item);
@@ -134,21 +134,21 @@ export class WeaponSetsConfig extends ApplicationV2 {
       ev.dataTransfer.effectAllowed = "move";
       ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: item.uuid, dduWeaponSlot: slot }));
     });
-    const targetOf = ev => ev.target.closest?.(".ddu-weapon-sets__slot:not(.ddu-blocked), [data-part=pool]");
+    const targetOf = ev => (ev.target as HTMLElement).closest?.(".ddu-weapon-sets__slot:not(.ddu-blocked), [data-part=pool]");
     el.addEventListener("dragover", ev => {
       const target = targetOf(ev);
       if ( !target || !this.bar.canArrange ) return;
       ev.preventDefault();
-      for ( const x of el.querySelectorAll(".ddu-drop") ) x.classList.remove("ddu-drop");
+      for ( const x of el.querySelectorAll<HTMLElement>(".ddu-drop") ) x.classList.remove("ddu-drop");
       target.classList.add("ddu-drop");
     });
-    el.addEventListener("dragleave", ev => ev.target.closest?.(".ddu-drop")?.classList.remove("ddu-drop"));
+    el.addEventListener("dragleave", ev => (ev.target as HTMLElement).closest?.(".ddu-drop")?.classList.remove("ddu-drop"));
     el.addEventListener("drop", ev => this.#onDrop(ev));
   }
 
   async #onDrop(ev) {
-    const target = ev.target.closest?.(".ddu-weapon-sets__slot:not(.ddu-blocked), [data-part=pool]");
-    for ( const x of this.element.querySelectorAll(".ddu-drop") ) x.classList.remove("ddu-drop");
+    const target = (ev.target as HTMLElement).closest?.(".ddu-weapon-sets__slot:not(.ddu-blocked), [data-part=pool]");
+    for ( const x of this.element.querySelectorAll<HTMLElement>(".ddu-drop") ) x.classList.remove("ddu-drop");
     if ( !target || !this.bar.canArrange ) return;
     ev.preventDefault();
     ev.stopPropagation();

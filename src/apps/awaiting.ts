@@ -16,13 +16,13 @@ const BADGE = "ddu-awaiting";
  * @param {string} selector             Les éléments d'une créature (`li` du Groupe, case de la Frise).
  * @param {string} [frameSelector]      Où poser le badge dans l'élément (par défaut : l'élément lui-même).
  */
-export function markAwaited(root, selector, frameSelector=null) {
+export function markAwaited(root: HTMLElement, selector: string, frameSelector: string | null = null) {
   if ( !root ) return;
   const keys = awaitedKeys(awaitingOf());
-  for ( const el of root.querySelectorAll(selector) ) {
+  for ( const el of root.querySelectorAll<HTMLElement>(selector) ) {
     const names = awaitedNames(keys, { tokenId: el.dataset.tokenId ?? null, actorId: el.dataset.actorId ?? null });
-    const host = (frameSelector && el.querySelector(frameSelector)) || el;
-    const badge = host.querySelector(`:scope > .${BADGE}`);
+    const host = (frameSelector && el.querySelector<HTMLElement>(frameSelector)) || el;
+    const badge = host.querySelector<HTMLElement>(`:scope > .${BADGE}`);
     el.classList.toggle(`${BADGE}--on`, !!names);
     if ( !names ) { badge?.remove(); continue; }
     // Juste le sablier : aucun nom (l'utilisateur, 2026-11-06).

@@ -7,8 +7,7 @@ import { AWAITING_HOOKS } from "../adapter/engine.js";
 import { setting } from "../shared.js";
 import { autoSelectsTurn } from "../core/select.js";
 
-/** @type {Frieze|null} */
-let frieze = null;
+let frieze: Frieze | null = null;
 
 export function getFrieze() {
   return frieze;

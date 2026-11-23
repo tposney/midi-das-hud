@@ -97,7 +97,7 @@ export function tokenMenuOf(token: TokenDocument.Implementation | null | undefin
 }
 
 export const withoutDasAvailable = () => false;
-export const useWithoutDas = (_subject: unknown, _event: unknown = null) => null;
+export const useWithoutDas = (_subject: unknown, _event?: unknown) => null;
 
 /** Use an item or activity from the bar: dnd5e's use, which midi runs (its workflow, the user's targets) */
 export function useFromBar(subject: { use(usage?: object, dialog?: object, message?: object): unknown }, usage: object = {}, dialog: object = {}, message: object = {}) {
@@ -108,6 +108,9 @@ export function useFromBar(subject: { use(usage?: object, dialog?: object, messa
 export function hudSwitcher(anchor: HTMLElement) {
   midi()?.hud.switcher(anchor);
 }
+
+/** A spell cast as a ritual without a slot automatically (DAS's engine did, out of combat); midi doesn't: never */
+export const ritualCastOf = (_activity: unknown) => false;
 
 export const correctionAvailable = () => false;
 export const openCorrection = (_subject: unknown) => null;

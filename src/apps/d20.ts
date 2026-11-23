@@ -86,7 +86,7 @@ export class D20Panel {
   }
 
   async #roll(event) {
-    const button = event.target.closest("[data-roll]");
+    const button = (event.target as HTMLElement).closest<HTMLElement>("[data-roll]");
     const actor = this.bar.actor;
     if ( !button || !actor?.isOwner ) return;
     const key = button.dataset.key;

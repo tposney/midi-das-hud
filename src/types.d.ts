@@ -1,0 +1,82 @@
+/*
+ * Type declarations for DAS HUD: the module runs its UI after `ready` (fvtt-types then types `game` as ready), and its
+ * settings' value types (registered in settings.ts, theme.ts, display.ts).
+ */
+export {};
+
+/** A user's or the table's saved theme (adapter/theme) */
+export interface SavedTheme { id: string, name: string, colors: Record<string, string> }
+
+/** The dnd5e CONFIG.DND5E entries this module reads */
+interface Dnd5eLabelled { label: string }
+interface Dnd5eConfig {
+  abilities: Record<string, Dnd5eLabelled & { abbreviation?: string }>;
+  skills: Record<string, Dnd5eLabelled & { ability: string }>;
+  activityActivationTypes: Record<string, Dnd5eLabelled & { passive?: boolean, group?: string }>;
+  defaultAbilities: Record<string, string>;
+  spellcasting: Record<string, Dnd5eLabelled & { slots?: boolean }>;
+}
+
+declare module "fvtt-types/configuration" {
+  interface AssumeHookRan {
+    ready: never;
+  }
+  interface ModuleConfig {
+    "midi-hud": { api: Record<string, unknown> };
+  }
+  interface RequiredModules {
+    "midi-hud": true;
+  }
+}
+
+declare global {
+  interface CONFIG {
+    DND5E: Dnd5eConfig;
+  }
+}
+
+declare global {
+  interface SettingConfig {
+    "midi-hud.rollWindow": boolean;
+    "midi-hud.portraitImage": "actor" | "token";
+    "midi-hud.scale": number;
+    "midi-hud.scaleFrieze": number;
+    "midi-hud.scaleParty": number;
+    "midi-hud.scaleBar": number;
+    "midi-hud.scaleAuto": boolean;
+    "midi-hud.fadeOpacity": number;
+    "midi-hud.enemyHealth": "exact" | "tiers" | "none";
+    "midi-hud.frieze": boolean;
+    "midi-hud.friezeRound": boolean;
+    "midi-hud.friezeInitiativeText": boolean;
+    "midi-hud.friezeAutoSelect": boolean;
+    "midi-hud.friezeAutoSelectGM": "none" | "npc" | "all";
+    "midi-hud.friezePrepToPlayers": boolean;
+    "midi-hud.friezeEnemyInitiative": boolean;
+    "midi-hud.friezeHideDefeated": boolean;
+    "midi-hud.party": boolean;
+    "midi-hud.partyPosition": "left" | "right" | "hidden";
+    "midi-hud.partyPlacement": "auto" | "edge" | "beside";
+    "midi-hud.partyHideInCombat": boolean;
+    "midi-hud.partyMembers": "owned" | "assigned";
+    "midi-hud.partyConnectedOnly": boolean;
+    "midi-hud.partyCompanions": boolean;
+    "midi-hud.partyHealthExact": boolean;
+    "midi-hud.partyCollapsed": boolean;
+    "midi-hud.partyOrder": string[];
+    "midi-hud.barFullTooltips": boolean;
+    "midi-hud.barLockPlayers": boolean;
+    "midi-hud.barRememberTab": boolean;
+    "midi-hud.barTabs": Record<string, string>;
+    "midi-hud.weaponSets": number;
+    "midi-hud.barCollapsed": boolean;
+    "midi-hud.softPath": "flat" | "soft" | "dots";
+    "midi-hud.rulerOutOfCombat": boolean;
+    "midi-hud.smoothMovement": boolean;
+    "midi-hud.cameraFollow": boolean;
+    "midi-hud.themeWorld": string;
+    "midi-hud.themeWorldLibrary": SavedTheme[];
+    "midi-hud.theme": string;
+    "midi-hud.themeLibrary": SavedTheme[];
+  }
+}

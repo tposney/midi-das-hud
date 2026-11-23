@@ -119,7 +119,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
     this.#updateCaption();
     this.markAwaited();
     // Garder le combattant actif visible quand la frise déborde.
-    this.element.querySelector(".ddu-frieze__slot--active")?.scrollIntoView({ block: "nearest", inline: "center" });
+    this.element.querySelector<HTMLElement>(".ddu-frieze__slot--active")?.scrollIntoView({ block: "nearest", inline: "center" });
   }
 
   /** Issue #35 : le sablier sur la case de qui la table attend (moteur §381), sans redessiner la Frise. */
@@ -273,7 +273,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
   }
 
   #updateCaption() {
-    const caption = this.element.querySelector(".ddu-frieze__caption");
+    const caption = this.element.querySelector<HTMLElement>(".ddu-frieze__caption");
     if ( !caption ) return;
     const combat = this.combat;
     const combatant = (this.hoveredId && combat?.combatants.get(this.hoveredId)) || combat?.combatant;
@@ -284,7 +284,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
     const sub = subtitleFor(combatant);
     caption.innerHTML = `<span class="ddu-frieze__name">${esc(nameFor(combatant))}</span>`
       + (sub ? ` <span class="ddu-frieze__sub">${esc(sub)}</span>` : "");
-    for ( const li of this.element.querySelectorAll(".ddu-frieze__slot") ) {
+    for ( const li of this.element.querySelectorAll<HTMLElement>(".ddu-frieze__slot") ) {
       li.classList.toggle("ddu-frieze__slot--hover", li.dataset.combatantId === this.hoveredId);
     }
   }
@@ -310,7 +310,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
 
     // Glisser-déposer du MJ pour réordonner.
     el.addEventListener("dragstart", event => {
-      const li = event.target.closest?.(".ddu-frieze__slot");
+      const li = (event.target as HTMLElement).closest?.(".ddu-frieze__slot");
       if ( !li || !game.user.isGM ) return;
       this.dragId = li.dataset.combatantId;
       event.dataTransfer.effectAllowed = "move";
@@ -319,7 +319,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
     });
     el.addEventListener("dragover", event => {
       if ( !this.dragId ) return;
-      const li = event.target.closest?.(".ddu-frieze__slot");
+      const li = (event.target as HTMLElement).closest?.(".ddu-frieze__slot");
       if ( !li ) return;
       event.preventDefault();
       this.#clearDropMarks();
@@ -332,14 +332,14 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
     el.addEventListener("dragend", () => {
       this.dragId = null;
       this.#clearDropMarks();
-      el.querySelector(".ddu-frieze__slot--dragging")?.classList.remove("ddu-frieze__slot--dragging");
+      el.querySelector<HTMLElement>(".ddu-frieze__slot--dragging")?.classList.remove("ddu-frieze__slot--dragging");
     });
   }
 
   async #onClick(event) {
     const combat = this.combat;
     if ( !combat ) return;
-    const actionEl = event.target.closest("[data-action]");
+    const actionEl = (event.target as HTMLElement).closest<HTMLElement>("[data-action]");
     const action = actionEl?.dataset.action;
     const combatant = this.#combatantOf(event.target);
 
@@ -367,7 +367,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
   }
 
   #onHover(event, entering) {
-    const li = event.target.closest?.(".ddu-frieze__slot");
+    const li = (event.target as HTMLElement).closest?.(".ddu-frieze__slot");
     const related = event.relatedTarget?.closest?.(".ddu-frieze__slot");
     if ( !entering && li && related === li ) return;
     if ( entering && li && related === li ) return;
@@ -431,7 +431,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
   }
 
   #clearDropMarks() {
-    for ( const li of this.element.querySelectorAll(".ddu-drop--before, .ddu-drop--after") ) {
+    for ( const li of this.element.querySelectorAll<HTMLElement>(".ddu-drop--before, .ddu-drop--after") ) {
       li.classList.remove("ddu-drop--before", "ddu-drop--after");
     }
   }
@@ -439,7 +439,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
   async #onDrop(event) {
     const id = this.dragId;
     this.dragId = null;
-    const li = event.target.closest?.(".ddu-frieze__slot");
+    const li = (event.target as HTMLElement).closest?.(".ddu-frieze__slot");
     const side = li ? this.#dropSide(event, li) : null;
     this.#clearDropMarks();
     const combat = this.combat;
