@@ -37,6 +37,8 @@ export interface MidiApi {
     run(id: string, subject: Ref, target?: TokenDocument.Implementation, options?: object): Promise<{ done: boolean, reason?: string }>;
   };
   requests: { held(): RequestViewLite[] };
+  /** Click to attack: an attack primed waits for a click on its target */
+  attack: { enabled(): boolean, prime(activity: object, options?: { attackMode?: string }): boolean };
   hud: {
     register(id: string, provider: {
       role?: "combat" | "party" | "turnOrder", label: string, show(token: TokenDocument.Implementation | undefined): void | Promise<void>, hide?(): void | Promise<void>,
@@ -49,6 +51,6 @@ export interface MidiApi {
 }
 
 export function midi(): MidiApi | undefined {
-  if (!game.modules?.get("midi-qol")?.active) return undefined;
+  if (typeof game === "undefined" || !game.modules?.get("midi-qol")?.active) return undefined;
   return (globalThis as unknown as { MidiQOL?: MidiApi }).MidiQOL;
 }

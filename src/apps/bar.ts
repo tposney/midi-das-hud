@@ -941,10 +941,10 @@ export class Bar extends foundry.applications.api.ApplicationV2<
         // Off hand: the Light weapon's attack with the other hand (dnd5e's "offhand" mode: no positive damage modifier;
         // the engine charges the Bonus action). A weapon without that mode is used normally.
         const offhand = (Number(target.dataset.weaponHand) === 1) ? offhandMode(item) : null;
-        // The badge's ammunition goes with the attack, so the engine doesn't reopen its choice dialog.
-        const ammunition = item ? (ammoOf(item)?.current ?? null) : null;
-        const engine = { ...(offhand ? { attackMode: offhand } : {}), ...(ammunition ? { ammunition } : {}) };
-        return item?.use({ event, ...(foundry.utils.isEmpty(engine) ? {} : { "dnd5e-combat": engine }) });
+        if ( !item ) return;
+        // The weapon's attack (through midi: click to attack primes it), the off hand's mode passed to midi
+        const attack = item.system.activities?.find(a => a.type === "attack");
+        return useFromBar(attack ?? item, { event }, {}, {}, { attackMode: offhand ?? undefined });
       }
       case "upcast": return this.#useCell(this.popupRef, event, target.dataset.slot);
     }

@@ -21,4 +21,35 @@ describe("using from the bar", () => {
     await useFromBar(item);
     expect(item.use).toHaveBeenCalledWith({}, {}, {});
   });
+
+  describe("midi's click to attack", () => {
+    const withMidi = ({ enabled = true, targets = 0 } = {}) => {
+      const prime = vi.fn(() => true);
+      globalThis.game = { modules: { get: () => ({ active: true }) }, user: { targets: { size: targets } } };
+      globalThis.MidiQOL = { attack: { enabled: () => enabled, prime } };
+      return prime;
+    };
+    const cleanup = () => { delete globalThis.game; delete globalThis.MidiQOL; };
+
+    it("an attack with no target is primed, not used", () => {
+      const prime = withMidi();
+      const attack = { type: "attack", use: vi.fn() };
+      useFromBar(attack, {}, {}, {}, { attackMode: "offhand" });
+      expect(prime).toHaveBeenCalledWith(attack, { attackMode: "offhand" });
+      expect(attack.use).not.toHaveBeenCalled();
+      cleanup();
+    });
+
+    it("with a target, or the setting off, the attack is used (the off hand's mode passed to midi)", () => {
+      withMidi({ targets: 1 });
+      const attack = { type: "attack", use: vi.fn() };
+      useFromBar(attack, {}, {}, {}, { attackMode: "offhand" });
+      expect(attack.use).toHaveBeenCalledWith({ midiOptions: { workflowOptions: { attackMode: "offhand" } } }, {}, {});
+      withMidi({ enabled: false });
+      const other = { type: "attack", use: vi.fn() };
+      useFromBar(other);
+      expect(other.use).toHaveBeenCalled();
+      cleanup();
+    });
+  });
 });

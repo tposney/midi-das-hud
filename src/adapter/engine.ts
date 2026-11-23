@@ -117,8 +117,15 @@ export const withoutDasAvailable = () => false;
 export const useWithoutDas = (_subject: unknown, _event?: unknown): unknown => null;
 
 /** Use an item or activity from the bar: dnd5e's use, which midi runs (its workflow, the user's targets) */
-export function useFromBar(subject: { use(usage?: object, dialog?: object, message?: object): unknown }, usage: object = {}, dialog: object = {}, message: object = {}) {
-  return subject.use(usage, dialog, message);
+export function useFromBar(subject: { use(usage?: object, dialog?: object, message?: object): unknown, type?: string },
+  usage: { midiOptions?: { workflowOptions?: object }, [key: string]: unknown } = {}, dialog: object = {}, message: object = {}, { attackMode }: { attackMode?: string } = {}) {
+  // midi's click to attack: an attack with no target chosen waits for a click on its target
+  const api = midi();
+  if ( api?.attack.enabled() && (subject.type === "attack") && !game.user?.targets.size && api.attack.prime(subject, { attackMode }) ) return;
+  const withMode = attackMode
+    ? { ...usage, midiOptions: { ...usage.midiOptions, workflowOptions: { ...usage.midiOptions?.workflowOptions, attackMode } } }
+    : usage;
+  return subject.use(withMode, dialog, message);
 }
 
 /** midi's Turn HUD switcher at the bar's button */
