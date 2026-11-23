@@ -146,6 +146,13 @@ export const setNonLethalOf = (_actor: unknown, _on: boolean): boolean | null =>
 export const ammoOf = (_item: unknown): AmmoState | null => null;
 export const setAmmoOf = async (_item: unknown, _ammoId: string) => false;
 
+/** midi's status effects for a used bonus action and reaction: their icons draw those pips (the action has none) */
+const ECONOMY_STATUS = { bonus: "bonusaction", reaction: "reaction" } as const;
+export function economyIconOf(kind: "action" | "bonus" | "reaction"): string | null {
+  const id = kind === "action" ? null : ECONOMY_STATUS[kind];
+  return (id && CONFIG.statusEffects.find(s => s.id === id)?.img) || null;
+}
+
 /** Hidden: dnd5e's Hiding status (midi's Hide) */
 export function sneakingOf(token: TokenDocument.Implementation | null | undefined): boolean | null {
   return token?.actor ? token.actor.statuses.has("hiding") : null;

@@ -7,6 +7,7 @@
  * Their companions and summons follow, smaller. Portraits are kept between renders.
  */
 import { Portrait } from "./portrait.js";
+import { pipHtml } from "./pip.js";
 
 /** Token's protected hover handlers (core's own canvas hover), called to highlight a portrait's token */
 type Hoverable = { _onHoverIn(event: Event, options?: object): void, _onHoverOut(event: Event): void, _canHover(user: User, event: Event): boolean };
@@ -219,7 +220,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
       }
       const budget = combatant && combat.started ? budgetOf(combatant) : null;
       if ( budget ) {
-        const pip = (on, kind) => `<span class="ddu-pip ddu-pip--${kind}${on ? "" : " ddu-pip--spent"}"></span>`;
+        const pip = (on, kind) => pipHtml(kind, { spent: !on });
         frame.insertAdjacentHTML("beforeend", `<span class="ddu-party__budget">${pip(budget.action, "action")}`
           + `${pip(budget.bonus, "bonus")}${pip(budget.reaction, "reaction")}</span>`);
       }

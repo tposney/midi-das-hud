@@ -9,6 +9,7 @@
  * weapon sets) is an actor flag, changed by drag and drop.
  */
 import { Portrait } from "./portrait.js";
+import { pipHtml } from "./pip.js";
 import { D20Panel } from "./d20.js";
 import { shortTooltip, fullTooltip } from "./tooltip.js";
 import {
@@ -619,7 +620,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     const budget = ctx.budget;
     const pip = (kind, on?) => `<button type="button" class="ddu-filter${f === kind ? " ddu-filter--on" : ""}"
       data-action="filter" data-filter="${kind}" data-tooltip="${esc(loc(`Bar.Filter.${kind}`))}">
-      <span class="ddu-pip ddu-pip--${kind}${on === false ? " ddu-pip--spent" : ""}"></span></button>`;
+      ${pipHtml(kind, { spent: on === false })}</button>`;
     let html = pip("action", budget ? budget.action : undefined)
       + pip("bonus", budget ? budget.bonus : undefined)
       + pip("reaction", budget ? budget.reaction : undefined);

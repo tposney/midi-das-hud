@@ -7,6 +7,7 @@
  * in sync both ways.
  */
 import { Portrait } from "./portrait.js";
+import { pipHtml } from "./pip.js";
 
 /** Token's protected hover handlers (core's own canvas hover), called to highlight a portrait's token */
 type Hoverable = { _onHoverIn(event: Event, options?: object): void, _onHoverOut(event: Event): void, _canHover(user: User, event: Event): boolean };
@@ -230,8 +231,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
     }
     const budget = budgetOf(combatant);
     if ( budget ) {
-      const pip = (on, kind, label) =>
-        `<span class="ddu-pip ddu-pip--${kind}${on ? "" : " ddu-pip--spent"}" aria-label="${label}"></span>`;
+      const pip = (on, kind, label) => pipHtml(kind, { spent: !on, label });
       lines.push(`<span class="ddu-budget">${pip(budget.action, "action", loc("Budget.Action"))}`
         + `${pip(budget.bonus, "bonus", loc("Budget.Bonus"))}${pip(budget.reaction, "reaction", loc("Budget.Reaction"))}`
         + `${budget.attacksLeft ? ` <span>${esc(loc("Budget.Attacks", { n: budget.attacksLeft }))}</span>` : ""}</span>`);
