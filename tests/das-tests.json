@@ -52,7 +52,6 @@
     ],
     "except": {
       "names:dnd5e-combat:adapter/items.mjs": "exception listée dans ARCHITECTURE §4 : cellView appelle api.ui.ritual en direct, et lit les drapeaux du moteur",
-      "names:dnd5e-combat:runtime/settings-window.mjs": "exception listée dans ARCHITECTURE §4 : appelle api.settings.registerWindow",
       "names:dnd5e-combat:adapter/forms.mjs": "exception listée dans ARCHITECTURE §4 : lit les drapeaux du moteur (revertForm)",
       "names:dnd5e-combat:adapter/party.mjs": "exception listée dans ARCHITECTURE §4 : lit les drapeaux du moteur",
       "names:dnd5e-combat:apps/bar.mjs": "exception listée dans ARCHITECTURE §4 : lit les drapeaux du moteur",

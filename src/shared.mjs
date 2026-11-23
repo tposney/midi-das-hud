@@ -15,6 +15,13 @@ export function loc(key, data) {
   return data ? game.i18n.format(full, data) : game.i18n.localize(full);
 }
 
+/** Whether midi's Turn HUD setting has this HUD chosen (midi calls the provider's show / hide); every piece checks it */
+let chosen = false;
+export const hudChosen = () => chosen;
+export function setHudChosen(on) {
+  chosen = !!on;
+}
+
 export function setting(key) {
   return game.settings.get(MODULE_ID, key);
 }

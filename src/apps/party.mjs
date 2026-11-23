@@ -14,7 +14,7 @@ import {
 } from "../adapter/party.mjs";
 import { viewedCombat } from "../adapter/combat.mjs";
 import { budgetOf, setHeroicOf, tokenMenuOf } from "../adapter/engine.js";
-import { MODULE_ID, loc, setting } from "../shared.mjs";
+import { MODULE_ID, loc, setting, hudChosen } from "../shared.mjs";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
@@ -89,7 +89,7 @@ export class Party {
 
   render() {
     const combat = viewedCombat();
-    const show = setting("party") && setting("partyPosition") !== "hidden"
+    const show = hudChosen() && setting("party") && setting("partyPosition") !== "hidden"
       && !(setting("partyHideInCombat") && combat?.started);
     const actors = show ? partyActors({ mode: setting("partyMembers"), connectedOnly: setting("partyConnectedOnly") }) : [];
     this.element.hidden = !actors.length;

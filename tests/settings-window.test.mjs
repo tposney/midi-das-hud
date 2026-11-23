@@ -2,12 +2,12 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { TABS } from "../src/core/settings-tabs.ts";
 
-/** Les réglages visibles déclarés (config: true), relevés dans le code : `name: "DDU.Settings.<clé>.Name"` ou `DDU.Settings.${key}`. */
+/** The settings shown in midi's Turn HUD window: those registered with a name (`DDU.Settings.<key>.Name` or `DDU.Settings.${key}`); all are config: false. */
 function visibleKeys() {
   const src = readFileSync(new URL("../src/settings.mjs", import.meta.url), "utf8");
   const shared = readFileSync(new URL("../src/shared.mjs", import.meta.url), "utf8");
   const scale = JSON.parse(shared.match(/SCALE_KEYS = Object\.freeze\((\[[^\]]*\])\)/)[1]);
-  const direct = [...src.matchAll(/register\(MODULE_ID, "(\w+)", \{[^}]*?config: true/gs)].map(m => m[1]);
+  const direct = [...src.matchAll(/register\(MODULE_ID, "(\w+)", \{[^}]*?name: "DDU\.Settings\./gs)].map(m => m[1]);
   const helpers = [...src.matchAll(/^\s*(?:client|world|reg)\("(\w+)"/gm)].map(m => m[1]);
   return [...new Set([...direct, ...scale, ...helpers])];
 }

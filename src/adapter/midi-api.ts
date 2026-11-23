@@ -37,7 +37,14 @@ export interface MidiApi {
     run(id: string, subject: Ref, target?: TokenDocument.Implementation, options?: object): Promise<{ done: boolean, reason?: string }>;
   };
   requests: { held(): RequestViewLite[] };
-  hud: { register(id: string, provider: { label: string, show(token: TokenDocument.Implementation | undefined): void | Promise<void>, hide?(): void | Promise<void> }): () => void };
+  hud: {
+    register(id: string, provider: {
+      label: string, show(token: TokenDocument.Implementation | undefined): void | Promise<void>, hide?(): void | Promise<void>,
+      settings?: { tabs: { id: string, label: string, icon?: string, keys: string[], tools?: { label: string, hint?: string, icon?: string, button?: string, open(): void, gmOnly?: boolean }[] }[] },
+      credit?: string
+    }): () => void;
+    switcher(anchor: HTMLElement): void;
+  };
   tokenFor(ref: Ref): TokenDocument.Implementation | undefined;
 }
 

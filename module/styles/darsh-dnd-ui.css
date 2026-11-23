@@ -635,7 +635,6 @@
   --ddu-panel: linear-gradient(180deg, var(--ddu-panel-top), var(--ddu-panel-bottom));
 }
 
-body.ddu-hide-hotbar #hotbar { display: none; }
 
 /*
  * Pas de fond commun (demande de l'utilisateur, 2026-09-27) : chaque élément garde son cadre, et les vides

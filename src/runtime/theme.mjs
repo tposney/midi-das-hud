@@ -14,10 +14,6 @@ export function registerTheme() {
   hidden("themeWorldLibrary", "world", Array, []);
   hidden("theme", "user", String, "");
   hidden("themeLibrary", "user", Array, []);
-  game.settings.registerMenu(MODULE_ID, "themeMenu", {
-    name: "DDU.Theme.Menu.Name", label: "DDU.Theme.Menu.Label", hint: "DDU.Theme.Menu.Hint",
-    icon: "fa-solid fa-palette", type: ThemeEditor, restricted: false
-  });
 }
 
 /** Au `ready` : le thème en vigueur. */

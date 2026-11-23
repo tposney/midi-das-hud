@@ -81,6 +81,7 @@
       },
       "AddRow": "Ajouter une rangée",
       "RemoveRow": "Retirer une rangée",
+      "HudSwitch": "Choisir son HUD",
       "Collapse": "Masquer la barre d'actions",
       "Expand": "Afficher la barre d'actions",
       "EndTurn": "Fin du tour",
@@ -310,18 +311,6 @@
       "partyHealthExact": {
         "Name": "Groupe : PV exacts entre joueurs",
         "Hint": "Chaque joueur voit les PV exacts de tous les membres du groupe, pas seulement des siens."
-      },
-      "bar": {
-        "Name": "Barre d'actions",
-        "Hint": "Affiche la barre d'actions façon BG3 en bas de l'écran pour le personnage contrôlé."
-      },
-      "barHideHotbar": {
-        "Name": "Barre : replier la barre de macros",
-        "Hint": "Cache la barre de macros de Foundry quand la Barre d'actions est là."
-      },
-      "barGMHotbar": {
-        "Name": "Barre : le MJ garde la barre de macros",
-        "Hint": "Chez le MJ, la barre de macros de Foundry reste affichée et la Barre d'actions se place au-dessus. Les joueurs suivent leur propre réglage."
       },
       "barFullTooltips": {
         "Name": "Barre : infobulles détaillées",

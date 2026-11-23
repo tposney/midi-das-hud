@@ -110,12 +110,3 @@ export function registerBar() {
   });
 }
 
-/**
- * Replier la barre de macros du cœur quand la Barre la remplace. Réglage de monde pour le MJ : garder sa
- * barre de macros, la Barre se posant au-dessus (elle est la première enfant de #ui-bottom, la barre de
- * macros suit).
- */
-export function applyHotbarSetting() {
-  const gmKeeps = game.user?.isGM && setting("barGMHotbar");
-  document.body.classList.toggle("ddu-hide-hotbar", !!bar && setting("barHideHotbar") && !gmKeeps);
-}

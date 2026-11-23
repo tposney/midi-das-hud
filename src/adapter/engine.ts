@@ -104,6 +104,11 @@ export function useFromBar(subject: { use(usage?: object, dialog?: object, messa
   return subject.use(usage, dialog, message);
 }
 
+/** midi's Turn HUD switcher at the bar's button */
+export function hudSwitcher(anchor: HTMLElement) {
+  midi()?.hud.switcher(anchor);
+}
+
 export const correctionAvailable = () => false;
 export const openCorrection = (_subject: unknown) => null;
 

@@ -16,7 +16,7 @@ import {
 import { budgetOf } from "../adapter/engine.js";
 import { iconEffectsOf, healthOf, healthPolicyFor, isDead } from "../adapter/actor.mjs";
 import { veilFor } from "../core/health.js";
-import { loc, setting } from "../shared.mjs";
+import { loc, setting, hudChosen } from "../shared.mjs";
 
 /** États montrés en pastille sur le portrait, du plus important au moins important. */
 const STATUS_PRIORITY = [
@@ -60,7 +60,7 @@ export class Frieze {
 
   render() {
     const combat = this.combat;
-    const show = setting("frieze") && friezeWanted(combat, { prepToPlayers: setting("friezePrepToPlayers") });
+    const show = hudChosen() && setting("frieze") && friezeWanted(combat, { prepToPlayers: setting("friezePrepToPlayers") });
     this.element.hidden = !show;
     const entries = show ? entriesOf(combat, { hideDefeated: setting("friezeHideDefeated") }) : [];
 

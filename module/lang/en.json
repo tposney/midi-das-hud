@@ -81,6 +81,7 @@
       },
       "AddRow": "Add a row",
       "RemoveRow": "Remove a row",
+      "HudSwitch": "Choose your HUD",
       "Collapse": "Hide the action bar",
       "Expand": "Show the action bar",
       "EndTurn": "End Turn",
@@ -310,18 +311,6 @@
       "partyHealthExact": {
         "Name": "Party: exact Hit Points between players",
         "Hint": "Every player sees the exact HP of all party members, not only their own."
-      },
-      "bar": {
-        "Name": "Action bar",
-        "Hint": "Shows the BG3-style action bar at the bottom of the screen for the controlled character."
-      },
-      "barHideHotbar": {
-        "Name": "Bar: collapse the macro bar",
-        "Hint": "Hides Foundry's macro bar when the action bar is shown."
-      },
-      "barGMHotbar": {
-        "Name": "Bar: GM keeps the macro bar",
-        "Hint": "On the GM's screen, Foundry's macro bar stays visible and the action bar sits above it. Players follow their own setting."
       },
       "barFullTooltips": {
         "Name": "Bar: detailed tooltips",

@@ -109,6 +109,7 @@
       "ClimbMenu": "Escalada: subir, descer, soltar-se",
       "NonLethalOn": "Ataques não letais: um golpe corpo a corpo que reduziria uma criatura a 0 PV a deixa com 1 PV, Inconsciente (clique para desativar)",
       "NonLethalOff": "Ataques letais (clique para ativar ataques não letais: nocautear em vez de matar)",
+      "HudSwitch": "Escolher seu HUD",
       "Collapse": "Ocultar a barra de ações",
       "Expand": "Mostrar a barra de ações",
       "TwoHandedOff": "Mão secundária ocupada por {name} (duas mãos)",
@@ -308,18 +309,6 @@
       "partyHealthExact": {
         "Name": "Grupo: mostrar PV exatos entre jogadores",
         "Hint": "Cada jogador vê os PV exatos de todos os integrantes do grupo, e não apenas os dos próprios personagens."
-      },
-      "bar": {
-        "Name": "Barra de ações",
-        "Hint": "Exibe uma barra de ações ao estilo BG3 na parte inferior da tela para o personagem selecionado."
-      },
-      "barHideHotbar": {
-        "Name": "Barra: recolher barra de macros",
-        "Hint": "Oculta a barra de macros do Foundry enquanto a barra de ações estiver visível."
-      },
-      "barGMHotbar": {
-        "Name": "Barra: manter macros visíveis para o mestre",
-        "Hint": "Na tela do mestre, a barra de macros do Foundry continua visível, com a barra de ações logo acima. Os jogadores seguem suas próprias configurações."
       },
       "barFullTooltips": {
         "Name": "Barra: dicas detalhadas",

@@ -17,13 +17,13 @@ const refreshAll = () => Portrait.refreshFor(null, { flash: false });
 export function registerSettings(rescale, refade) {
   // §54 : la fenêtre de jet à la BG3 quand le MJ demande un jet (runtime/roll-window.mjs) ; coupée, celle de dnd5e.
   game.settings.register(MODULE_ID, "rollWindow", {
-    name: "DDU.Settings.rollWindow.Name", hint: "DDU.Settings.rollWindow.Hint", scope: "client", config: true, type: Boolean, default: true
+    name: "DDU.Settings.rollWindow.Name", hint: "DDU.Settings.rollWindow.Hint", scope: "client", config: false, type: Boolean, default: true
   });
   game.settings.register(MODULE_ID, "portraitImage", {
     name: "DDU.Settings.PortraitImage.Name",
     hint: "DDU.Settings.PortraitImage.Hint",
     scope: "client",
-    config: true,
+    config: false,
     type: String,
     choices: {
       actor: "DDU.Settings.PortraitImage.Actor",
@@ -43,7 +43,7 @@ export function registerSettings(rescale, refade) {
       name: `DDU.Settings.${key}.Name`,
       hint: `DDU.Settings.${key}.Hint`,
       scope: "client",
-      config: true,
+      config: false,
       type: Number,
       range: { min: 50, max: 150, step: 5 },
       default: 100,
@@ -55,7 +55,7 @@ export function registerSettings(rescale, refade) {
     name: "DDU.Settings.ScaleAuto.Name",
     hint: "DDU.Settings.ScaleAuto.Hint",
     scope: "client",
-    config: true,
+    config: false,
     type: Boolean,
     default: true,
     onChange: auto => rescale({ auto })
@@ -65,7 +65,7 @@ export function registerSettings(rescale, refade) {
     name: "DDU.Settings.FadeOpacity.Name",
     hint: "DDU.Settings.FadeOpacity.Hint",
     scope: "client",
-    config: true,
+    config: false,
     type: Number,
     range: { min: 10, max: 100, step: 5 },
     default: 50,
@@ -76,7 +76,7 @@ export function registerSettings(rescale, refade) {
     name: "DDU.Settings.EnemyHealth.Name",
     hint: "DDU.Settings.EnemyHealth.Hint",
     scope: "world",
-    config: true,
+    config: false,
     type: String,
     choices: Object.fromEntries(POLICIES.map(p => [p, `DDU.Settings.EnemyHealth.${p}`])),
     default: "tiers",
@@ -88,11 +88,11 @@ export function registerSettings(rescale, refade) {
 export function registerFriezeSettings(redraw) {
   const client = (key, def, extra = {}) => game.settings.register(MODULE_ID, key, {
     name: `DDU.Settings.${key}.Name`, hint: `DDU.Settings.${key}.Hint`,
-    scope: "client", config: true, type: Boolean, default: def, onChange: redraw, ...extra
+    scope: "client", config: false, type: Boolean, default: def, onChange: redraw, ...extra
   });
   const world = (key, def, extra = {}) => game.settings.register(MODULE_ID, key, {
     name: `DDU.Settings.${key}.Name`, hint: `DDU.Settings.${key}.Hint`,
-    scope: "world", config: true, type: Boolean, default: def, onChange: redraw, ...extra
+    scope: "world", config: false, type: Boolean, default: def, onChange: redraw, ...extra
   });
   client("frieze", true);
   client("friezeRound", true);
@@ -114,7 +114,7 @@ export function registerFriezeSettings(redraw) {
 export function registerPartySettings(redraw, reattach) {
   const reg = (key, scope, type, def, extra = {}) => game.settings.register(MODULE_ID, key, {
     name: `DDU.Settings.${key}.Name`, hint: `DDU.Settings.${key}.Hint`,
-    scope, config: true, type, default: def, onChange: redraw, ...extra
+    scope, config: false, type, default: def, onChange: redraw, ...extra
   });
   reg("party", "client", Boolean, true);
   reg("partyPosition", "client", String, "left", {
@@ -156,7 +156,7 @@ export function registerPartySettings(redraw, reattach) {
 export function registerCanvasSettings(rulers) {
   const reg = (key, scope, def, extra = {}) => game.settings.register(MODULE_ID, key, {
     name: `DDU.Settings.${key}.Name`, hint: `DDU.Settings.${key}.Hint`,
-    scope, config: true, type: Boolean, default: def, ...extra
+    scope, config: false, type: Boolean, default: def, ...extra
   });
   // §49 : aplats / pastilles fondues / petits ronds — une case à cocher avant la 0.27.0 (relue par `pathStyleOf`).
   reg("softPath", "client", "soft", { onChange: rulers, type: String,
@@ -171,14 +171,11 @@ export function registerCanvasSettings(rulers) {
  * @param {Function} redraw   Redessiner la Barre.
  * @param {Function} hotbar   Appliquer « replier la barre de macros ».
  */
-export function registerBarSettings(redraw, hotbar) {
+export function registerBarSettings(redraw) {
   const reg = (key, scope, def, extra = {}) => game.settings.register(MODULE_ID, key, {
     name: `DDU.Settings.${key}.Name`, hint: `DDU.Settings.${key}.Hint`,
-    scope, config: true, type: Boolean, default: def, onChange: redraw, ...extra
+    scope, config: false, type: Boolean, default: def, onChange: redraw, ...extra
   });
-  reg("bar", "client", true);
-  reg("barHideHotbar", "client", true, { onChange: hotbar });
-  reg("barGMHotbar", "world", false, { onChange: hotbar });
   reg("barFullTooltips", "client", false);
   reg("barLockPlayers", "world", false);
   // §62 (issue #9) : l'onglet choisi est retenu par personnage sur ce client (mémoire dans `barTabs`, caché).
@@ -187,7 +184,7 @@ export function registerBarSettings(redraw, hotbar) {
   // §52 : jeux d'armes en rotation sur ce client (flèches et raccourcis), de 2 à 6.
   game.settings.register(MODULE_ID, "weaponSets", {
     name: "DDU.Settings.weaponSets.Name", hint: "DDU.Settings.weaponSets.Hint",
-    scope: "client", config: true, type: Number, range: { min: 2, max: 6, step: 1 }, default: 2, onChange: redraw
+    scope: "client", config: false, type: Number, range: { min: 2, max: 6, step: 1 }, default: 2, onChange: redraw
   });
   // §51 : repliée par sa languette (ou le raccourci) — seul l'onglet reste. Réglage client, comme `partyCollapsed`.
   game.settings.register(MODULE_ID, "barCollapsed", {

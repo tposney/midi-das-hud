@@ -5,11 +5,11 @@
  * applications) ← runtime/ (hooks) ← ce fichier. L'interface lit l'état et lance les activités par
  * `activity.use()` ; elle ne décide aucune règle.
  */
-import { MODULE_ID, log } from "./shared.mjs";
+import { MODULE_ID, log, setHudChosen } from "./shared.mjs";
 import { registerSettings, registerFriezeSettings, registerPartySettings, registerBarSettings,
   registerCanvasSettings } from "./settings.mjs";
 import { refreshRulers } from "./apps/canvas.mjs";
-import { registerBar, startBar, getBar, applyHotbarSetting } from "./runtime/bar.mjs";
+import { registerBar, startBar, getBar } from "./runtime/bar.mjs";
 import { applyScale, applyFade, startDisplay, migrateScale } from "./runtime/display.mjs";
 import { registerKeys } from "./runtime/keys.mjs";
 import { registerPortraits } from "./runtime/portraits.mjs";
@@ -22,7 +22,7 @@ import { midi } from "./adapter/midi-api.js";
 import { Portrait } from "./apps/portrait.mjs";
 import { PortraitPreview } from "./apps/preview.mjs";
 import { registerTheme, startTheme } from "./runtime/theme.mjs";
-import { registerSettingsWindow } from "./runtime/settings-window.mjs";
+import { hudSettings, HUD_CREDIT } from "./runtime/settings-window.mjs";
 import { registerRollWindow } from "./runtime/roll-window.mjs";
 import { ThemeEditor } from "./apps/theme-editor.mjs";
 import { currentTheme } from "./adapter/theme.mjs";
@@ -33,7 +33,7 @@ Hooks.once("init", () => {
   registerSettings(applyScale, applyFade);
   registerFriezeSettings(() => getFrieze()?.scheduleRender());
   registerPartySettings(() => getParty()?.scheduleRender(), () => getParty()?.reattach());
-  registerBarSettings(() => getBar()?.scheduleRender(), applyHotbarSetting);
+  registerBarSettings(() => getBar()?.scheduleRender());
   registerPortraits();
   registerFrieze();
   registerParty();
@@ -43,7 +43,6 @@ Hooks.once("init", () => {
   registerCanvas();
   registerTheme();
   registerRollWindow();   // §54 : la fenêtre de jet à la BG3 quand le MJ demande un jet (moteur ≥ 0.262.0)
-  registerSettingsWindow();   // la fenêtre de réglages DAS (moteur ≥ 0.241.0), déclarée au `setup`
 
   game.modules.get(MODULE_ID).api = {
     /** État vu par le module (le moteur est lu à la demande : il pose son api à son propre init). */
@@ -241,10 +240,15 @@ Hooks.once("ready", async () => {
   startParty();
   startBar();
   // midi's HUD registry: "DAS HUD" in the Turn HUD choices
-  midi()?.hud.register("midi-hud.bar", { label: "DAS HUD", show: () => getBar()?.scheduleRender(), hide: () => {} });
+  // midi's Turn HUD: shown (bar, strip, party) only while the player has DAS HUD chosen; its settings in midi's window
+  const redrawAll = () => { getBar()?.scheduleRender(); getFrieze()?.scheduleRender?.(); getParty()?.scheduleRender?.(); };
+  midi()?.hud.register("midi-hud", {
+    label: "DAS HUD", settings: hudSettings(), credit: HUD_CREDIT,
+    show: () => { setHudChosen(true); redrawAll(); },
+    hide: () => { setHudChosen(false); redrawAll(); }
+  });
   startDisplay();
   applyScale();   // puis chaque composant, à sa propre taille
-  applyHotbarSetting();
   route("controlToken", "preview", () => {
     if ( preview?.rendered ) preview.render();
   });

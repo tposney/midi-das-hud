@@ -27,10 +27,10 @@ import { layoutHost, readLayout, writeLayout } from "../adapter/forms.mjs";
 import { matcherFor, equipActive } from "../adapter/weapon-return.mjs";
 import { viewedCombat, nameFor } from "../adapter/combat.mjs";
 import { combatantOf, currentActor } from "../adapter/party.mjs";
-import { budgetOf, movementOf, multiattackOf, lightOf, carriedLightOf, toggleLight, sneakingOf, toggleSneak, climbOf, climbEntriesOf, issuesOf, weaponIssuesOf, nonLethalOf, setNonLethalOf, ammoOf, setAmmoOf, withoutDasAvailable, useWithoutDas, correctionAvailable, openCorrection, useFromBar } from "../adapter/engine.js";
+import { budgetOf, movementOf, multiattackOf, lightOf, carriedLightOf, toggleLight, sneakingOf, toggleSneak, climbOf, climbEntriesOf, issuesOf, weaponIssuesOf, nonLethalOf, setNonLethalOf, ammoOf, setAmmoOf, withoutDasAvailable, useWithoutDas, correctionAvailable, openCorrection, useFromBar, hudSwitcher } from "../adapter/engine.js";
 import { climbButtonShown, ringTooltip } from "../core/climb.js";
 import { WeaponSetsConfig } from "./weapon-sets.mjs";
-import { MODULE_ID, loc, setting } from "../shared.mjs";
+import { MODULE_ID, loc, setting, hudChosen } from "../shared.mjs";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
@@ -189,7 +189,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
   /** The content for the shown actor (none: hidden); `options.keepLayout` keeps the layout in memory */
   async _renderHTML(context, options) {
     let keepLayout = !!options.keepLayout;
-    const actor = setting("bar") ? this.#pickActor() : null;
+    const actor = hudChosen() ? this.#pickActor() : null;
     if ( actor !== this.actor ) {
       this.portrait?.destroy();
       this.portrait = null;
@@ -276,7 +276,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
    * pour ces raisons), mesuré le 2026-10-18. Rendu complet si l'acteur montré a changé.
    */
   refreshPosition() {
-    const actor = setting("bar") ? this.#pickActor() : null;
+    const actor = hudChosen() ? this.#pickActor() : null;
     if ( !actor || (actor !== this.actor) || !this.#views.size ) return this.render({ keepLayout: true });
     const ctx = this.#context();
     this.ctx = ctx;
@@ -726,7 +726,9 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
     box.className = "ddu-bar__rows";
     const hidden = this.canEdit ? "" : " hidden";
     // §51 : replier la Barre — toujours là, même en lecture seule (c'est un réglage de ce client, pas la disposition).
-    box.innerHTML = `<button type="button" data-action="collapse" data-tooltip="${esc(loc("Bar.Collapse"))}">
+    box.innerHTML = `<button type="button" data-action="hudSwitch" data-tooltip="${esc(loc("Bar.HudSwitch"))}">
+        <i class="fa-solid fa-table-cells"></i></button>
+      <button type="button" data-action="collapse" data-tooltip="${esc(loc("Bar.Collapse"))}">
         <i class="fa-solid fa-chevron-down"></i></button>
       <button type="button" data-action="lock" class="${this.layout.locked ? "ddu-on" : ""}"${hidden}
         data-tooltip="${esc(loc(this.layout.locked ? "Bar.Unlock" : "Bar.Lock"))}">
@@ -837,6 +839,7 @@ export class Bar extends foundry.applications.api.ApplicationV2 {
       case "hpApply": return this.#applyHP(target.dataset.kind);
       case "endConcentration": return this.canEdit && this.actor.endConcentration();
       case "filter": return this.#toggleFilter(target);
+      case "hudSwitch": return hudSwitcher(target);
       case "barTab":
         this.tab = target.dataset.tab;
         this.#saveTab();
