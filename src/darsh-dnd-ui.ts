@@ -228,7 +228,8 @@ Hooks.once("init", () => {
         })),
         arrows: el.querySelectorAll<HTMLElement>(".ddu-weapons__arrow").length,
         weapons: bar.layout.weapons,
-        equipped: token.actor.items.filter(i => i.type === "weapon").map(i => ({ id: i.id, name: i.name, equipped: !!i.system.equipped }))
+        // @ts-expect-error no dnd5e types
+        equipped: token.actor.items.filter(i => (i.type as string) === "weapon").map(i => ({ id: i.id, name: i.name, equipped: !!i.system.equipped }))
       };
     }
   };

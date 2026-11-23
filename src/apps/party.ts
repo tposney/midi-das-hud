@@ -208,7 +208,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
       }
       // Moteur §282 : le MJ voit l'étoile de chaque personnage joueur, éteinte quand il n'a pas l'Inspiration ; un clic la donne ou la retire.
       const inspired = hasInspiration(actor);
-      const gm = game.user.isGM && (actor.type === "character");
+      const gm = game.user.isGM && ((actor.type as string) === "character");
       if ( inspired || gm ) {
         const tip = gm ? loc(inspired ? "Party.InspirationRemove" : "Party.InspirationGive") : loc("Party.Inspiration");
         frame.insertAdjacentHTML("beforeend", `<i class="ddu-party__inspiration ${inspired ? "fa-solid" : "fa-regular ddu-party__inspiration--off"}`
@@ -248,7 +248,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   /* -------------------------------------------- */
 
   #resolve(target) {
-    const li = target?.closest?.(".ddu-party__member");
+    const li = target?.closest?.<HTMLElement>(".ddu-party__member");
     if ( !li ) return null;
     const token = li.dataset.tokenId ? canvas.scene?.tokens.get(li.dataset.tokenId) : null;
     const actor = token?.actor ?? game.actors.get(li.dataset.actorId);
@@ -260,12 +260,12 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   #listen() {
     const el = this.element;
     el.addEventListener("click", event => {
-      if ( (event.target as HTMLElement).closest?.(".ddu-party__toggle") ) {
+      if ( (event.target as HTMLElement).closest?.<HTMLElement>(".ddu-party__toggle") ) {
         return game.settings.set(MODULE_ID, "partyCollapsed", !setting("partyCollapsed"));
       }
       const r = this.#resolve(event.target);
       if ( !r ) return;
-      if ( (event.target as HTMLElement).closest?.(".ddu-party__inspiration--gm") ) return setHeroicOf(r.actor, !hasInspiration(r.actor));
+      if ( (event.target as HTMLElement).closest?.<HTMLElement>(".ddu-party__inspiration--gm") ) return setHeroicOf(r.actor, !hasInspiration(r.actor));
       const placeable = r.token?.object;
       if ( !placeable || !placeable.visible ) return;
       if ( r.actor.isOwner ) placeable.control({ releaseOthers: !(event.ctrlKey || event.metaKey || event.shiftKey) });
@@ -290,7 +290,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     });
     el.addEventListener("dragover", event => {
       if ( !this.dragId || !game.user.isGM ) return;
-      const li = (event.target as HTMLElement).closest?.(".ddu-party__member:not(.ddu-party__member--companion)");
+      const li = (event.target as HTMLElement).closest?.<HTMLElement>(".ddu-party__member:not(.ddu-party__member--companion)");
       if ( !li ) return;
       event.preventDefault();
       this.#clearDropMarks();
@@ -304,8 +304,8 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   }
 
   #onHover(event, entering) {
-    const li = (event.target as HTMLElement).closest?.(".ddu-party__member");
-    const related = event.relatedTarget?.closest?.(".ddu-party__member");
+    const li = (event.target as HTMLElement).closest?.<HTMLElement>(".ddu-party__member");
+    const related = (event.relatedTarget as HTMLElement | null)?.closest?.<HTMLElement>(".ddu-party__member");
     if ( li && related === li ) return;
     this.highlighted?._onHoverOut?.(event);
     this.highlighted = null;
@@ -340,7 +340,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   async #onDrop(event) {
     const id = this.dragId;
     this.dragId = null;
-    const li = (event.target as HTMLElement).closest?.(".ddu-party__member:not(.ddu-party__member--companion)");
+    const li = (event.target as HTMLElement).closest?.<HTMLElement>(".ddu-party__member:not(.ddu-party__member--companion)");
     const side = li ? this.#dropSide(event, li) : null;
     this.#clearDropMarks();
     if ( !id || !li || !game.user.isGM ) return;

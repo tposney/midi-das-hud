@@ -21,6 +21,20 @@ declare module "fvtt-types/configuration" {
   interface AssumeHookRan {
     ready: never;
   }
+  interface FlagConfig {
+    Actor: {
+      "midi-hud"?: {
+        /** The bar's layout (core/layout's Layout) */
+        layout?: import("./core/layout.js").Layout;
+        /** A polymorphed creature's layouts, by form key */
+        forms?: Record<string, import("./core/layout.js").Layout>;
+        /** The player raised their character's hand (party portraits) */
+        handRaised?: boolean;
+        /** Weapons that left the sheet, by item id, to put back in their set when they return (adapter/weapon-return) */
+        departed?: Record<string, { name?: string, type?: string, source?: string | null, at?: number }>;
+      };
+    };
+  }
   interface ModuleConfig {
     "midi-hud": { api: Record<string, unknown> };
   }

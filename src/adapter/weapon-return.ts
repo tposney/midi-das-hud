@@ -26,7 +26,7 @@ export async function recordDeparture(item) {
   const raw = readLayout(layoutHost(actor));
   const ref = refOf(item);
   if ( !raw?.weapons?.sets?.some?.(set => set?.includes?.(ref)) ) return false;
-  const departed = { ...(actor.getFlag(MODULE_ID, DEPARTED) ?? {}), [item.id]: { ...signature(item), at: Date.now() } };
+  const departed: Record<string, { at?: number }> = { ...(actor.getFlag(MODULE_ID, DEPARTED) ?? {}), [item.id]: { ...signature(item), at: Date.now() } };
   const keep = new Set(Object.entries(departed).sort((a, b) => (b[1].at ?? 0) - (a[1].at ?? 0)).slice(0, LOST_MAX).map(([id]) => id));
   await actor.setFlag(MODULE_ID, `${DEPARTED}.${item.id}`, departed[item.id]);
   for ( const id of Object.keys(departed).filter(id => !keep.has(id)) ) await actor.unsetFlag(MODULE_ID, `${DEPARTED}.${id}`);

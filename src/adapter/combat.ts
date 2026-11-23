@@ -53,7 +53,7 @@ export function nameFor(combatant) {
 export function subtitleFor(combatant) {
   const actor = combatant.actor;
   if ( !actor ) return "";
-  if ( actor.type === "character" ) {
+  if ( (actor.type as string) === "character" ) {
     const level = actor.system.details?.level;
     return level ? game.i18n.format("DDU.Frieze.Level", { level }) : "";
   }

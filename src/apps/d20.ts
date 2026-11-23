@@ -37,12 +37,14 @@ export class D20Panel {
     const skills = CONFIG.DND5E.skills;
     const sys = actor.system;
     const abilityRows = Object.entries(abilities).map(([id, a]) => {
+      // @ts-expect-error no dnd5e types
       const data = sys.abilities?.[id];
       if ( !data ) return "";
       return `<li><button type="button" data-roll="check" data-key="${id}">
           <span>${esc(game.i18n.localize(a.label))}</span><b>${signed(data.mod ?? 0)}</b></button></li>`;
     }).join("");
     const saveRows = Object.entries(abilities).map(([id, a]) => {
+      // @ts-expect-error no dnd5e types
       const data = sys.abilities?.[id];
       if ( !data ) return "";
       const prof = data.proficient ? " ddu-d20--prof" : "";
@@ -52,6 +54,7 @@ export class D20Panel {
     // Compétences groupées par caractéristique.
     const groups = {};
     for ( const [id, s] of Object.entries(skills) ) {
+      // @ts-expect-error no dnd5e types
       const data = sys.skills?.[id];
       if ( !data ) continue;
       (groups[data.ability ?? s.ability] ??= []).push({ id, s, data });
@@ -66,15 +69,19 @@ export class D20Panel {
 
     const panel = document.createElement("div");
     panel.className = "ddu-d20 ddu-frame ddu-frame--panel";
+    // @ts-expect-error no dnd5e types
     const ac = sys.attributes?.ac?.value;
+    // @ts-expect-error no dnd5e types
     const dc = sys.attributes?.spell?.dc;
+    // @ts-expect-error no dnd5e types
+    const concentration = !!sys.attributes?.concentration;
     panel.innerHTML = `<header>${esc(actor.name)}
         ${ac ? `<span>${esc(loc("Bar.AC"))} ${ac}</span>` : ""}${dc ? `<span>${esc(loc("D20.SpellDC"))} ${dc}</span>` : ""}</header>
       <div class="ddu-d20__cols">
         <section><h4>${esc(loc("D20.Checks"))}</h4><ul>${abilityRows}</ul>
           <h4>${esc(loc("D20.Other"))}</h4><ul>
             <li><button type="button" data-roll="initiative"><span>${esc(loc("D20.Initiative"))}</span></button></li>
-            ${sys.attributes?.concentration ? `<li><button type="button" data-roll="concentration">
+            ${concentration ? `<li><button type="button" data-roll="concentration">
               <span>${esc(loc("D20.Concentration"))}</span></button></li>` : ""}
           </ul></section>
         <section><h4>${esc(loc("D20.Saves"))}</h4><ul>${saveRows}</ul></section>
@@ -96,10 +103,15 @@ export class D20Panel {
     const key = button.dataset.key;
     const dialog = { configure: !event.shiftKey };
     switch ( button.dataset.roll ) {
+      // @ts-expect-error no dnd5e types
       case "check": return actor.rollAbilityCheck({ ability: key, event }, dialog);
+      // @ts-expect-error no dnd5e types
       case "save": return actor.rollSavingThrow({ ability: key, event }, dialog);
+      // @ts-expect-error no dnd5e types
       case "skill": return actor.rollSkill({ skill: key, event }, dialog);
+      // @ts-expect-error no dnd5e types
       case "concentration": return actor.rollConcentration({ event }, dialog);
+      // @ts-expect-error no dnd5e types
       case "initiative": return actor.rollInitiativeDialog({ event });
     }
   }

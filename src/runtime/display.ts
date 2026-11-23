@@ -65,7 +65,7 @@ export function startDisplay() {
     const sleep = () => element.classList.remove(AWAKE);
     element.addEventListener("dragenter", () => element.classList.add(AWAKE));
     element.addEventListener("dragleave", event => {
-      if ( !element.contains(event.relatedTarget) ) sleep();
+      if ( !element.contains(event.relatedTarget as Node | null) ) sleep();
     });
     for ( const type of ["drop", "dragend", "mouseleave"] ) element.addEventListener(type, sleep);
   }

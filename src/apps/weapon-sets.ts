@@ -131,7 +131,7 @@ export class WeaponSetsConfig extends ApplicationV2 {
     // Glisser : depuis la réserve ou un emplacement — les données Foundry d'un objet (une fiche les comprend aussi), plus l'emplacement
     // d'origine pour un emplacement.
     el.addEventListener("dragstart", ev => {
-      const from = (ev.target as HTMLElement).closest?.(".ddu-weapon-sets__slot[draggable], .ddu-weapon-sets__item[draggable]");
+      const from = (ev.target as HTMLElement).closest?.<HTMLElement>(".ddu-weapon-sets__slot[draggable], .ddu-weapon-sets__item[draggable]");
       if ( !from ) return;
       const slot = from.classList.contains("ddu-weapon-sets__slot") ? { set: Number(from.dataset.set), hand: Number(from.dataset.hand) } : null;
       const item = slot ? resolveRef(this.actor, this.bar.layout.weapons.sets[slot.set]?.[slot.hand])?.item : this.actor.items.get(from.dataset.item);
@@ -139,7 +139,7 @@ export class WeaponSetsConfig extends ApplicationV2 {
       ev.dataTransfer.effectAllowed = "move";
       ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: item.uuid, dduWeaponSlot: slot }));
     });
-    const targetOf = ev => (ev.target as HTMLElement).closest?.(".ddu-weapon-sets__slot:not(.ddu-blocked), [data-part=pool]");
+    const targetOf = ev => (ev.target as HTMLElement).closest?.<HTMLElement>(".ddu-weapon-sets__slot:not(.ddu-blocked), [data-part=pool]");
     el.addEventListener("dragover", ev => {
       const target = targetOf(ev);
       if ( !target || !this.bar.canArrange ) return;
@@ -147,12 +147,12 @@ export class WeaponSetsConfig extends ApplicationV2 {
       for ( const x of el.querySelectorAll<HTMLElement>(".ddu-drop") ) x.classList.remove("ddu-drop");
       target.classList.add("ddu-drop");
     });
-    el.addEventListener("dragleave", ev => (ev.target as HTMLElement).closest?.(".ddu-drop")?.classList.remove("ddu-drop"));
+    el.addEventListener("dragleave", ev => (ev.target as HTMLElement).closest?.<HTMLElement>(".ddu-drop")?.classList.remove("ddu-drop"));
     el.addEventListener("drop", ev => this.#onDrop(ev));
   }
 
   async #onDrop(ev) {
-    const target = (ev.target as HTMLElement).closest?.(".ddu-weapon-sets__slot:not(.ddu-blocked), [data-part=pool]");
+    const target = (ev.target as HTMLElement).closest?.<HTMLElement>(".ddu-weapon-sets__slot:not(.ddu-blocked), [data-part=pool]");
     for ( const x of this.element.querySelectorAll<HTMLElement>(".ddu-drop") ) x.classList.remove("ddu-drop");
     if ( !target || !this.bar.canArrange ) return;
     ev.preventDefault();

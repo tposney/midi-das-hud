@@ -20,7 +20,7 @@ export function partyActors({ mode = "owned", connectedOnly = false } = {}) {
   for ( const user of players ) if ( user.character ) set.add(user.character);
   if ( mode === "owned" ) {
     for ( const actor of game.actors ) {
-      if ( actor.type !== "character" || actor.isPolymorphed ) continue;
+      if ( (actor.type as string) !== "character" || actor.isPolymorphed ) continue;
       if ( players.some(u => actor.testUserPermission(u, "OWNER")) ) set.add(actor);
     }
   }
@@ -35,6 +35,7 @@ export function currentFormOf(original) {
   if ( !scene ) return null;
   for ( const token of scene.tokens ) {
     const actor = token.actor;
+    // @ts-expect-error no dnd5e types
     if ( actor?.isPolymorphed && (actor.getFlag("dnd5e", "originalActor") === original.id) ) return actor;
   }
   return null;
@@ -76,7 +77,7 @@ export function companionsOf(actor, members) {
       if ( summoner.id === actor.id ) out.push(token);
       continue;
     }
-    if ( tActor.type === "character" ) continue;
+    if ( (tActor.type as string) === "character" ) continue;
     if ( owners.length && owners.every(u => tActor.testUserPermission(u, "OWNER")) ) out.push(token);
   }
   return out;

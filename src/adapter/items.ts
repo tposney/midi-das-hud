@@ -81,8 +81,8 @@ export function resolveRef(actor, ref) {
 }
 
 /** Toutes les références valides de l'acteur (objets et leurs activités). */
-export function validRefs(actor) {
-  const set = new Set();
+export function validRefs(actor): Set<string> {
+  const set = new Set<string>();
   for ( const item of actor?.items ?? [] ) {
     set.add(`Item.${item.id}`);
     for ( const a of item.system.activities ?? [] ) set.add(`Item.${item.id}.Activity.${a.id}`);
@@ -142,7 +142,7 @@ export function isActiveItem(item) {
 
 /** Sort utilisable sans préparation, ou préparé. */
 export function isSpellReady(item) {
-  if ( item.type !== "spell" ) return true;
+  if ( (item.type as string) !== "spell" ) return true;
   if ( item.system.level === 0 ) return true;
   return !item.system.canPrepare || (item.system.prepared ?? 0) > 0;
 }
@@ -157,12 +157,12 @@ export function tabOf(item): string | null {
   if ( item?.getFlag?.("dnd5e", "cachedFor") ) return null;
   if ( isBasicAction(item) ) return "common";
   if ( !hasActivities(item) ) return ["feat", "spell"].includes(item.type) ? "passives" : null;
-  if ( item.type === "weapon" ) return "common";
-  if ( item.type === "spell" ) return "class";
+  if ( (item.type as string) === "weapon" ) return "common";
+  if ( (item.type as string) === "spell" ) return "class";
   // Aptitude dont aucune activité ne se déclenche : rien à cliquer dans la Barre (demande du 2026-10-03). Les objets
   // ne sont pas concernés : une lampe porte une activité sans type d'activation et doit rester.
-  if ( (item.type === "feat") && !isActiveItem(item) ) return "passives";
-  if ( item.type === "spell" || item.type === "feat" ) return "class";
+  if ( ((item.type as string) === "feat") && !isActiveItem(item) ) return "passives";
+  if ( (item.type as string) === "spell" || (item.type as string) === "feat" ) return "class";
   return "items";
 }
 
@@ -179,8 +179,8 @@ export function autoEntries(actor) {
     if ( !tab || tab === "passives" ) continue;
     // Une arme naturelle (Attaque à mains nues du Moine, griffes…) n'est jamais « équipée » : elle ne se tient pas en main.
     // Vu en jeu le 2026-10-10 : le Moine n'avait aucune attaque dans sa Barre.
-    if ( item.type === "weapon" && !item.system.equipped && (item.system.type?.value !== "natural") ) continue;
-    if ( item.type === "spell" && !isSpellReady(item) ) continue;
+    if ( (item.type as string) === "weapon" && !item.system.equipped && (item.system.type?.value !== "natural") ) continue;
+    if ( (item.type as string) === "spell" && !isSpellReady(item) ) continue;
     out.push({ ref: `Item.${item.id}`, container: tab });
   }
   // Sorts par niveau, puis nom : la Classe se lit comme un grimoire.
@@ -207,8 +207,8 @@ export function inactiveRefs(actor) {
 export function tabRefs(actor, tab) {
   const items = [...(actor?.items ?? [])].filter(i => tabOf(i) === tab);
   items.sort((a, b) => {
-    const la = a.type === "spell" ? a.system.level : -1;
-    const lb = b.type === "spell" ? b.system.level : -1;
+    const la = (a.type as string) === "spell" ? a.system.level : -1;
+    const lb = (b.type as string) === "spell" ? b.system.level : -1;
     return (la - lb) || a.name.localeCompare(b.name);
   });
   return items.map(i => `Item.${i.id}`);
@@ -223,7 +223,7 @@ export function classLabel(actor) {
     const form = actor.name.match(/\(([^()]+)\)\s*$/)?.[1];
     if ( form ) return form;
   }
-  const names = actor?.items.filter(i => i.type === "class").map(i => i.name) ?? [];
+  const names = actor?.items.filter(i => (i.type as string) === "class").map(i => i.name) ?? [];
   return names.join(" / ");
 }
 
@@ -246,7 +246,7 @@ export function slotsOf(actor) {
 
 /** L'acteur a-t-il des sorts mineurs ? (pour afficher le filtre) */
 export function hasCantrips(actor) {
-  return !!actor?.items.some(i => i.type === "spell" && i.system.level === 0);
+  return !!actor?.items.some(i => (i.type as string) === "spell" && i.system.level === 0);
 }
 
 function usesOf(doc) {
@@ -264,7 +264,7 @@ function usesOf(doc) {
 export function classResources(actor) {
   const out: { item: Item.Implementation, value: number, max: number, period: string }[] = [];
   for ( const item of actor?.items ?? [] ) {
-    if ( item.type !== "feat" || isBasicAction(item) ) continue;
+    if ( (item.type as string) !== "feat" || isBasicAction(item) ) continue;
     const uses = usesOf(item);
     if ( !uses || !["sr", "lr", "day", "dawn", "dusk"].includes(uses.period) ) continue;
     out.push({ item, ...uses });
@@ -308,7 +308,7 @@ export function cellView(actor, ref, ctx): CellViewData | null {
   const engineState = cellStateOf(activity);
   const engineCost = engineState.cost;
   const cost = TIMED.includes(engineCost) ? engineCost : TIMED.includes(type) ? type : (type ? "other" : null);
-  const isSpell = item.type === "spell";
+  const isSpell = (item.type as string) === "spell";
   const spellLevel = isSpell ? item.system.level : null;
   // 0.16.5 : une zone déjà posée à déplacer (Rayon de lune) ne dépense pas d'emplacement — ni grisée, ni tiroir des niveaux.
   const moves = movableZoneOf(activity);
@@ -343,7 +343,7 @@ export function cellView(actor, ref, ctx): CellViewData | null {
   const uses = usesOf(r.activity) ?? usesOf(item) ?? (r.activity ? null : usesOf(activity));
   // 0.20.1 : une arme compte aussi (javelines, dagues) — lancée ou lâchée par darsh-loot, la dernière reste sur la fiche à 0 et la case
   // la lançait encore. Pas une arme naturelle (Attaque à mains nues, griffes).
-  const counted = (item.type === "consumable") || ((item.type === "weapon") && (item.system.type?.value !== "natural"));
+  const counted = ((item.type as string) === "consumable") || (((item.type as string) === "weapon") && (item.system.type?.value !== "natural"));
   const quantity = counted ? (item.system.quantity ?? null) : null;
   const unprepared = isSpell && !ritualCast && !isSpellReady(item);
   const view: CellViewData = {
@@ -390,7 +390,7 @@ export function offhandMode(item) {
 
 /** Armes de l'acteur pour le premier remplissage des jeux d'armes. */
 export function weaponsOf(actor) {
-  return (actor?.items ?? []).filter(i => i.type === "weapon").map(i => ({
+  return (actor?.items ?? []).filter(i => (i.type as string) === "weapon").map(i => ({
     ref: `Item.${i.id}`,
     equipped: !!i.system.equipped,
     ranged: ["simpleR", "martialR"].includes(i.system.type?.value) || !!i.system.range?.long
@@ -427,7 +427,7 @@ export function isTwoHanded(item) {
  */
 export function weaponSetCandidates(actor, extra: (item: Item.Implementation) => boolean = () => false) {
   return (actor?.items?.contents ?? Array.from(actor?.items ?? []))
-    .filter(i => ((i.type === "weapon") && (i.system.identifier !== "unarmed-strike") && !foundry.utils.getProperty(i ?? {}, "flags.dnd5e-combat.basicAction"))
-      || ((i.type === "equipment") && (i.system.type?.value === "shield")) || extra(i))
+    .filter(i => (((i.type as string) === "weapon") && (i.system.identifier !== "unarmed-strike") && !foundry.utils.getProperty(i ?? {}, "flags.dnd5e-combat.basicAction"))
+      || (((i.type as string) === "equipment") && (i.system.type?.value === "shield")) || extra(i))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

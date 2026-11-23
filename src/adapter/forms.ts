@@ -1,3 +1,4 @@
+import type { Layout } from "../core/layout.js";
 /**
  * Où vit la disposition de la Barre d'un acteur (SPEC §5.6, « disposition par forme »).
  *
@@ -15,7 +16,7 @@ import { MODULE_ID } from "../shared.js";
  * @returns {{host: Actor, key: string|null, form: string|null}}
  *   host : l'acteur qui porte la disposition ; key : la clé de forme (null : acteur ordinaire).
  */
-export function layoutHost(actor) {
+export function layoutHost(actor): LayoutHost {
   if ( !actor?.isPolymorphed ) return { host: actor, key: null, form: null };
   const original = game.actors.get(actor.getFlag("dnd5e", "originalActor"));
   if ( !original ) return { host: actor, key: null, form: null };
@@ -30,10 +31,15 @@ export function layoutHost(actor) {
   return key ? { host: original, key, form: actor.name } : { host: actor, key: null, form: null };
 }
 
-export function readLayout({ host, key }) {
-  return key ? host?.getFlag(MODULE_ID, `forms.${key}`) : host?.getFlag(MODULE_ID, "layout");
+/** Where an actor's layout is kept: on its host (a polymorphed creature's original), under its form's key */
+export type LayoutHost = { host: Actor.Implementation | null, key: string | null, form: string | null };
+
+export function readLayout({ host, key }: LayoutHost): Layout | undefined {
+  return key ? host?.getFlag(MODULE_ID, "forms")?.[key] : host?.getFlag(MODULE_ID, "layout");
 }
 
-export function writeLayout({ host, key }, layout) {
-  return key ? host.setFlag(MODULE_ID, `forms.${key}`, layout) : host.setFlag(MODULE_ID, "layout", layout);
+export function writeLayout({ host, key }: LayoutHost, layout) {
+  if ( !host ) return;
+  // setFlag merges: the other forms' layouts stay
+  return key ? host.setFlag(MODULE_ID, "forms", { [key]: layout }) : host.setFlag(MODULE_ID, "layout", layout);
 }
