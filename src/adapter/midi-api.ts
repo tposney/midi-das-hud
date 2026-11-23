@@ -39,8 +39,8 @@ export interface MidiApi {
   requests: { held(): RequestViewLite[] };
   hud: {
     register(id: string, provider: {
-      label: string, show(token: TokenDocument.Implementation | undefined): void | Promise<void>, hide?(): void | Promise<void>,
-      settings?: { tabs: { id: string, label: string, icon?: string, keys: string[], tools?: { label: string, hint?: string, icon?: string, button?: string, open(): void, gmOnly?: boolean }[] }[] },
+      role?: "combat" | "party" | "turnOrder", label: string, show(token: TokenDocument.Implementation | undefined): void | Promise<void>, hide?(): void | Promise<void>,
+      settings?: { tabs: { id: string, label: string, icon?: string, keys: string[], roles?: ("combat" | "party" | "turnOrder")[], tools?: { label: string, hint?: string, icon?: string, button?: string, open(): void, gmOnly?: boolean }[] }[] },
       credit?: string
     }): () => void;
     switcher(anchor: HTMLElement): void;

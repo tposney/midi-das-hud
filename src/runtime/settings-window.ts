@@ -11,7 +11,7 @@ const OPEN = Object.freeze({ theme: () => new ThemeEditor().render({ force: true
 export function hudSettings() {
   return {
     tabs: TABS.map(t => ({
-      id: t.id, icon: t.icon, label: `DDU.SettingsWindow.Tab.${t.id}`,
+      id: t.id, icon: t.icon, label: `DDU.SettingsWindow.Tab.${t.id}`, ...(t.roles ? { roles: [...t.roles] } : {}),
       keys: t.keys.map(key => `${MODULE_ID}.${key}`),
       tools: (t.tools ?? []).map(tool => ({ icon: tool.icon, gmOnly: !tool.everyone, open: OPEN[tool.id],
         label: `DDU.SettingsWindow.Tool.${tool.id}.Name`, hint: `DDU.SettingsWindow.Tool.${tool.id}.Hint`, button: `DDU.SettingsWindow.Tool.${tool.id}.Button` }))

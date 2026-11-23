@@ -16,10 +16,13 @@ export function loc(key: string, data?: Record<string, unknown>): string {
 }
 
 /** Whether midi's Turn HUD setting has this HUD chosen (midi calls the provider's show / hide); every piece checks it */
-let chosen = false;
-export const hudChosen = () => chosen;
-export function setHudChosen(on: boolean) {
-  chosen = !!on;
+/** midi's HUD roles: the bar (combat), the party portraits (party), the initiative strip (turnOrder) */
+export type HudRole = "combat" | "party" | "turnOrder";
+const chosen = new Set<HudRole>();
+export const hudChosen = (role: HudRole) => chosen.has(role);
+export function setHudChosen(role: HudRole, on: boolean) {
+  if ( on ) chosen.add(role);
+  else chosen.delete(role);
 }
 
 /** A DAS HUD setting's key (SettingConfig "midi-das-hud.<key>", types.d.ts) */

@@ -5,7 +5,7 @@
  * applications) <- runtime/ (hooks) <- this file. The interface reads state and starts activities with
  * `activity.use()`; it decides no rules.
  */
-import { MODULE_ID, log, setHudChosen } from "./shared.js";
+import { MODULE_ID, log, setHudChosen, type HudRole } from "./shared.js";
 import { registerSettings, registerFriezeSettings, registerPartySettings, registerBarSettings,
   registerCanvasSettings } from "./settings.js";
 import { refreshRulers } from "./apps/canvas.js";
@@ -243,14 +243,21 @@ Hooks.once("ready", async () => {
   startFrieze();
   startParty();
   startBar();
-  // midi's HUD registry: "DAS HUD" in the Turn HUD choices
-  // midi's Turn HUD: shown (bar, strip, party) only while the player has DAS HUD chosen; its settings in midi's window
-  const redrawAll = () => { getBar()?.scheduleRender(); getFrieze()?.scheduleRender?.(); getParty()?.scheduleRender?.(); };
-  midi()?.hud.register("midi-das-hud", {
-    label: "DAS HUD", settings: hudSettings(), credit: HUD_CREDIT,
-    show: () => { setHudChosen(true); redrawAll(); },
-    hide: () => { setHudChosen(false); redrawAll(); }
-  });
+  // midi's HUD registry, one provider per role (each can be chosen apart): the bar (combat), the party portraits, the
+  // initiative strip (turn order); one settings object, so midi's window shows DAS HUD's tabs once
+  const settings = hudSettings();
+  const pieces: [HudRole, string, () => void][] = [
+    ["combat", "DAS HUD", () => getBar()?.scheduleRender()],
+    ["party", "DAS HUD: party portraits", () => getParty()?.scheduleRender?.()],
+    ["turnOrder", "DAS HUD: initiative strip", () => getFrieze()?.scheduleRender?.()]
+  ];
+  for ( const [role, label, redraw] of pieces ) {
+    midi()?.hud.register(`${MODULE_ID}.${role}`, {
+      role, label, settings, credit: HUD_CREDIT,
+      show: () => { setHudChosen(role, true); redraw(); },
+      hide: () => { setHudChosen(role, false); redraw(); }
+    });
+  }
   startDisplay();
   applyScale();   // then each component, at its own size
   route("controlToken", "preview", () => {

@@ -237,10 +237,6 @@
         "tiers": "By tier: red veil and written state (unhurt, hurt, Bloodied, critical), no numbers",
         "none": "None (only \"Down\" or dead)"
       },
-      "frieze": {
-        "Name": "Initiative strip",
-        "Hint": "Shows the turn order at the top of the screen during combat."
-      },
       "friezeRound": {
         "Name": "Strip: round number",
         "Hint": "Shows \"Round n\" to the left of the strip."
@@ -271,10 +267,6 @@
       "friezeHideDefeated": {
         "Name": "Strip: remove the defeated",
         "Hint": "Defeated creatures disappear from the players' strip."
-      },
-      "party": {
-        "Name": "Party portraits",
-        "Hint": "Shows the party's characters in a column at the side of the screen."
       },
       "partyPosition": {
         "Name": "Party: side",

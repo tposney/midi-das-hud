@@ -89,7 +89,6 @@ export function registerFriezeSettings(redraw) {
     name: `DDU.Settings.${key}.Name`, hint: `DDU.Settings.${key}.Hint`,
     scope: "world", config: false, type: Boolean, default: def, onChange: redraw, ...extra
   });
-  client("frieze", true);
   client("friezeRound", true);
   client("friezeInitiativeText", true);
   client("friezeAutoSelect", false, { onChange: undefined });
@@ -111,7 +110,6 @@ export function registerPartySettings(redraw, reattach) {
     name: `DDU.Settings.${key}.Name`, hint: `DDU.Settings.${key}.Hint`,
     scope, config: false, type, default: def, onChange: redraw, ...extra
   });
-  reg("party", "client", Boolean, true);
   reg("partyPosition", "client", String, "left", {
     choices: {
       left: "DDU.Settings.partyPosition.left",

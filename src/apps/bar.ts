@@ -228,7 +228,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
   /** The content for the shown actor (none: hidden); `options.keepLayout` keeps the layout in memory */
   async _renderHTML(context, options) {
     let keepLayout = !!options.keepLayout;
-    const actor = hudChosen() ? this.#pickActor() : null;
+    const actor = hudChosen("combat") ? this.#pickActor() : null;
     if ( actor !== this.actor ) {
       this.portrait?.destroy();
       this.portrait = null;
@@ -317,7 +317,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
    * if the shown actor changed.
    */
   refreshPosition() {
-    const actor = hudChosen() ? this.#pickActor() : null;
+    const actor = hudChosen("combat") ? this.#pickActor() : null;
     if ( !actor || (actor !== this.actor) || !this.#views.size ) return this.render({ keepLayout: true });
     const ctx = this.#context();
     this.ctx = ctx;

@@ -103,7 +103,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   async _renderHTML() {
     this.element.classList.toggle("ddu-party--right", setting("partyPosition") === "right");
     const combat = viewedCombat();
-    const show = hudChosen() && setting("party") && setting("partyPosition") !== "hidden"
+    const show = hudChosen("party") && setting("partyPosition") !== "hidden"
       && !(setting("partyHideInCombat") && combat?.started);
     const actors = show ? partyActors({ mode: setting("partyMembers"), connectedOnly: setting("partyConnectedOnly") }) : [];
     this.element.hidden = !actors.length;

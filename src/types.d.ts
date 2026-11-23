@@ -69,7 +69,6 @@ declare global {
     "midi-das-hud.scaleAuto": boolean;
     "midi-das-hud.fadeOpacity": number;
     "midi-das-hud.enemyHealth": "exact" | "tiers" | "none";
-    "midi-das-hud.frieze": boolean;
     "midi-das-hud.friezeRound": boolean;
     "midi-das-hud.friezeInitiativeText": boolean;
     "midi-das-hud.friezeAutoSelect": boolean;
@@ -77,7 +76,6 @@ declare global {
     "midi-das-hud.friezePrepToPlayers": boolean;
     "midi-das-hud.friezeEnemyInitiative": boolean;
     "midi-das-hud.friezeHideDefeated": boolean;
-    "midi-das-hud.party": boolean;
     "midi-das-hud.partyPosition": "left" | "right" | "hidden";
     "midi-das-hud.partyPlacement": "auto" | "edge" | "beside";
     "midi-das-hud.partyHideInCombat": boolean;

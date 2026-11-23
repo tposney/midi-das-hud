@@ -237,10 +237,6 @@
         "tiers": "Par paliers : voile rouge et état écrit (indemne, blessé, en sang, critique), sans chiffres",
         "none": "Aucun (seulement « À terre » ou mort)"
       },
-      "frieze": {
-        "Name": "Frise d'initiative",
-        "Hint": "Affiche l'ordre du tour en haut de l'écran pendant les combats."
-      },
       "friezeRound": {
         "Name": "Frise : numéro du round",
         "Hint": "Affiche « Round n » à gauche de la frise."
@@ -271,10 +267,6 @@
       "friezeHideDefeated": {
         "Name": "Frise : retirer les vaincus",
         "Hint": "Les créatures vaincues disparaissent de la frise des joueurs."
-      },
-      "party": {
-        "Name": "Portraits du groupe",
-        "Hint": "Affiche les personnages du groupe en colonne sur le côté de l'écran."
       },
       "partyPosition": {
         "Name": "Groupe : côté",

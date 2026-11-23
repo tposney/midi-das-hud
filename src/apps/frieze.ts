@@ -80,7 +80,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
 
   async _renderHTML() {
     const combat = this.combat;
-    const show = !!combat && hudChosen() && setting("frieze") && friezeWanted(combat, { prepToPlayers: setting("friezePrepToPlayers") });
+    const show = !!combat && hudChosen("turnOrder") && friezeWanted(combat, { prepToPlayers: setting("friezePrepToPlayers") });
     this.element.hidden = !show;
     const entries = show ? entriesOf(combat, { hideDefeated: setting("friezeHideDefeated") }) : [];
 
