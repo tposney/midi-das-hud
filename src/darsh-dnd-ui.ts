@@ -246,7 +246,7 @@ Hooks.once("ready", async () => {
   // midi's HUD registry: "DAS HUD" in the Turn HUD choices
   // midi's Turn HUD: shown (bar, strip, party) only while the player has DAS HUD chosen; its settings in midi's window
   const redrawAll = () => { getBar()?.scheduleRender(); getFrieze()?.scheduleRender?.(); getParty()?.scheduleRender?.(); };
-  midi()?.hud.register("midi-hud", {
+  midi()?.hud.register("midi-das-hud", {
     label: "DAS HUD", settings: hudSettings(), credit: HUD_CREDIT,
     show: () => { setHudChosen(true); redrawAll(); },
     hide: () => { setHudChosen(false); redrawAll(); }

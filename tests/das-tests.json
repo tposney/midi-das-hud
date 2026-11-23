@@ -61,7 +61,7 @@
   },
   "manifest": {
     "except": {
-      "file:midi-hud.js": "the bundle tools/build.ts builds from src/ into dist/",
+      "file:midi-das-hud.js": "the bundle tools/build.ts builds from src/ into dist/",
       "manifest:url": "the repository is not chosen yet"
     }
   }

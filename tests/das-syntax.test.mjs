@@ -30,7 +30,7 @@ const ROOT = join(import.meta.dirname, "..");
 // occupent tous les cœurs, plusieurs secondes. Même délai que le chargement du module (tests/load.test.mjs du moteur).
 vi.setConfig({ testTimeout: 60000 });
 const MODULE = join(ROOT, "module");
-// midi-hud: the scripts are src/ (TypeScript as they are ported, bundled into dist/)
+// midi-das-hud: the scripts are src/ (TypeScript as they are ported, bundled into dist/)
 const SCRIPTS = join(ROOT, "src");
 const configFile = join(ROOT, "tests/das-tests.json");
 const CONFIG = existsSync(configFile) ? JSON.parse(readFileSync(configFile, "utf8")) : {};
@@ -132,7 +132,7 @@ describe("syntaxe des scripts du module", () => {
     const script = `const vm = require("node:vm"), fs = require("node:fs");
       const bad = [];
       for ( const f of JSON.parse(fs.readFileSync(0, "utf8")) ) {
-        // midi-hud: a .ts file is stripped of its types first (esbuild, as the build does)
+        // midi-das-hud: a .ts file is stripped of its types first (esbuild, as the build does)
         try { const code = fs.readFileSync(f, "utf8");
           new vm.SourceTextModule(f.endsWith(".ts") ? require("esbuild").transformSync(code, { loader: "ts", format: "esm" }).code : code, { identifier: f }); }
         catch ( e ) { bad.push({ f, message: e.message }); }
@@ -190,7 +190,7 @@ describe("imports relatifs du module", () => {
       for ( const m of specs ) {
         const target = resolve(dirname(file), m[1]);
         if ( existsSync(target) ) continue;
-        // midi-hud: a ".js" specifier names the TypeScript file (the bundler's and tsc's convention)
+        // midi-das-hud: a ".js" specifier names the TypeScript file (the bundler's and tsc's convention)
         if ( target.endsWith(".js") && existsSync(target.replace(/\.js$/, ".ts")) ) continue;
         if ( excepted(`imports:${rel(file)} → ${m[1]}`) ) continue;
         missing.push(`src/${rel(file)}:${lineOf(code, m.index + m[0].lastIndexOf(m[1]))} — « ${m[1]} » n'existe pas → corriger le chemin ou créer le fichier`

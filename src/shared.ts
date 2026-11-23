@@ -1,4 +1,4 @@
-export const MODULE_ID = "midi-hud";
+export const MODULE_ID = "midi-das-hud";
 
 /** Size settings, one per component (strip, party, bar). */
 export const SCALE_KEYS = Object.freeze(["scaleFrieze", "scaleParty", "scaleBar"] as const);
@@ -22,9 +22,9 @@ export function setHudChosen(on: boolean) {
   chosen = !!on;
 }
 
-/** A DAS HUD setting's key (SettingConfig "midi-hud.<key>", types.d.ts) */
-export type HudSettingKey = { [K in keyof SettingConfig]: K extends `midi-hud.${infer R}` ? R : never }[keyof SettingConfig];
+/** A DAS HUD setting's key (SettingConfig "midi-das-hud.<key>", types.d.ts) */
+export type HudSettingKey = { [K in keyof SettingConfig]: K extends `midi-das-hud.${infer R}` ? R : never }[keyof SettingConfig];
 
-export function setting<K extends HudSettingKey>(key: K): SettingConfig[`midi-hud.${K}`] {
-  return game.settings.get(MODULE_ID, key) as SettingConfig[`midi-hud.${K}`];
+export function setting<K extends HudSettingKey>(key: K): SettingConfig[`midi-das-hud.${K}`] {
+  return game.settings.get(MODULE_ID, key) as SettingConfig[`midi-das-hud.${K}`];
 }

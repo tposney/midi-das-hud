@@ -5,7 +5,7 @@ import type { Layout } from "../core/layout.js";
  * A transformed actor (Wild Shape, Polymorph) is a **new actor on every transformation**,
  * copying the original actor's flags (dnd5e 6, documents/actor/actor.mjs:2846-3106: `flags: o.flags`,
  * `flags.dnd5e.originalActor`, `isPolymorphed`). So its layout is stored **on the original actor**,
- * under a key for the form (`flags["darsh-dnd-ui"].forms.<key>`): the next transformation into the same
+ * under a key for the form (`flags["midi-das-hud"].forms.<key>`): the next transformation into the same
  * form finds it again, and the druid keeps their own. The layout copied onto the transformed actor
  * (the druid's) is ignored.
  */

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { useFromBar } from "../src/adapter/engine.ts";
 
 /**
- * midi-hud: a use from the bar is dnd5e's use (activity.use / item.use), which midi-qol runs as a workflow, with the same
+ * midi-das-hud: a use from the bar is dnd5e's use (activity.use / item.use), which midi-qol runs as a workflow, with the same
  * arguments. (DAS's engine routed spells in an antimagic field through api.antimagic.use; dnd5e 6.1 itself and midi now
  * handle antimagic.)
  */

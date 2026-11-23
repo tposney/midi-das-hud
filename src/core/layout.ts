@@ -1,5 +1,5 @@
 /**
- * The bar's layout, pure (tested by Vitest). Stored in an actor flag (`flags["darsh-dnd-ui"].layout`);
+ * The bar's layout, pure (tested by Vitest). Stored in an actor flag (`flags["midi-das-hud"].layout`);
  * every function returns a new layout.
  *
  * A cell holds a reference relative to the actor: "Item.<id>", "Item.<id>.Activity.<id>" or

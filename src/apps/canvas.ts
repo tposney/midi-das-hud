@@ -206,7 +206,7 @@ export function installMotion() {
         if ( !step ) return options;
         return { ...options, duration: step.duration, easing: step.easing };
       } catch(err) {
-        console.error("darsh-dnd-ui | smooth movement", err);
+        console.error("midi-das-hud | smooth movement", err);
         return options;
       }
     };

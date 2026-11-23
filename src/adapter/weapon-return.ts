@@ -4,7 +4,7 @@
  *
  * Darsh Loot recreates the item at each step (on the ground, then on pickup: a new id), so it can't be found by its
  * reference. On departure, the active GM records its description — name, type, compendium source — in a separate flag
- * (`flags.darsh-dnd-ui.departed.<id>`), so as not to cross the bar's layout writes; on return, an item with the same
+ * (`flags.midi-das-hud.departed.<id>`), so as not to cross the bar's layout writes; on return, an item with the same
  * description that is in no set takes the place back. A place cleared by the bar's cleanup (`weapons.lost`,
  * core/layout.mjs) and a place still on the old reference (no bar was showing this character) are handled alike
  * (`cleanup` then `restoreLost`).

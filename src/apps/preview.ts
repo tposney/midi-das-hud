@@ -1,7 +1,7 @@
 /**
  * Portrait preview: shows the controlled tokens' portrait in its three forms
  * (bar, party, strip) to check it in game before the areas exist. Opened by
- * `game.modules.get("darsh-dnd-ui").api.preview()`.
+ * `game.modules.get("midi-das-hud").api.preview()`.
  */
 import { Portrait } from "./portrait.js";
 import { loc } from "../shared.js";

@@ -1,5 +1,5 @@
 {
-  "name": "midi-hud",
+  "name": "midi-das-hud",
   "version": "0.1.0",
   "description": "DAS HUD: DAS \u00b7 Combat UI by Darshyne (MIT) on midi-qol's turn model",
   "type": "module",

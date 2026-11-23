@@ -1,5 +1,5 @@
 {
-  "id": "midi-hud",
+  "id": "midi-das-hud",
   "title": "DAS HUD",
   "description": "DAS HUD: the action bar, party portraits and initiative strip of <a href=\"https://github.com/Darshyne/darsh-dnd-ui\">DAS \u00b7 Combat UI</a> by Darshyne (MIT), running on midi-qol's turn model: midi's action economy, movement and the reasons an action is greyed out. Not made or endorsed by Darshyne.",
   "version": "0.1.0",
@@ -65,7 +65,7 @@
     ]
   },
   "esmodules": [
-    "midi-hud.js"
+    "midi-das-hud.js"
   ],
   "styles": [
     "styles/darsh-dnd-ui.css"

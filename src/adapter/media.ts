@@ -30,7 +30,7 @@ export function thumbnailOf(src) {
   if ( !pending.has(src) ) {
     pending.set(src, Promise.resolve()
       .then(() => game.video.createThumbnail(src, { width: SIZE, height: SIZE }))
-      .catch(err => { console.warn(`darsh-dnd-ui | thumbnail failed for ${src}`, err); return null; })
+      .catch(err => { console.warn(`midi-das-hud | thumbnail failed for ${src}`, err); return null; })
       .finally(() => pending.delete(src)));
   }
   return pending.get(src);

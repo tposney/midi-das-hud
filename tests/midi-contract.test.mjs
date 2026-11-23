@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
- * midi-hud's contract with midi-qol: every MidiQOL member src/adapter/midi-api.ts declares, and every midi hook the bar
+ * midi-das-hud's contract with midi-qol: every MidiQOL member src/adapter/midi-api.ts declares, and every midi hook the bar
  * listens to, is in midi-next's published surface (docs/surface.json, generated from its code). Skipped without a
  * midi-next checkout beside this one.
  */

@@ -22,7 +22,7 @@ declare module "fvtt-types/configuration" {
   }
   interface FlagConfig {
     Actor: {
-      "midi-hud"?: {
+      "midi-das-hud"?: {
         /** The bar's layout (core/layout's Layout) */
         layout?: import("./core/layout.js").Layout;
         /** A polymorphed creature's layouts, by form key */
@@ -35,10 +35,10 @@ declare module "fvtt-types/configuration" {
     };
   }
   interface ModuleConfig {
-    "midi-hud": { api: Record<string, unknown> };
+    "midi-das-hud": { api: Record<string, unknown> };
   }
   interface RequiredModules {
-    "midi-hud": true;
+    "midi-das-hud": true;
   }
 }
 
@@ -61,45 +61,45 @@ declare global {
 
 declare global {
   interface SettingConfig {
-    "midi-hud.portraitImage": "actor" | "token";
-    "midi-hud.scale": number;
-    "midi-hud.scaleFrieze": number;
-    "midi-hud.scaleParty": number;
-    "midi-hud.scaleBar": number;
-    "midi-hud.scaleAuto": boolean;
-    "midi-hud.fadeOpacity": number;
-    "midi-hud.enemyHealth": "exact" | "tiers" | "none";
-    "midi-hud.frieze": boolean;
-    "midi-hud.friezeRound": boolean;
-    "midi-hud.friezeInitiativeText": boolean;
-    "midi-hud.friezeAutoSelect": boolean;
-    "midi-hud.friezeAutoSelectGM": "none" | "npc" | "all";
-    "midi-hud.friezePrepToPlayers": boolean;
-    "midi-hud.friezeEnemyInitiative": boolean;
-    "midi-hud.friezeHideDefeated": boolean;
-    "midi-hud.party": boolean;
-    "midi-hud.partyPosition": "left" | "right" | "hidden";
-    "midi-hud.partyPlacement": "auto" | "edge" | "beside";
-    "midi-hud.partyHideInCombat": boolean;
-    "midi-hud.partyMembers": "owned" | "assigned";
-    "midi-hud.partyConnectedOnly": boolean;
-    "midi-hud.partyCompanions": boolean;
-    "midi-hud.partyHealthExact": boolean;
-    "midi-hud.partyCollapsed": boolean;
-    "midi-hud.partyOrder": string[];
-    "midi-hud.barFullTooltips": boolean;
-    "midi-hud.barLockPlayers": boolean;
-    "midi-hud.barRememberTab": boolean;
-    "midi-hud.barTabs": Record<string, string>;
-    "midi-hud.weaponSets": number;
-    "midi-hud.barCollapsed": boolean;
-    "midi-hud.softPath": "flat" | "soft" | "dots";
-    "midi-hud.rulerOutOfCombat": boolean;
-    "midi-hud.smoothMovement": boolean;
-    "midi-hud.cameraFollow": boolean;
-    "midi-hud.themeWorld": string;
-    "midi-hud.themeWorldLibrary": SavedTheme[];
-    "midi-hud.theme": string;
-    "midi-hud.themeLibrary": SavedTheme[];
+    "midi-das-hud.portraitImage": "actor" | "token";
+    "midi-das-hud.scale": number;
+    "midi-das-hud.scaleFrieze": number;
+    "midi-das-hud.scaleParty": number;
+    "midi-das-hud.scaleBar": number;
+    "midi-das-hud.scaleAuto": boolean;
+    "midi-das-hud.fadeOpacity": number;
+    "midi-das-hud.enemyHealth": "exact" | "tiers" | "none";
+    "midi-das-hud.frieze": boolean;
+    "midi-das-hud.friezeRound": boolean;
+    "midi-das-hud.friezeInitiativeText": boolean;
+    "midi-das-hud.friezeAutoSelect": boolean;
+    "midi-das-hud.friezeAutoSelectGM": "none" | "npc" | "all";
+    "midi-das-hud.friezePrepToPlayers": boolean;
+    "midi-das-hud.friezeEnemyInitiative": boolean;
+    "midi-das-hud.friezeHideDefeated": boolean;
+    "midi-das-hud.party": boolean;
+    "midi-das-hud.partyPosition": "left" | "right" | "hidden";
+    "midi-das-hud.partyPlacement": "auto" | "edge" | "beside";
+    "midi-das-hud.partyHideInCombat": boolean;
+    "midi-das-hud.partyMembers": "owned" | "assigned";
+    "midi-das-hud.partyConnectedOnly": boolean;
+    "midi-das-hud.partyCompanions": boolean;
+    "midi-das-hud.partyHealthExact": boolean;
+    "midi-das-hud.partyCollapsed": boolean;
+    "midi-das-hud.partyOrder": string[];
+    "midi-das-hud.barFullTooltips": boolean;
+    "midi-das-hud.barLockPlayers": boolean;
+    "midi-das-hud.barRememberTab": boolean;
+    "midi-das-hud.barTabs": Record<string, string>;
+    "midi-das-hud.weaponSets": number;
+    "midi-das-hud.barCollapsed": boolean;
+    "midi-das-hud.softPath": "flat" | "soft" | "dots";
+    "midi-das-hud.rulerOutOfCombat": boolean;
+    "midi-das-hud.smoothMovement": boolean;
+    "midi-das-hud.cameraFollow": boolean;
+    "midi-das-hud.themeWorld": string;
+    "midi-das-hud.themeWorldLibrary": SavedTheme[];
+    "midi-das-hud.theme": string;
+    "midi-das-hud.themeLibrary": SavedTheme[];
   }
 }
