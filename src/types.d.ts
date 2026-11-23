@@ -42,7 +42,18 @@ declare module "fvtt-types/configuration" {
   }
 }
 
+/** Dice So Nice's API, as far as this module uses it */
+interface Dice3d {
+  box?: object;
+  canvas?: HTMLElement;
+  isEnabled?(): boolean;
+  waitFor3DAnimationByMessageID?(messageId: string | null): Promise<boolean>;
+}
+
 declare global {
+  interface ReadyGame {
+    dice3d?: Dice3d;
+  }
   interface CONFIG {
     DND5E: Dnd5eConfig;
   }

@@ -37,10 +37,10 @@ const DSN_MAX_MS = 12000;   // on n'attend jamais Dice So Nice plus longtemps
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /** Les images présentes, cherchées une fois par session (une requête HEAD par emplacement). */
-let skins = null;
+let skins: Promise<Set<string>> | null = null;
 function findSkins() {
   skins ??= Promise.all(SKIN_SLOTS.map(slot => fetch(`${ASSETS}/${slot}.webp`, { method: "HEAD" })
-    .then(r => (r.ok ? slot : null), () => null))).then(found => new Set(found.filter(Boolean)));
+    .then(r => (r.ok ? slot : null), () => null))).then(found => new Set<string>(found.flatMap(s => (s ? [s] : []))));
   return skins;
 }
 
@@ -67,27 +67,39 @@ function d20Image(value, state="", counting=false) {
 /** Les fenêtres ouvertes sur ce poste (runtime/roll-window.mjs les rafraîchit quand un effet change sur leur personnage). */
 export const OPEN_WINDOWS = new Set<RollWindow>();
 
+/** A bonus tile of the roll (ability, proficiency, the GM's modifier, a reserved die) */
+export interface RollTile { kind: string, key?: string, label?: string, value: number | string, img?: string | null, reserve?: boolean }
+/** Help another creature can give the roll (Help, Bardic Inspiration, Guidance) */
+export interface RollAid { kind: string, helper: { name: string, img: string }, token?: TokenDocument.Implementation | null, formula?: string }
+
 /** What the engine's group roll gives the window (its runtime/group-roll) */
 export interface RollPrompt {
   actor: Actor.Implementation;
-  request: { dc?: number | null, type?: string, key?: string, [key: string]: unknown };
-  breakdown?: unknown[];
+  request: { dc?: number | null, hideDc?: boolean, label?: string, type?: string, key?: string, ability?: string, advantage?: boolean, disadvantage?: boolean };
+  breakdown?: RollTile[];
+  mode?: { advantage?: boolean, disadvantage?: boolean } | null;
+  aids: RollAid[];
+  askAid(aid: RollAid): Promise<boolean>;
+  roll(options: { advantage: boolean, mode: string | null, deferBonus: boolean }): Promise<ChatMessage.Implementation | null>;
+  /** Dice added after the roll (Bardic Inspiration on a failure): the total added and each part */
+  afterRoll?(): Promise<{ added: number, parts?: { kind: string, value: number }[] } | null>;
   signal?: AbortSignal;
   deadline?: number;
-  [key: string]: unknown;
+  /** The window's outcome, set by whoever takes the prompt */
+  result?: Promise<unknown>;
 }
 
 export class RollWindow {
   prompt: RollPrompt;
   actor: Actor.Implementation;
   request: RollPrompt["request"];
-  tiles: unknown[];
+  tiles: RollTile[];
   /** Each aid's state: pending, granted, refused */
   aidState: Map<string, "pending" | "granted" | "refused">;
   helped: boolean;
   forced: string | null;
   phase: "ready" | "rolling" | "result";
-  result: { total: number | null, d20s: number[], kept: number | null, shown: number | string, final: boolean, success: boolean | null } | null;
+  result: { total: number | null, d20s: number[], kept: number | null, shown: number | string | null, final: boolean, success: boolean | null } | null;
   skins: Set<string>;
   element: HTMLElement | null;
   resolve: ((value: unknown) => void) | undefined;
@@ -116,7 +128,7 @@ export class RollWindow {
     this.resolve = resolve;
     OPEN_WINDOWS.add(this);
     this.prompt.signal?.addEventListener("abort", () => this.close(), { once: true });
-    findSkins().then(found => {
+    void findSkins().then(found => {
       this.skins = found;
       if ( !this.element ) return;
       this.element.dataset.skin = [...found].join(" ");
@@ -134,7 +146,7 @@ export class RollWindow {
 
   /** Titre et sous-titre à la manière de BG3 : la compétence, puis « Test de Dextérité ». */
   #titles() {
-    const { type, key } = this.request;
+    const { type, key = "" } = this.request;
     const abilities = CONFIG.DND5E.abilities ?? {};
     // §61 : l'initiative demandée au lancement d'un combat (moteur §397) — « Initiative », puis le test de sa caractéristique.
     if ( type === "initiative" ) {
@@ -214,7 +226,7 @@ export class RollWindow {
     const draw = this.skins.has("d20") ? d20Image : d20Svg;
     if ( this.phase !== "result" ) return Array.from({ length: count }, () => draw(20)).join("");
     const values = this.result?.d20s?.length ? this.result.d20s : [this.result?.kept ?? 20];
-    const keptIndex = Math.max(0, values.indexOf(this.result?.kept));
+    const keptIndex = Math.max(0, values.indexOf(this.result?.kept ?? -1));
     return values.map((v, i) => {
       const state = (values.length === 1) ? "kept" : (i === keptIndex ? "kept" : "dropped");
       const counting = i === keptIndex;
@@ -283,16 +295,16 @@ export class RollWindow {
   #tick() {
     const clock = this.element?.querySelector<HTMLElement>(".ddu-roll__clock");
     if ( !clock || !this.prompt.deadline ) return;
-    clock.lastChild.textContent = ` ${Math.max(0, Math.ceil((this.prompt.deadline - Date.now()) / 1000))}`;
+    clock.lastChild!.textContent = ` ${Math.max(0, Math.ceil((this.prompt.deadline - Date.now()) / 1000))}`;
   }
 
   #onClick(event) {
     const act = (event.target as HTMLElement).closest<HTMLElement>("[data-act]")?.dataset.act;
     const aid = (event.target as HTMLElement).closest<HTMLElement>("[data-aid]");
     const force = (event.target as HTMLElement).closest<HTMLElement>("[data-force]");
-    if ( aid && !aid.disabled ) return this.#askAid(Number(aid.dataset.aid));
+    if ( aid && !(aid as HTMLButtonElement).disabled ) return this.#askAid(Number(aid.dataset.aid));
     if ( force && (this.phase === "ready") ) {
-      this.forced = (this.forced === force.dataset.force) ? null : force.dataset.force;
+      this.forced = (this.forced === force.dataset.force) ? null : force.dataset.force ?? null;
       return this.render();
     }
     if ( act === "cancel" ) return this.close();
@@ -334,7 +346,7 @@ export class RollWindow {
     const started = Date.now();
     const dsn = dice3dShown();
     const lower = dsn ? this.#liftDice() : () => {};
-    let message = null;
+    let message: ChatMessage.Implementation | null = null;
     // `deferBonus` : les dés d'après le jet (Inspiration bardique…) attendent que le joueur ait vu son résultat (`afterRoll`, plus bas).
     try { message = await this.prompt.roll({ advantage: this.helped, mode: this.forced, deferBonus: true }); }
     catch ( err ) { console.error(err); }
@@ -344,7 +356,7 @@ export class RollWindow {
     }
     // Le d20 du médaillon tourne tant que Dice So Nice roule (sinon un instant), puis s'arrête sur le chiffre sorti.
     if ( dsn ) {
-      const wait = game.dice3d.waitFor3DAnimationByMessageID?.(message.id) ?? Promise.resolve();
+      const wait = game.dice3d?.waitFor3DAnimationByMessageID?.(message.id) ?? Promise.resolve();
       await Promise.race([wait.catch(() => null), sleep(DSN_MAX_MS)]);
     }
     else await sleep(Math.max(0, SPIN_MS - (Date.now() - started)));
@@ -357,7 +369,7 @@ export class RollWindow {
     const dc = this.request.dc;
     const kept = d20?.total ?? null;
     this.result = { total: roll?.total ?? null, d20s, kept, shown: kept ?? roll?.total ?? "", final: false,
-      success: (dc === null || dc === undefined || !roll) ? null : (roll.total >= dc) };
+      success: (dc === null || dc === undefined || !roll) ? null : ((roll.total ?? 0) >= dc) };
     this.phase = "result";
     this.render();
     await sleep(350);
@@ -378,7 +390,7 @@ export class RollWindow {
    */
   async #countUp(roll) {
     const extraDice = (roll?.dice ?? []).slice(1).map(d => d.total);
-    let shown = Number(this.result.kept ?? 0);
+    let shown = Number(this.result!.kept ?? 0);
     for ( const [i, tile] of this.tiles.entries() ) {
       if ( !this.element ) return;
       if ( tile.reserve ) continue;   // après le jet, s'il est raté (#afterRoll)
@@ -389,7 +401,7 @@ export class RollWindow {
       else if ( /d\d/i.test(value) ) add = sign * Number(extraDice.shift() ?? 0);
       if ( !add ) continue;
       shown += add;
-      this.result.shown = shown;
+      this.result!.shown = shown;
       this.element.querySelector<HTMLElement>(`[data-tile="${i}"]`)?.classList.add("applied");
       const count = this.element.querySelector<HTMLElement>(".ddu-roll__count");
       if ( count ) {
@@ -410,10 +422,10 @@ export class RollWindow {
     const extra = await this.prompt.afterRoll?.().catch(err => { console.error(err); return null; });
     if ( !extra?.added || !this.element ) return;
     const dc = this.request.dc;
-    let shown = Number(this.result.shown) || 0;
+    let shown = Number(this.result!.shown) || 0;
     for ( const part of extra.parts ?? [] ) {
       shown += Number(part.value) || 0;
-      this.result.shown = shown;
+      this.result!.shown = shown;
       if ( part.kind === "inspiration" ) {
         this.reserveUsed = true;
         this.element.querySelector<HTMLElement>('[data-kind="inspiration"]')?.classList.add("applied");
@@ -427,8 +439,8 @@ export class RollWindow {
       }
       await sleep(STEP_MS);
     }
-    this.result.total = (Number(this.result.total) || 0) + extra.added;
-    if ( (dc !== null) && (dc !== undefined) ) this.result.success = this.result.total >= dc;
+    this.result!.total = (Number(this.result!.total) || 0) + extra.added;
+    if ( (dc !== null) && (dc !== undefined) ) this.result!.success = this.result!.total >= dc;
   }
 
   /**
@@ -451,6 +463,6 @@ export class RollWindow {
     const el = this.element;
     this.element = null;
     setTimeout(() => el.remove(), 250);
-    this.resolve?.();
+    this.resolve?.(undefined);
   }
 }
