@@ -1,7 +1,7 @@
 {
   "id": "midi-hud",
-  "title": "Midi-QOL HUD",
-  "description": "A turn HUD for dnd5e on midi-qol's turn model: action bar, party portraits, initiative strip, with midi's action economy, movement and the reasons an action is greyed out. Started from DAS \u00b7 Combat UI by Darshyne (MIT).",
+  "title": "DAS HUD",
+  "description": "DAS HUD: the action bar, party portraits and initiative strip of <a href=\"https://github.com/Darshyne/darsh-dnd-ui\">DAS \u00b7 Combat UI</a> by Darshyne (MIT), running on midi-qol's turn model: midi's action economy, movement and the reasons an action is greyed out. Not made or endorsed by Darshyne.",
   "version": "0.1.0",
   "authors": [
     {

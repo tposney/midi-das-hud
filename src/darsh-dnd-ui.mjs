@@ -240,8 +240,8 @@ Hooks.once("ready", async () => {
   startFrieze();
   startParty();
   startBar();
-  // midi's HUD registry: the bar is "Midi-QOL HUD" there
-  midi()?.hud.register("midi-hud.bar", { label: "Midi-QOL HUD", show: () => getBar()?.scheduleRender(), hide: () => {} });
+  // midi's HUD registry: "DAS HUD" in the Turn HUD choices
+  midi()?.hud.register("midi-hud.bar", { label: "DAS HUD", show: () => getBar()?.scheduleRender(), hide: () => {} });
   startDisplay();
   applyScale();   // puis chaque composant, à sa propre taille
   applyHotbarSetting();
