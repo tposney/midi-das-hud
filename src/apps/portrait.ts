@@ -176,7 +176,7 @@ export class Portrait {
     const el = this.element;
     el.classList.add("ddu-portrait--event");
     const img = el.querySelector<HTMLImageElement>(".ddu-portrait__image img")!;
-    setStill(img, this.img, null);
+    setStill(img, this.img ?? "", null);
     img.alt = this.label ?? "";
     if ( this.showSide ) el.dataset.side = "neutral";   // ni allié ni ennemi : le cadre neutre du thème
     el.dataset.tier = "unhurt";

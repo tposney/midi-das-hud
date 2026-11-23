@@ -27,7 +27,7 @@ export function isVideoSrc(src, extensions) {
  * @param {string|null} [args.fallback]   image fixe de repli
  * @returns {{ src: string|null, video: boolean }}  `video` : il faudra calculer la vignette (si `thumb` manquait)
  */
-export function stillFor({ src, extensions, thumb = null, fallback = null }) {
+export function stillFor({ src, extensions, thumb = null, fallback = null }: { src: string, extensions: unknown, thumb?: string | null, fallback?: string | null }) {
   if ( !isVideoSrc(src, extensions) ) return { src: src || fallback || null, video: false };
   if ( thumb ) return { src: thumb, video: false };
   const still = isVideoSrc(fallback, extensions) ? null : (fallback || null);

@@ -24,7 +24,7 @@ import {
 } from "../adapter/items.js";
 import { iconEffectsOf, adjustHP } from "../adapter/actor.js";
 import { planOf } from "../core/hp-adjust.js";
-import { layoutHost, readLayout, writeLayout } from "../adapter/forms.js";
+import { layoutHost, readLayout, writeLayout, type LayoutHost } from "../adapter/forms.js";
 import { matcherFor, equipActive } from "../adapter/weapon-return.js";
 import { viewedCombat, nameFor } from "../adapter/combat.js";
 import { combatantOf, currentActor } from "../adapter/party.js";
@@ -191,7 +191,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     this.#flush(this.host!, layout);
   }
 
-  #flush = foundry.utils.debounce(async (host, layout) => {
+  #flush = foundry.utils.debounce(async (host: LayoutHost, layout: Layout) => {
     try {
       await writeLayout(host, layout);
     } finally {
@@ -617,7 +617,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     box.className = "ddu-bar__filters ddu-frame ddu-frame--filters";
     const f = this.filter;
     const budget = ctx.budget;
-    const pip = (kind, on) => `<button type="button" class="ddu-filter${f === kind ? " ddu-filter--on" : ""}"
+    const pip = (kind, on?) => `<button type="button" class="ddu-filter${f === kind ? " ddu-filter--on" : ""}"
       data-action="filter" data-filter="${kind}" data-tooltip="${esc(loc(`Bar.Filter.${kind}`))}">
       <span class="ddu-pip ddu-pip--${kind}${on === false ? " ddu-pip--spent" : ""}"></span></button>`;
     let html = pip("action", budget ? budget.action : undefined)
@@ -966,7 +966,7 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     if ( !setting("barRememberTab") ) return;
     const key = this.#tabKey();
     const memory = setting("barTabs") ?? {};
-    if ( (memory[key] ?? "default") === this.tab ) return;
+    if ( !key || (memory[key] ?? "default") === this.tab ) return;
     game.settings.set(MODULE_ID, "barTabs", rememberTab(memory, key, this.tab));
   }
 

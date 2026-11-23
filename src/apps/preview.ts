@@ -13,7 +13,7 @@ export class PortraitPreview extends ApplicationV2 {
     id: "ddu-portrait-preview",
     classes: ["ddu-preview"],
     window: { title: "DDU.Preview.Title", resizable: true },
-    position: { width: 520, height: "auto" }
+    position: { width: 520, height: "auto" as const }
   };
 
   #portraits: Portrait[] = [];
@@ -21,8 +21,8 @@ export class PortraitPreview extends ApplicationV2 {
   /** Tokens contrôlés, sinon le personnage de l'utilisateur. */
   #subjects() {
     const tokens = canvas.tokens?.controlled.map(t => t.document).filter(t => t.actor) ?? [];
-    if ( tokens.length ) return tokens.map(token => ({ token }));
-    return game.user.character ? [{ actor: game.user.character }] : [];
+    if ( tokens.length ) return tokens.map(token => ({ token, actor: token.actor }));
+    return game.user.character ? [{ token: null, actor: game.user.character }] : [];
   }
 
   async _renderHTML() {
@@ -45,7 +45,7 @@ export class PortraitPreview extends ApplicationV2 {
       this.#portraits.push(round, party, frieze);
       const label = document.createElement("div");
       label.className = "ddu-preview__name";
-      label.textContent = subject.token?.name ?? subject.actor.name;
+      label.textContent = subject.token?.name ?? subject.actor?.name ?? "";
       row.append(label, round.element, party.element, frieze.element);
       root.append(row);
     }

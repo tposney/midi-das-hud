@@ -3,7 +3,10 @@
  */
 
 /** Le plan : chaque onglet, ses réglages (clés de ce module) et ses outils. */
-export const TABS = Object.freeze([
+/** A tab of the settings: its settings' keys, its tools (a button opening an app; everyone: not only the GM) */
+export interface SettingsTab { id: string, icon: string, keys: readonly string[], tools?: readonly { id: string, icon: string, everyone?: boolean }[] }
+
+export const TABS: readonly SettingsTab[] = Object.freeze([
   { id: "appearance", icon: "fa-solid fa-palette",
     keys: ["portraitImage", "scaleBar", "scaleFrieze", "scaleParty", "scaleAuto", "fadeOpacity", "enemyHealth", "rollWindow"],
     tools: [{ id: "theme", icon: "fa-solid fa-palette", everyone: true }] },

@@ -87,9 +87,9 @@ const HP_SOUNDS = {
  * data/actor/templates/attributes.mjs:698) ; le son est diffusé ici. Le propriétaire de l'acteur seulement.
  * @returns {Promise<boolean>} vrai si les PV ont changé.
  */
-export async function adjustHP(actor, { kind, value }={}) {
+export async function adjustHP(actor, { kind, value }: { kind?: string, value?: number } = {}) {
   const hp = actor?.system?.attributes?.hp;
-  if ( !hp || !actor.isOwner || !(value > 0) ) return false;
+  if ( !hp || !actor.isOwner || !value || !(value > 0) ) return false;
   const before = [hp.value, hp.temp];
   if ( kind === "damage" ) await actor.applyDamage(value);
   else if ( kind === "heal" ) await actor.applyDamage(-value);

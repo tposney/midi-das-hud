@@ -16,16 +16,18 @@ import { iconEffectsOf } from "./actor.js";
  */
 export function partyActors({ mode = "owned", connectedOnly = false } = {}) {
   const players = game.users.filter(u => !u.isGM && (!connectedOnly || u.active));
-  const set = new Set();
+  const set = new Set<Actor.Implementation>();
   for ( const user of players ) if ( user.character ) set.add(user.character);
   if ( mode === "owned" ) {
     for ( const actor of game.actors ) {
+      // @ts-expect-error no dnd5e types
       if ( (actor.type as string) !== "character" || actor.isPolymorphed ) continue;
       if ( players.some(u => actor.testUserPermission(u, "OWNER")) ) set.add(actor);
     }
   }
   // Un personnage transformé (Forme sauvage) : sa forme prend sa place dans la colonne, tant qu'elle a un token
   // sur la scène ; sinon on garde l'original (une forme restée sans token n'est qu'un reste).
+  // @ts-expect-error no dnd5e types
   return [...set].filter(a => !a.isPolymorphed).map(a => currentFormOf(a) ?? a);
 }
 
@@ -42,17 +44,17 @@ export function currentFormOf(original) {
 }
 
 /** Acteur qui a invoqué ce token (moteur ou dnd5e), ou null. */
-export function summonerOf(tokenDoc) {
+export function summonerOf(tokenDoc): Actor.Implementation | null {
   const effectUuid = foundry.utils.getProperty(tokenDoc ?? {}, "flags.dnd5e-combat.summonedBy");
   if ( effectUuid ) {
-    const effect = fromUuidSync(effectUuid, { strict: false });
-    const owner = effect?.parent?.documentName === "Item" ? effect.parent.parent : effect?.parent;
+    const effect = fromUuidSync(String(effectUuid), { strict: false }) as ActiveEffect.Implementation | null;
+    const owner = effect?.parent instanceof Item ? effect.parent.parent : effect?.parent;
     if ( owner ) return owner;
   }
   const origin = tokenDoc.actor?.getFlag?.("dnd5e", "summon.origin");
   if ( origin ) {
-    const item = fromUuidSync(origin, { strict: false });
-    if ( item?.parent ) return item.parent;
+    const item = fromUuidSync(String(origin), { strict: false });
+    if ( item instanceof Item && item.parent ) return item.parent;
   }
   return null;
 }
@@ -93,7 +95,7 @@ export function ownerColor(actor) {
 /** Personnage que ce client contrôle en ce moment (celui qu'affichera la Barre). */
 export function currentActor() {
   const controlled = canvas.tokens?.controlled ?? [];
-  if ( controlled.length ) return controlled.at(-1).actor ?? null;
+  if ( controlled.length ) return controlled.at(-1)?.actor ?? null;
   return game.user.character ?? null;
 }
 

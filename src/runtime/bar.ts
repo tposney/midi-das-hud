@@ -36,7 +36,7 @@ export function registerBar() {
   const walking = () => (bar?.actor?.getActiveTokens?.(false, true) ?? []).some(moving);
   // 0.25.2 : immobile, la Barre ne recalcule que ce qui dépend de la position (`refreshPosition` : raisons de grisé, anneau) — sauf si la
   // fiche, un objet, un effet ou le combattant a changé pendant la marche : alors un rendu complet.
-  let waiting = null;
+  let waiting: ReturnType<typeof setTimeout> | null = null;
   let full = false;
   const redrawWhenStill = ({ complete=false }={}) => {
     full ||= complete;

@@ -38,7 +38,7 @@ export function awaitedKeys(list) {
  * @param {{tokenId?: string|null, actorId?: string|null}} ids
  * @returns {string[]|null}
  */
-export function awaitedNames(keys, { tokenId=null, actorId=null }={}) {
+export function awaitedNames(keys, { tokenId=null, actorId=null }: { tokenId?: string | null, actorId?: string | null } = {}) {
   const names = (tokenId && keys?.tokens?.get(tokenId)) ?? (actorId && keys?.actors?.get(actorId)) ?? null;
   return names ? [...names] : null;
 }

@@ -269,7 +269,8 @@ export function importTheme(data) {
  * celui de la table, puis sur BG3.
  * @param {{ choice: string, worldChoice: string, library: object[], worldLibrary: object[] }} state
  */
-export function activeTheme({ choice="", worldChoice="bg3", library=[], worldLibrary=[] }={}) {
+export function activeTheme({ choice="", worldChoice="bg3", library=[], worldLibrary=[] }:
+  { choice?: string, worldChoice?: string, library?: { id: string, colors: Record<string, string> }[], worldLibrary?: { id: string, colors: Record<string, string> }[] } = {}) {
   const pick = (id, libraries) => {
     if ( PRESETS[id] ) return { id, colors: { ...PRESETS[id] } };
     const [, world, key] = String(id ?? "").match(/^custom:(world:)?(.+)$/) ?? [];

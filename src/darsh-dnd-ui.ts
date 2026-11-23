@@ -27,7 +27,7 @@ import { registerRollWindow } from "./runtime/roll-window.js";
 import { ThemeEditor } from "./apps/theme-editor.js";
 import { currentTheme } from "./adapter/theme.js";
 
-let preview = null;
+let preview: PortraitPreview | null = null;
 
 Hooks.once("init", () => {
   registerSettings(applyScale, applyFade);
@@ -97,7 +97,7 @@ Hooks.once("init", () => {
       };
     },
     /** Choisir un thème : pour soi (`choice`) ou pour la table (`world`). Rend l'ancien. */
-    async themeSet({ choice, world }={}) {
+    async themeSet({ choice, world }: { choice?: string, world?: string } = {}) {
       const before = { choice: game.settings.get(MODULE_ID, "theme"), world: game.settings.get(MODULE_ID, "themeWorld") };
       if ( choice !== undefined ) await game.settings.set(MODULE_ID, "theme", choice);
       if ( world !== undefined ) await game.settings.set(MODULE_ID, "themeWorld", world);
@@ -173,7 +173,7 @@ Hooks.once("init", () => {
           fire(target, "drop", dt);
           fire(cell, "dragend", dt);
         } else {
-          dt.setData("text/plain", JSON.stringify({ type: "Item", uuid: token.actor.items.get(drop.itemId)?.uuid }));
+          dt.setData("text/plain", JSON.stringify({ type: "Item", uuid: token.actor?.items.get(drop.itemId)?.uuid }));
           fire(target, "dragover", dt);
           fire(target, "drop", dt);
         }
@@ -187,7 +187,7 @@ Hooks.once("init", () => {
       if ( cycle ) bar.cycleWeapons(cycle);
       // §52 : la fenêtre de l'engrenage — `{ set, hand, itemId }` glisse l'objet de la réserve sur l'emplacement (itemId null : glisse
       // l'emplacement sur la réserve, qui le vide), `{ hold: set }` prend un jeu.
-      let window = null;
+      let window: { rows: { img: string | null, blocked: boolean }[][], held: number, pool: number } | null = null;
       if ( config ) {
         el.querySelector<HTMLElement>('[data-action="weaponConfig"]')?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
         await pause(800);
@@ -227,7 +227,7 @@ Hooks.once("init", () => {
           return [r, (s?.dataset.weaponSet === undefined) ? null : Number(s.dataset.weaponSet)];
         })),
         arrows: el.querySelectorAll<HTMLElement>(".ddu-weapons__arrow").length,
-        weapons: bar.layout.weapons,
+        weapons: bar.layout?.weapons,
         // @ts-expect-error no dnd5e types
         equipped: token.actor.items.filter(i => (i.type as string) === "weapon").map(i => ({ id: i.id, name: i.name, equipped: !!i.system.equipped }))
       };

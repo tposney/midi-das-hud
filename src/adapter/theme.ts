@@ -8,12 +8,14 @@
  *   themeLibrary        (utilisateur) les thèmes personnels : `[{ id, name, colors }]`
  * Portée « user » (common/constants.mjs, SETTING_SCOPES.USER) : enregistrée sur le serveur, suit l'utilisateur d'un poste à l'autre.
  */
-import { MODULE_ID } from "../shared.js";
+import { MODULE_ID, setting } from "../shared.js";
+import type { SavedTheme } from "../types.js";
 import { TOKENS, activeTheme, cleanColors, diffColors } from "../core/themes.js";
 
-const get = key => game.settings.get(MODULE_ID, key);
-const set = (key, value) => game.settings.set(MODULE_ID, key, value);
-const list = key => (Array.isArray(get(key)) ? get(key) : []);
+type LibraryKey = "themeLibrary" | "themeWorldLibrary";
+const get = <K extends "theme" | "themeWorld" | LibraryKey>(key: K) => setting(key);
+const set = (key: "theme" | "themeWorld" | LibraryKey, value: unknown) => game.settings.set(MODULE_ID, key, value as never);
+const list = (key: LibraryKey): SavedTheme[] => { const value = get(key); return Array.isArray(value) ? value : []; };
 
 /** Ce que l'utilisateur voit : choix, thème de la table, bibliothèques. */
 export function themeState() {

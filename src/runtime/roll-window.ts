@@ -13,7 +13,7 @@ import { GROUP_ROLL_PROMPT_HOOK, isGroupRollResult } from "../adapter/engine.js"
 export function registerRollWindow() {
   // Une fenêtre à la fois : une demande qui arrive pendant qu'une autre est ouverte attend sa fermeture (vu en jeu : deux demandes au même
   // personnage se superposaient). Si son délai passe pendant l'attente, le moteur lance et elle ne s'ouvre pas.
-  let queue = Promise.resolve();
+  let queue: Promise<unknown> = Promise.resolve();
   route(GROUP_ROLL_PROMPT_HOOK, "BG3 roll window", prompt => {
     if ( prompt.result || !game.settings.get(MODULE_ID, "rollWindow") ) return;
     prompt.result = queue = queue.then(() => (prompt.signal?.aborted ? null : new RollWindow(prompt).run()));
@@ -28,6 +28,6 @@ export function registerRollWindow() {
   for ( const hook of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"] ) route(hook, "BG3 roll window: effects", onEffect);
   route("diceSoNiceMessagePreProcess", "requested rolls: only one's own 3D dice", (messageId, interception) => {
     const message = game.messages.get(messageId);
-    if ( isGroupRollResult(message) && !message.author?.isSelf ) interception.willTrigger3DRoll = false;
+    if ( message && isGroupRollResult(message) && !message.author?.isSelf ) interception.willTrigger3DRoll = false;
   });
 }

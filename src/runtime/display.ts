@@ -46,7 +46,7 @@ export async function migrateScale() {
   const legacy = setting("scale");
   if ( legacy === 100 ) return;
   const storage = game.settings.storage.get("client");
-  if ( SCALE_KEYS.some(key => storage.getItem(`${MODULE_ID}.${key}`) !== null) ) return;
+  if ( SCALE_KEYS.some(key => storage?.getItem(`${MODULE_ID}.${key}`) !== null) ) return;
   for ( const key of SCALE_KEYS ) await game.settings.set(MODULE_ID, key, legacy);
   await game.settings.set(MODULE_ID, "scale", 100);
 }
