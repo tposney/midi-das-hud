@@ -1,0 +1,587 @@
+{
+  "DDU": {
+    "Preview": {
+      "Title": "Darsh UI — aperçu des portraits",
+      "Empty": "Contrôlez un ou plusieurs tokens pour voir leurs portraits."
+    },
+    "Budget": {
+      "Action": "Action",
+      "Bonus": "Action bonus",
+      "Reaction": "Réaction",
+      "Attacks": "{n} attaque(s) restante(s)"
+    },
+    "Frieze": {
+      "Round": "Round {round}",
+      "Level": "Niv. {level}",
+      "CR": "FP {cr}",
+      "InitiativeValue": "Initiative {value}",
+      "InitiativeText": "Initiative {value}",
+      "RollInitiative": "Lancer l'initiative",
+      "RollAll": "Lancer l'initiative de tous",
+      "RollNPC": "Lancer l'initiative des PNJ",
+      "Reset": "Effacer toutes les initiatives",
+      "Start": "Commencer le combat",
+      "PreviousRound": "Round précédent",
+      "PreviousTurn": "Tour précédent",
+      "NextTurn": "Tour suivant",
+      "NextRound": "Round suivant",
+      "End": "Terminer le combat",
+      "OpenTracker": "Ouvrir le suivi de combat",
+      "EndTurn": "Fin du tour",
+      "Menu": {
+        "Ping": "Signaler",
+        "Reroll": "Relancer l'initiative",
+        "ClearInitiative": "Effacer l'initiative",
+        "SetActive": "Rendre actif",
+        "ToggleHidden": "Masquer / montrer",
+        "ToggleDefeated": "Vaincu",
+        "Remove": "Retirer du combat"
+      }
+    },
+    "Bar": {
+      "Checks": "Tests, sauvegardes et compétences",
+      "AC": "CA",
+      "Speed": "Vitesse",
+      "Concentration": "Concentration : {name}",
+      "EndConcentration": "Mettre fin à la concentration",
+      "GMHeal": "MJ : soigner complètement (PV au maximum)",
+      "GMKill": "MJ : tuer (0 PV)",
+      "HP": {
+        "Hint": "Clic droit sur les PV : dégâts ou soin",
+        "Amount": "Montant",
+        "Placeholder": "-7 / +5",
+        "damage": "Dégâts",
+        "damageTip": "Retirer ce nombre de PV (les PV temporaires partent en premier ; aucune résistance appliquée)",
+        "heal": "Soin",
+        "healTip": "Rendre ce nombre de PV, sans dépasser le maximum",
+        "temp": "PV temp.",
+        "tempTip": "Gagner ce nombre de PV temporaires (gardés seulement s'ils dépassent les actuels)"
+      },
+      "ConcentrationTag": "Concentration",
+      "Ritual": "Rituel",
+      "RitualCast": "En rituel : sans emplacement, 10 minutes de plus",
+      "Cantrip": "Sort mineur",
+      "SpellLevel": "Niveau {level}",
+      "Uses": "{value}/{max} utilisations",
+      "UpcastHint": "Clic : choisir le niveau · Maj+clic : dialogue du système",
+      "MainHand": "Main principale",
+      "OffHand": "Main secondaire",
+      "WeaponSet": "Jeu d'armes {n}",
+      "RemoveEffect": "clic droit pour le retirer",
+      "Separator": "Tirer pour élargir un conteneur",
+      "Lock": "Verrouiller la barre (fige les icônes : ni déplacer, ni ajouter, ni retirer)",
+      "Unlock": "Déverrouiller la barre",
+      "Menu": {
+        "Details": "Détails",
+        "Sheet": "Ouvrir la fiche",
+        "Remove": "Retirer de la barre",
+        "Light": "Allumer / éteindre",
+        "WithoutDas": "Lancer sans DAS",
+        "Correction": "Correction du MJ"
+      },
+      "AddRow": "Ajouter une rangée",
+      "RemoveRow": "Retirer une rangée",
+      "Collapse": "Masquer la barre d'actions",
+      "Expand": "Afficher la barre d'actions",
+      "EndTurn": "Fin du tour",
+      "TurnOf": "Tour de {name}",
+      "Movement": "Déplacement : {left} / {allowed}",
+      "Rest": "Repos",
+      "SneakOn": "Se cacher (action Furtivité, Alt+C) : vous voyez les cônes de vision des créatures que vous voyez",
+      "SneakOff": "Ne plus se cacher (Alt+C)",
+      "ShortRest": "Repos court",
+      "LongRest": "Repos long",
+      "NotOwnedItem": "Darsh UI : ajoutez d'abord cet objet à la fiche du personnage.",
+      "TooltipHint": "Alt : détails · T ou clic du milieu : épingler",
+      "Enchanted": "Enchanté : {names}",
+      "Form": "Forme : {name}",
+      "Target": "Cible",
+      "Duration": "Durée",
+      "Filter": {
+        "action": "Actions",
+        "bonus": "Actions bonus",
+        "reaction": "Réactions",
+        "cantrip": "Sorts mineurs",
+        "level": "Niveau {level} : {value}/{max} emplacements",
+        "pact": "Pacte (niveau {level}) : {value}/{max} emplacements"
+      },
+      "Tab": {
+        "default": "Vue par défaut",
+        "common": "Commune",
+        "class": "Classe",
+        "items": "Objets",
+        "passives": "Passifs",
+        "custom": "Personnalisé"
+      },
+      "Light": {
+        "Lit": "Allumée",
+        "Out": "Éteinte",
+        "Left": " — reste {h} h {m}",
+        "Empty": "Vide — il faut de l'huile"
+      },
+      "MovementClimb": "Escalade : {left} / {allowed} ; chaque case coûte {cost}",
+      "Climb": "Grimper (escalade) : au mur, au plafond s'il y en a un et que vous le pouvez",
+      "ClimbMenu": "Escalade : monter, descendre, se laisser tomber",
+      "NonLethalOn": "Coups non létaux : un coup de mêlée qui ferait tomber à 0 PV laisse à 1 PV, Inconscient (cliquer pour couper)",
+      "NonLethalOff": "Coups létaux (cliquer pour des coups non létaux : assommer au lieu de tuer)",
+      "TwoHandedOff": "Main secondaire prise par {name} (à deux mains)",
+      "Ammo": "Munition : {name} (reste {quantity}) — cliquer pour changer, ou déposer une munition sur l'arme",
+      "AmmoNone": "Aucune munition que cette arme peut tirer",
+      "AmmoWrong": "{weapon} ne peut pas tirer {ammo}.",
+      "AmmoNoWeapon": "Déposez {ammo} sur une arme qui la tire (arc, arbalète, fronde…).",
+      "OffHandBlocked": "{name} se manie à deux mains : la main secondaire reste libre.",
+      "PrevWeapons": "Jeu d'armes précédent",
+      "NextWeapons": "Jeu d'armes suivant",
+      "WeaponConfig": "Configurer les jeux d'armes"
+    },
+    "Reason": {
+      "NoUses": "Plus d'utilisation",
+      "NoQuantity": "Plus aucun exemplaire",
+      "Unprepared": "Sort non préparé",
+      "NoSlot": "Aucun emplacement disponible"
+    },
+    "Keys": {
+      "CustomSlot": "Barre : case Personnalisé {n}",
+      "CustomSlotHint": "Utilise la case correspondante de l'onglet Personnalisé. Une case vide laisse la touche à la barre de macros.",
+      "PinTooltip": "Barre : épingler l'infobulle",
+      "PinTooltipHint": "Épingle l'infobulle détaillée de la case survolée (hors de la Barre, la touche garde son rôle : cibler).",
+      "SwapWeapons": "Barre : jeu d'armes suivant",
+      "SwapWeaponsHint": "Passe au jeu d'armes suivant (pendant une mesure, la touche pose un point de passage).",
+      "ToggleBar": "Barre : masquer / afficher",
+      "ToggleBarHint": "Masque la barre d'actions (un petit onglet reste pour la rappeler) ou la réaffiche. Les touches chiffrées utilisent toujours les cases Personnalisé pendant qu'elle est masquée.",
+      "BasicHint": "Utilise cette action de base du moteur de combat pour le personnage de la Barre.",
+      "Basic": {
+        "dash": "Action : Foncer",
+        "disengage": "Action : Se désengager",
+        "dodge": "Action : Esquiver",
+        "hide": "Action : Se cacher",
+        "search": "Action : Chercher",
+        "help": "Action : Aider",
+        "ready": "Action : Se tenir prêt",
+        "escape": "Action : S'échapper"
+      },
+      "PrevWeapons": "Barre : jeu d'armes précédent",
+      "PrevWeaponsHint": "Passe au jeu d'armes précédent."
+    },
+    "D20": {
+      "Checks": "Caractéristiques",
+      "Saves": "Sauvegardes",
+      "Skills": "Compétences",
+      "Other": "Autres",
+      "Initiative": "Initiative",
+      "Concentration": "Concentration",
+      "SpellDC": "DD des sorts",
+      "Passive": "Passive : {value}"
+    },
+    "Party": {
+      "HandRaised": "Main levée",
+      "Inspiration": "Inspiration héroïque",
+      "Hide": "Masquer le groupe",
+      "Show": "Afficher le groupe",
+      "Menu": {
+        "Sheet": "Ouvrir la fiche",
+        "Target": "Cibler",
+        "RaiseHand": "Lever la main",
+        "LowerHand": "Baisser la main",
+        "Ping": "Signaler",
+        "GiveHeroic": "Donner l'Inspiration héroïque",
+        "RemoveHeroic": "Retirer l'Inspiration héroïque"
+      },
+      "InspirationGive": "Inspiration héroïque : clic pour la donner",
+      "InspirationRemove": "Inspiration héroïque : clic pour la retirer"
+    },
+    "Portrait": {
+      "Ward": "{name} : {value}/{max}",
+      "Tier": {
+        "unhurt": "Indemne",
+        "hurt": "Blessé",
+        "bloodied": "En sang",
+        "critical": "Critique",
+        "down": "À terre",
+        "dead": "Mort"
+      },
+      "HP": "PV {value}/{max}"
+    },
+    "Settings": {
+      "PortraitImage": {
+        "Name": "Image des portraits",
+        "Hint": "Art du personnage (image de l'acteur) ou image du token. Sans art propre, l'image du token est utilisée.",
+        "Actor": "Image de l'acteur",
+        "Token": "Image du token"
+      },
+      "scaleFrieze": {
+        "Name": "Taille de la Frise (%)",
+        "Hint": "Agrandit ou réduit la frise d'initiative (en haut) sur cet appareil. Avec l'adaptation à la fenêtre, ce pourcentage s'applique par-dessus."
+      },
+      "scaleParty": {
+        "Name": "Taille du Groupe (%)",
+        "Hint": "Agrandit ou réduit les portraits du groupe (sur le côté) sur cet appareil. Avec l'adaptation à la fenêtre, ce pourcentage s'applique par-dessus."
+      },
+      "scaleBar": {
+        "Name": "Taille de la Barre (%)",
+        "Hint": "Agrandit ou réduit la barre d'actions (en bas) sur cet appareil. Avec l'adaptation à la fenêtre, ce pourcentage s'applique par-dessus."
+      },
+      "ScaleAuto": {
+        "Name": "Adapter la taille à la fenêtre",
+        "Hint": "L'interface grandit et rétrécit avec la fenêtre de Foundry : taille normale dans une fenêtre de 1920 × 1080, plus petite en dessous, plus grande au-dessus (de 60 % à 200 %)."
+      },
+      "FadeOpacity": {
+        "Name": "Opacité hors survol (%)",
+        "Hint": "La Barre, le Groupe et la Frise s'estompent chacun jusqu'à cette opacité quand la souris ne les survole pas, et redeviennent nets au survol. La Barre reste nette pendant le tour de votre personnage. 100 % : jamais estompés. Vitesse et délai suivent le fondu de l'interface de Foundry (Configurer l'interface)."
+      },
+      "EnemyHealth": {
+        "Name": "PV des créatures vus par les joueurs",
+        "Hint": "Ce qu'un joueur voit des PV d'une créature dont il ne voit pas la fiche, sur les portraits DAS (frise, groupe, barre) : sur le portrait, et dans l'infobulle de la frise. Le MJ et les propriétaires voient toujours les PV exacts. Les barres de PV des tokens de Foundry ne dépendent pas de ce réglage (affichage des barres dans la configuration du token).",
+        "exact": "Exacts : voile au plus juste et PV en chiffres",
+        "tiers": "Par paliers : voile rouge et état écrit (indemne, blessé, en sang, critique), sans chiffres",
+        "none": "Aucun (seulement « À terre » ou mort)"
+      },
+      "frieze": {
+        "Name": "Frise d'initiative",
+        "Hint": "Affiche l'ordre du tour en haut de l'écran pendant les combats."
+      },
+      "friezeRound": {
+        "Name": "Frise : numéro du round",
+        "Hint": "Affiche « Round n » à gauche de la frise."
+      },
+      "friezeInitiativeText": {
+        "Name": "Initiative au-dessus des têtes",
+        "Hint": "Au début du combat, chaque token affiche brièvement sa valeur d'initiative."
+      },
+      "friezePrepToPlayers": {
+        "Name": "Frise : montrer la préparation aux joueurs",
+        "Hint": "Les joueurs voient la frise dès que le combat est créé (pour lancer leur initiative), pas seulement une fois commencé."
+      },
+      "friezeEnemyInitiative": {
+        "Name": "Frise : initiative des créatures visible",
+        "Hint": "Les joueurs voient la valeur d'initiative des créatures qu'ils ne possèdent pas."
+      },
+      "friezeAutoSelect": {
+        "Name": "Frise : sélectionner son combattant actif",
+        "Hint": "À chaque tour d'un de vos combattants, son token est sélectionné et la vue recentrée sur lui. Pour les joueurs : le MJ a son propre réglage (présélection du MJ)."
+      },
+      "friezeAutoSelectGM": {
+        "Name": "Frise : présélection du MJ",
+        "Hint": "Chez le MJ, à chaque tour : sélectionner le token dont c'est le tour et recentrer la vue sur lui — jamais, seulement les PNJ (combattants sans joueur propriétaire), ou tous.",
+        "none": "Aucun",
+        "npc": "PNJ uniquement",
+        "all": "Tous"
+      },
+      "friezeHideDefeated": {
+        "Name": "Frise : retirer les vaincus",
+        "Hint": "Les créatures vaincues disparaissent de la frise des joueurs."
+      },
+      "party": {
+        "Name": "Portraits du groupe",
+        "Hint": "Affiche les personnages du groupe en colonne sur le côté de l'écran."
+      },
+      "partyPosition": {
+        "Name": "Groupe : côté",
+        "Hint": "Où placer la colonne des portraits.",
+        "left": "À gauche",
+        "right": "À droite",
+        "hidden": "Masquée"
+      },
+      "partyPlacement": {
+        "Name": "Groupe : placement à gauche",
+        "Hint": "Automatique : collé au bord de l'écran, sauf s'il recouvrirait les outils de scène (alors à côté d'eux).",
+        "auto": "Automatique",
+        "edge": "Toujours au bord de l'écran",
+        "beside": "Toujours à côté des outils de scène"
+      },
+      "partyHideInCombat": {
+        "Name": "Groupe : masquer en combat",
+        "Hint": "Cache la colonne des portraits pendant les combats (la frise suffit)."
+      },
+      "partyMembers": {
+        "Name": "Groupe : qui en fait partie",
+        "Hint": "Les personnages assignés aux joueurs seulement, ou tout personnage qu'un joueur possède.",
+        "owned": "Tout personnage possédé par un joueur",
+        "assigned": "Personnages assignés seulement"
+      },
+      "partyConnectedOnly": {
+        "Name": "Groupe : joueurs connectés seulement",
+        "Hint": "N'affiche que les personnages dont un joueur est connecté."
+      },
+      "partyCompanions": {
+        "Name": "Groupe : compagnons et invocations",
+        "Hint": "Affiche en petit, sous chaque personnage, ses invocations et les autres créatures de la scène que son joueur possède."
+      },
+      "partyHealthExact": {
+        "Name": "Groupe : PV exacts entre joueurs",
+        "Hint": "Chaque joueur voit les PV exacts de tous les membres du groupe, pas seulement des siens."
+      },
+      "bar": {
+        "Name": "Barre d'actions",
+        "Hint": "Affiche la barre d'actions façon BG3 en bas de l'écran pour le personnage contrôlé."
+      },
+      "barHideHotbar": {
+        "Name": "Barre : replier la barre de macros",
+        "Hint": "Cache la barre de macros de Foundry quand la Barre d'actions est là."
+      },
+      "barGMHotbar": {
+        "Name": "Barre : le MJ garde la barre de macros",
+        "Hint": "Chez le MJ, la barre de macros de Foundry reste affichée et la Barre d'actions se place au-dessus. Les joueurs suivent leur propre réglage."
+      },
+      "barFullTooltips": {
+        "Name": "Barre : infobulles détaillées",
+        "Hint": "Affiche toujours la description complète au survol d'une case (sinon : maintenir Alt)."
+      },
+      "barLockPlayers": {
+        "Name": "Barre : verrouiller pour les joueurs",
+        "Hint": "Les joueurs ne peuvent plus déplacer, ajouter ni retirer de cases."
+      },
+      "barRememberTab": {
+        "Name": "Barre : se souvenir de l’onglet choisi",
+        "Hint": "Sur cet ordinateur, la Barre rouvre pour chaque personnage le dernier onglet choisi au lieu de revenir à la vue par défaut. Les filtres repartent à zéro."
+      },
+      "softPath": {
+        "Name": "Plateau : tracé du chemin",
+        "Hint": "Les cases du chemin de déplacement : aplats de couleur (dnd5e), pastilles aux bords fondus, ou petits ronds d'un tiers de case. Mêmes couleurs (vert, jaune, rouge selon la vitesse).",
+        "flat": "Aplats",
+        "soft": "Pastilles fondues",
+        "dots": "Petits ronds"
+      },
+      "rulerOutOfCombat": {
+        "Name": "Plateau : chemin hors combat",
+        "Hint": "Affiche aussi hors combat le chemin et la règle d'un token qui se déplace. Désactivé : ils n'apparaissent qu'en combat. L'outil Règle de mesure n'est pas concerné."
+      },
+      "smoothMovement": {
+        "Name": "Plateau : déplacement adouci",
+        "Hint": "Les tokens accélèrent au départ et freinent à l'arrivée, sur tout le chemin, au lieu de glisser à vitesse constante. Vaut pour tous les clients."
+      },
+      "cameraFollow": {
+        "Name": "Plateau : la caméra suit mon token",
+        "Hint": "Quand un de vos tokens se déplace, la vue se recentre sur lui en douceur. Pour le MJ : le token qu'il contrôle et déplace lui-même."
+      },
+      "weaponSets": {
+        "Name": "Jeux d'armes",
+        "Hint": "Combien de jeux d'armes cet ordinateur fait défiler (flèches à côté des jeux, touches jeu suivant / précédent). Chaque jeu a une main principale (à gauche) et une main secondaire (à droite)."
+      },
+      "rollWindow": {
+        "Name": "Fenêtre de jet à la BG3",
+        "Hint": "Quand le MJ demande un jet, il s'ouvre dans une fenêtre à la manière de Baldur's Gate 3 (DD, d20 à cliquer, bonus en tuiles, aides). Décoché : la fenêtre de jet de dnd5e."
+      }
+    },
+    "Theme": {
+      "Title": "Couleurs de l'interface",
+      "Menu": {
+        "Name": "Couleurs de l'interface",
+        "Label": "Modifier les couleurs",
+        "Hint": "Choisir les couleurs de la Barre, du Groupe et de la Frise : thèmes livrés, les vôtres, ou celui de la table. Enregistrer, exporter et importer des thèmes."
+      },
+      "Hint": "Les changements se voient aussitôt ; fermez sans appliquer pour revenir en arrière.",
+      "FollowTable": "Thème de la table (choisi par le MJ)",
+      "Builtin": "Livrés",
+      "Mine": "Mes thèmes",
+      "Table": "Thèmes de la table",
+      "Advanced": "Avancé (toutes les couleurs)",
+      "Opacity": "Opacité",
+      "ResetColor": "Revenir à la couleur du thème",
+      "Apply": "Appliquer",
+      "SaveAs": "Enregistrer sous…",
+      "Save": "Enregistrer",
+      "Delete": "Supprimer",
+      "Export": "Exporter",
+      "Import": "Importer",
+      "Reset": "Réinitialiser",
+      "SetTable": "En faire le thème de la table",
+      "CopyOf": "{name} (copie)",
+      "Applied": "Thème appliqué : {name}",
+      "Saved": "Thème enregistré : {name}",
+      "DeleteConfirm": "Supprimer le thème « {name} » ?",
+      "Imported": "Thème importé : {name}",
+      "ImportInvalid": "Ce fichier n'est pas un thème de DAS · Combat UI.",
+      "ImportRejected": "Couleurs ignorées (inconnues ou invalides) : {keys}",
+      "TableSet": "Thème de la table : {name}",
+      "Token": {
+        "bg": "Fond",
+        "panel-top": "Panneau (haut)",
+        "panel-bottom": "Panneau (bas)",
+        "grid": "Fond de la barre",
+        "gold": "Cadres et reflets",
+        "gold-dim": "Cadres (atténués)",
+        "well": "Cases et creux",
+        "shade": "Ombres",
+        "glint": "Voiles clairs",
+        "chip": "Pastilles d'effet",
+        "toggle": "Bouton du Groupe",
+        "text": "Texte",
+        "text-strong": "Chiffres sur les icônes",
+        "icon": "Petites icônes",
+        "reason": "Texte d'avertissement",
+        "magic-text": "Texte magique",
+        "action": "Action",
+        "bonus": "Action Bonus",
+        "reaction": "Réaction",
+        "slot": "Emplacements de sort",
+        "pact": "Emplacements de pacte",
+        "cantrip": "Sorts mineurs",
+        "movement": "Anneau de déplacement",
+        "hurt": "Voile des blessures",
+        "heal": "Éclat de soin",
+        "temp": "PV temporaires",
+        "flash-damage": "Éclat de dégâts",
+        "hostile-bg": "Fond des portraits hostiles",
+        "ward-edge": "Protection (bord)",
+        "ward-hi": "Protection (clair)",
+        "ward-lo": "Protection (sombre)",
+        "ward-glow": "Protection (lueur)",
+        "side-friendly": "Amical",
+        "side-neutral": "Neutre",
+        "side-hostile": "Hostile",
+        "side-secret": "Secret",
+        "active": "Tour en cours",
+        "hand": "Main du joueur",
+        "awaiting": "Réponse attendue (sablier)",
+        "button": "Boutons",
+        "button-hover": "Boutons (survol)",
+        "button-danger": "Boutons (danger)",
+        "separator": "Séparateurs",
+        "separator-dark": "Séparateurs (sombre)",
+        "tab-hi": "Onglets (clair)",
+        "tab-lo": "Onglets (sombre)",
+        "tab-default-hi": "Onglet principal (clair)",
+        "tab-default-lo": "Onglet principal (sombre)",
+        "end-hi": "Fin du tour (clair)",
+        "end-lo": "Fin du tour (sombre)",
+        "rest-hi": "Repos (clair)",
+        "rest-lo": "Repos (sombre)",
+        "d20-hi": "Bouton d20 (clair)",
+        "d20-lo": "Bouton d20 (sombre)",
+        "concentration": "Concentration",
+        "magic": "Magie",
+        "flame": "Flamme",
+        "lit-edge": "Source de lumière allumée (bord)",
+        "lit-glow": "Source de lumière allumée (lueur)",
+        "light-bright": "Lumière vive",
+        "light-dim": "Lumière faible",
+        "light-dark": "Obscurité",
+        "gm-heal": "MJ : soigner",
+        "gm-kill": "MJ : tuer",
+        "text-on-image": "Texte sur les portraits",
+        "roll-veil": "Voile de fond",
+        "roll-panel-hi": "Médaillon (centre)",
+        "roll-panel-lo": "Médaillon (bord)",
+        "roll-die": "d20 (faces)",
+        "roll-die-face": "d20 (face avant)",
+        "roll-die-edge": "d20 (arêtes)",
+        "roll-die-text": "d20 (chiffre)",
+        "roll-tile-hi": "Tuile (haut)",
+        "roll-tile-lo": "Tuile (bas)",
+        "roll-success": "Réussite, Avantage",
+        "roll-failure": "Échec, Désavantage"
+      },
+      "Group": {
+        "frames": "Cadres et fonds",
+        "text": "Texte",
+        "economy": "Économie d'action",
+        "health": "Santé",
+        "sides": "Camps et tour",
+        "buttons": "Boutons, onglets, séparateurs",
+        "states": "États et effets",
+        "roll": "Fenêtre de jet"
+      },
+      "Preset": {
+        "bg3": "BG3",
+        "gothic": "Brume gothique",
+        "parchment": "Parchemin",
+        "parchment-dark": "Parchemin d'ombre"
+      }
+    },
+    "SettingsWindow": {
+      "Title": "DAS · Combat UI — Réglages",
+      "Menu": {
+        "Name": "Réglages de Combat UI",
+        "Label": "Ouvrir les réglages",
+        "Hint": "Tous les réglages de l'interface, rangés par onglets : ceux de la table (MJ) et ceux de votre poste. Les couleurs de l'interface s'y modifient aussi."
+      },
+      "Tab": {
+        "appearance": "Apparence",
+        "bar": "Barre d'actions",
+        "frieze": "Frise d'initiative",
+        "party": "Groupe",
+        "board": "Plateau"
+      },
+      "Tool": {
+        "theme": {
+          "Name": "Couleurs de l'interface",
+          "Hint": "Choisir les couleurs de la Barre, du Groupe et de la Frise : thèmes livrés, les vôtres, ou celui de la table.",
+          "Button": "Modifier les couleurs"
+        }
+      }
+    },
+    "Climb": {
+      "OnWall": "En escalade, à {height} {units} du sol",
+      "OnCeiling": "Au plafond, à {height} {units} du sol"
+    },
+    "WeaponSets": {
+      "Title": "Jeux d'armes : {name}",
+      "Count": "Jeux d'armes sur cet ordinateur",
+      "Set": "Jeu",
+      "Main": "Main principale",
+      "Off": "Main secondaire",
+      "Held": "En main",
+      "Hold": "Prendre",
+      "Clear": "Vider",
+      "Hint": "L'emplacement de gauche est la main principale, celui de droite la main secondaire. Le jeu en main est équipé, les autres non. Une arme à deux mains prend les deux mains.",
+      "Locked": "La Barre est verrouillée : les emplacements ne se modifient pas.",
+      "Pool": "Glisser une arme sur un emplacement ; lâcher un emplacement ici le vide.",
+      "None": "Aucune arme, aucun bouclier ni source de lumière."
+    },
+    "Roll": {
+      "DC": "Degré de difficulté",
+      "Click": "Cliquer sur les dés pour les lancer",
+      "Waiting": "En attente de l'aide…",
+      "Rolling": "Lancer en cours…",
+      "Advantage": "Avantage",
+      "Disadvantage": "Désavantage",
+      "Total": "Bonus total",
+      "Cancel": "Annuler",
+      "Success": "Réussite",
+      "Failure": "Échec",
+      "CheckOf": "Test de {ability}",
+      "Check": "Test de caractéristique",
+      "Save": "Jet de sauvegarde",
+      "Proficiency": "Maîtrise : {name}",
+      "GMModifier": "Modificateur du MJ",
+      "Aid": {
+        "Guidance": "Assistance de {name}",
+        "Inspiration": "Inspiration de {name}",
+        "Help": "Soutien de {name}"
+      },
+      "AidHint": {
+        "guidance": "Demander à ce personnage de lancer Assistance sur vous : +1d4 à ce test.",
+        "inspiration": "Demander l'Inspiration bardique : son dé s'ajoute si le test est raté.",
+        "help": "Demander le Soutien : le test a l'Avantage."
+      },
+      "AidState": {
+        "pending": "Demande envoyée…",
+        "granted": "Accordée",
+        "refused": "Refusée",
+        "taken": "Une aide de ce genre est déjà demandée pour ce jet"
+      },
+      "Source": {
+        "gm": "demandé par le MJ",
+        "help": "Soutien",
+        "system": "état, don ou sort",
+        "forced": "forcé"
+      },
+      "Force": {
+        "advantage": "Forcer l'Avantage",
+        "disadvantage": "Forcer le Désavantage"
+      },
+      "ForceHint": {
+        "advantage": "Lancer avec l'Avantage, quoi que disent le MJ et la fiche. Un second clic annule.",
+        "disadvantage": "Lancer avec le Désavantage, quoi que disent le MJ et la fiche. Un second clic annule."
+      },
+      "Inspired": "Inspiration de {name}",
+      "Reserve": "si échec",
+      "ReserveHint": "Déjà reçue : après un échec, le jeu propose d'ajouter ce dé.",
+      "Close": "Fermer"
+    },
+    "Awaiting": {
+      "Someone": "En attente d'une réponse"
+    }
+  }
+}

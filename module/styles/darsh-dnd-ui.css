@@ -1,0 +1,1451 @@
+/*
+ * Darsh UI DnD5 — thème « css » (V1). Toute couleur, bordure ou taille passe par une variable --ddu-* :
+ * la V2 (images, SPEC §10 bis) sera un thème qui redéfinit ces variables, pas une refonte.
+ */
+:root {
+  /* Posées par runtime/display.mjs : taille (réglage × adaptation à la fenêtre), opacité hors survol (1 = jamais). */
+  --ddu-scale: 1;
+  --ddu-fade-opacity: 1;
+
+  /* Couleurs */
+  --ddu-bg: rgba(18, 12, 10, 0.88);
+  --ddu-gold: #c9a45c;
+  --ddu-gold-dim: #7d6538;
+  --ddu-text: #f2e8d5;
+  --ddu-action: #3fae4a;
+  --ddu-bonus: #e5822a;
+  --ddu-reaction: #d9569b;
+  --ddu-slot: #8f5bd6;
+  --ddu-cantrip: #34c6c9;
+  --ddu-hurt: rgba(170, 16, 24, 0.58);
+  --ddu-temp: #4ea3e0;
+  --ddu-heal: rgba(70, 200, 90, 0.55);
+  --ddu-active: #36c9d6;
+  --ddu-side-friendly: #d8d4cc;
+  --ddu-side-neutral: #d9c46a;
+  --ddu-side-hostile: #b3232b;
+  --ddu-side-secret: #8a5bbd;
+
+  /* Couleurs de base dont le CSS tire des transparences (color-mix), et couleurs nommées (thèmes : runtime/theme.mjs) */
+  --ddu-shade: #000;
+  --ddu-well: #000;
+  --ddu-text-strong: #fff;
+  --ddu-text-on-image: #f2e8d5;
+  --ddu-glint: #fff;
+  --ddu-hostile-bg: #3a0a0d;
+  --ddu-flash-damage: rgba(220, 20, 30, 0.6);
+  --ddu-ward-edge: #bfe3ff;
+  --ddu-ward-hi: #6cc2ff;
+  --ddu-ward-lo: #1d5f9e;
+  --ddu-ward-glow: rgba(80, 170, 255, 0.8);
+  --ddu-chip: rgba(20, 14, 8, 0.85);
+  --ddu-toggle: rgba(10, 8, 6, 0.75);
+  --ddu-icon: #e8e2d6;
+  --ddu-hand: #f0d060;
+  --ddu-awaiting: #ffffff;
+  --ddu-grid: rgba(12, 6, 5, 0.82);
+  --ddu-d20-hi: #2a3a52;
+  --ddu-d20-lo: #101820;
+  --ddu-button: #1a120c;
+  --ddu-light-bright: #ffd65a;
+  --ddu-light-dim: #c8b98a;
+  --ddu-light-dark: #7f95c9;
+  --ddu-magic: #b25cff;
+  --ddu-button-danger: #300;
+  --ddu-gm-heal: #6fd27a;
+  --ddu-gm-kill: #e05050;
+  --ddu-button-hover: #2b1d12;
+  --ddu-pact: #6a3aa8;
+  --ddu-separator-dark: #5a0c0c;
+  --ddu-concentration: #9fd8ff;
+  --ddu-reason: #ff7a6e;
+  --ddu-lit-edge: rgba(255, 170, 60, 0.9);
+  --ddu-lit-glow: rgba(255, 150, 40, 0.6);
+  --ddu-flame: #ffb347;
+  --ddu-magic-text: #cf9bff;
+  --ddu-tab-hi: #3a2618;
+  --ddu-tab-lo: #1c120b;
+  --ddu-tab-default-hi: #a3262a;
+  --ddu-tab-default-lo: #4a0b0d;
+  --ddu-movement: #e0b43c;
+  --ddu-end-hi: #2f5f78;
+  --ddu-end-lo: #0d2330;
+  --ddu-rest-hi: #5a3a1c;
+  --ddu-rest-lo: #21130a;
+
+  --ddu-frame-width: 2px;
+  --ddu-radius-card: 6px;
+
+  /* Police des titres et des chiffres : serif du cœur en attendant une police livrée (OFL). */
+  --ddu-font-title: "Modesto Condensed", "Signika", serif;
+}
+
+/*
+ * Tailles (multipliées par --ddu-scale). Redéclarées sur chaque composant : chacun a sa propre échelle (réglages
+ * « Taille de la Frise / du Groupe / de la Barre », posée en ligne par runtime/display.mjs), et une variable dérivée
+ * se calcule là où elle est déclarée.
+ */
+:root, .ddu-bar, .ddu-party, .ddu-frieze {
+  --ddu-cell: calc(52px * var(--ddu-scale));
+  --ddu-portrait-round: calc(160px * var(--ddu-scale));
+  --ddu-portrait-party-w: calc(72px * var(--ddu-scale));
+  --ddu-portrait-party-h: calc(96px * var(--ddu-scale));
+  --ddu-portrait-frieze-w: calc(64px * var(--ddu-scale));
+  --ddu-portrait-frieze-h: calc(86px * var(--ddu-scale));
+}
+
+/* ---------- Fondu hors survol ---------- */
+
+/*
+ * Un composant que la souris ne survole pas s'estompe (réglage client « Opacité hors survol »). Durée et délai :
+ * ceux du fondu de l'interface du cœur (barre de macros, joueurs…), qu'un thème peut remplacer par
+ * --ddu-fade-duration / --ddu-fade-delay. Reste net : survolé, initiative en cours de saisie, tiroir ou panneau
+ * ouvert, glisser au-dessus (.ddu-awake, le survol étant figé pendant un glisser).
+ */
+.ddu-bar, .ddu-party, .ddu-frieze {
+  opacity: var(--ddu-fade-opacity);
+  transition: opacity var(--ddu-fade-duration, var(--ui-fade-duration, 0.5s)) var(--ddu-fade-delay, var(--ui-fade-delay, 0.5s));
+}
+.ddu-bar:hover, .ddu-party:hover, .ddu-frieze:hover,
+.ddu-frieze:has(.ddu-frieze__init-input),   /* pas :focus-within : un bouton cliqué garde le focus, rien ne s'estomperait plus */
+.ddu-bar:has(.ddu-bar__popup, .ddu-d20),
+.ddu-bar--turn,                             /* tour du personnage affiché, si on le joue */
+.ddu-awake {
+  opacity: 1;
+  transition: opacity 150ms;
+}
+
+/* ---------- Portrait ---------- */
+
+.ddu-portrait {
+  --ddu-veil: 0;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  background: var(--ddu-shade);
+  border: var(--ddu-frame-width) solid var(--ddu-gold);
+  box-shadow: 0 0 0 1px var(--ddu-shade), 0 2px 8px color-mix(in srgb, var(--ddu-shade) 60%, transparent);
+  user-select: none;
+}
+.ddu-portrait--round {
+  width: var(--ddu-portrait-round);
+  height: var(--ddu-portrait-round);
+  border-radius: 50%;
+  border-width: calc(3px * var(--ddu-scale));
+}
+.ddu-portrait--card {
+  width: var(--ddu-portrait-party-w);
+  height: var(--ddu-portrait-party-h);
+  border-radius: var(--ddu-radius-card);
+  border-color: var(--ddu-side-friendly);
+}
+.ddu-portrait--frieze {
+  width: var(--ddu-portrait-frieze-w);
+  height: var(--ddu-portrait-frieze-h);
+}
+.ddu-portrait[data-side="friendly"] { border-color: var(--ddu-side-friendly); }
+.ddu-portrait[data-side="neutral"]  { border-color: var(--ddu-side-neutral); }
+.ddu-portrait[data-side="secret"]   { border-color: var(--ddu-side-secret); }
+.ddu-portrait[data-side="hostile"] {
+  border-color: var(--ddu-side-hostile);
+  background: var(--ddu-hostile-bg);
+}
+
+.ddu-portrait__image,
+.ddu-portrait__image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ddu-portrait__image img {
+  object-fit: cover;
+  object-position: 50% 15%;
+  border: none;
+}
+.ddu-portrait[data-side="hostile"] .ddu-portrait__image img { opacity: 0.92; }
+
+/* Voile rouge des PV perdus : monte du bas (SPEC §7.3). */
+.ddu-portrait__veil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--ddu-veil) * 100%);
+  background: linear-gradient(to top, var(--ddu-hurt), color-mix(in srgb, var(--ddu-hurt) 72.4138%, transparent));
+  transition: height 300ms ease-out;
+  pointer-events: none;
+}
+
+.ddu-portrait[data-tier="down"] .ddu-portrait__image img,
+.ddu-portrait[data-tier="dead"] .ddu-portrait__image img {
+  filter: grayscale(1) brightness(0.7);
+}
+
+/* Flash au changement de PV */
+.ddu-portrait__flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.ddu-portrait.ddu-flash--damage .ddu-portrait__flash {
+  background: var(--ddu-flash-damage);
+  animation: ddu-flash 450ms ease-out;
+}
+.ddu-portrait.ddu-flash--heal .ddu-portrait__flash {
+  background: var(--ddu-heal);
+  animation: ddu-flash 600ms ease-out;
+}
+@keyframes ddu-flash {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* PV en chiffres, en bas au centre (captures de la Barre et du Groupe) */
+.ddu-portrait__hp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6%;
+  text-align: center;
+  font-family: var(--ddu-font-title);
+  font-size: calc(18px * var(--ddu-scale));
+  color: var(--ddu-text-on-image);
+  text-shadow: 0 0 3px var(--ddu-shade), 0 1px 2px var(--ddu-shade);
+  pointer-events: none;
+}
+.ddu-portrait--round .ddu-portrait__hp {
+  bottom: 9%;
+  font-size: calc(24px * var(--ddu-scale));
+}
+.ddu-portrait__temp { color: var(--ddu-temp); }   /* PV temporaires, à la suite des PV (0.17.1) */
+/* Mode paliers : le palier écrit (« Blessé ») à la place des chiffres, plus petit (0.23.2). */
+.ddu-portrait__hp--tier { font-size: calc(13px * var(--ddu-scale)); letter-spacing: 0.02em; }
+.ddu-portrait--round .ddu-portrait__hp--tier { font-size: calc(15px * var(--ddu-scale)); }
+.ddu-portrait--frieze .ddu-portrait__hp { display: none; }
+
+/* Égide arcanique : bulle bleue en haut à gauche, avec ses points (0.16.3). */
+.ddu-portrait__ward {
+  position: absolute;
+  top: 6%;
+  left: 6%;
+  min-width: calc(20px * var(--ddu-scale));
+  height: calc(20px * var(--ddu-scale));
+  padding: 0 3px;
+  border: 1px solid var(--ddu-ward-edge);
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, var(--ddu-ward-hi), var(--ddu-ward-lo));
+  box-shadow: 0 0 6px var(--ddu-ward-glow);
+  color: var(--ddu-text-strong);
+  font-family: var(--ddu-font-title);
+  font-size: calc(12px * var(--ddu-scale));
+  line-height: calc(18px * var(--ddu-scale));
+  text-align: center;
+  text-shadow: 0 1px 2px var(--ddu-shade);
+  pointer-events: auto;
+}
+.ddu-portrait__ward[hidden] { display: none; }
+.ddu-portrait__ward--empty { filter: grayscale(1); opacity: 0.6; }
+.ddu-portrait--round .ddu-portrait__ward { top: 14%; left: 14%; }
+.ddu-party__member--companion .ddu-portrait__ward { font-size: calc(9px * var(--ddu-scale)); }
+
+/* Jets contre la mort : 3 réussites / 3 échecs */
+.ddu-portrait__death {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.ddu-death { display: flex; gap: 3px; }
+.ddu-pip {
+  width: calc(9px * var(--ddu-scale));
+  height: calc(9px * var(--ddu-scale));
+  border-radius: 50%;
+  border: 1px solid var(--ddu-gold);
+  background: color-mix(in srgb, var(--ddu-well) 60%, transparent);
+}
+.ddu-pip--success.ddu-pip--on { background: var(--ddu-action); }
+.ddu-pip--failure.ddu-pip--on { background: var(--ddu-side-hostile); }
+
+/* ---------- Frise (SPEC §7) ---------- */
+
+.ddu-frieze {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  margin-top: 6px;
+  pointer-events: none;
+  z-index: 30;
+}
+.ddu-frieze[hidden] { display: none; }
+.ddu-frieze__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  pointer-events: auto;
+}
+.ddu-frieze__round {
+  color: var(--ddu-text);
+  font-family: var(--ddu-font-title);
+  font-size: calc(15px * var(--ddu-scale));
+  text-shadow: 0 0 3px var(--ddu-shade), 0 1px 2px var(--ddu-shade);
+  white-space: nowrap;
+}
+/* Volutes dorées de part et d'autre (V1 : filets ; V2 : images, SPEC §10 bis). */
+.ddu-frieze__ornament {
+  flex: none;
+  width: calc(46px * var(--ddu-scale));
+  height: calc(28px * var(--ddu-scale));
+  border-top: 2px solid var(--ddu-gold);
+  border-bottom: 1px solid var(--ddu-gold-dim);
+}
+.ddu-ornament--left  { border-radius: 30px 0 0 30px; border-left: 2px solid var(--ddu-gold); }
+.ddu-ornament--right { border-radius: 0 30px 30px 0; border-right: 2px solid var(--ddu-gold); }
+
+.ddu-frieze__track {
+  display: flex;
+  gap: 0;                         /* portraits collés (capture) */
+  margin: 0;
+  padding: 0 0 calc(16px * var(--ddu-scale));
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.ddu-frieze__slot {
+  position: relative;
+  flex: none;
+  margin: 0 1px;
+  cursor: pointer;
+}
+.ddu-frieze__slot .ddu-portrait { transition: filter 150ms, width 200ms, height 200ms; }
+/* Combattant actif agrandi (demande de l'utilisateur, 2026-09-27 ; la capture BG3 les montrait égaux). */
+.ddu-frieze__slot--active .ddu-portrait--frieze {
+  width: calc(var(--ddu-portrait-frieze-w) * 1.3);
+  height: calc(var(--ddu-portrait-frieze-h) * 1.3);
+  border-color: var(--ddu-active);
+  box-shadow: 0 0 0 1px var(--ddu-shade), 0 0 12px var(--ddu-active);
+}
+.ddu-frieze__slot--active { margin: 0 4px; }
+.ddu-frieze__slot:hover .ddu-portrait,
+.ddu-frieze__slot--hover .ddu-portrait { filter: brightness(1.15); }
+.ddu-frieze__slot--played .ddu-portrait { filter: brightness(0.6) saturate(0.7); }
+.ddu-frieze__slot--hidden .ddu-portrait { opacity: 0.45; border-style: dashed; }
+.ddu-frieze__slot--dragging { opacity: 0.4; }
+.ddu-frieze__slot.ddu-drop--before { box-shadow: -3px 0 0 var(--ddu-active); }
+.ddu-frieze__slot.ddu-drop--after  { box-shadow:  3px 0 0 var(--ddu-active); }
+
+/* Actif : trait cyan sous le portrait + ▲ plein ; survol : △ vide (capture). */
+.ddu-frieze__marker {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-15px * var(--ddu-scale));
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.ddu-frieze__slot--active::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: -5px;
+  height: 3px;
+  background: var(--ddu-active);
+  box-shadow: 0 0 6px var(--ddu-active);
+}
+.ddu-frieze__slot--active .ddu-frieze__marker,
+.ddu-frieze__slot--hover .ddu-frieze__marker {
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 8px solid var(--ddu-text);
+}
+.ddu-frieze__slot--hover:not(.ddu-frieze__slot--active) .ddu-frieze__marker {
+  border-bottom-color: transparent;
+  filter: drop-shadow(0 -1.5px 0 var(--ddu-text)) drop-shadow(1px 0.8px 0 var(--ddu-text)) drop-shadow(-1px 0.8px 0 var(--ddu-text));
+}
+
+/* Pastille d'état, en bas au centre du portrait (capture). */
+.ddu-frieze__status {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  width: calc(22px * var(--ddu-scale));
+  height: calc(22px * var(--ddu-scale));
+  padding: 2px;
+  border: 1px solid var(--ddu-gold);
+  border-radius: 50%;
+  background: var(--ddu-chip);
+  pointer-events: none;
+}
+
+/* Initiative : pastille en haut à gauche (MJ, ou pendant le lancer). */
+.ddu-frieze__init,
+.ddu-frieze__init-input {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  min-width: calc(20px * var(--ddu-scale));
+  height: calc(18px * var(--ddu-scale));
+  padding: 0 3px;
+  border: 1px solid var(--ddu-gold);
+  border-radius: 9px;
+  background: var(--ddu-bg);
+  color: var(--ddu-text);
+  font-size: calc(11px * var(--ddu-scale));
+  line-height: calc(16px * var(--ddu-scale));
+  text-align: center;
+}
+.ddu-frieze--gm .ddu-frieze__init { cursor: text; }
+.ddu-frieze__init-input { width: calc(40px * var(--ddu-scale)); z-index: 2; }
+.ddu-frieze__roll {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(32px * var(--ddu-scale));
+  height: calc(32px * var(--ddu-scale));
+  padding: 0;
+  border: 1px solid var(--ddu-gold);
+  border-radius: 50%;
+  background: var(--ddu-bg);
+  color: var(--ddu-gold);
+  font-size: calc(16px * var(--ddu-scale));
+  animation: ddu-pulse 1.6s ease-in-out infinite;
+}
+@keyframes ddu-pulse {
+  50% { box-shadow: 0 0 10px var(--ddu-gold); }
+}
+
+.ddu-frieze__controls {
+  display: flex;
+  gap: 2px;
+  margin-left: 4px;
+}
+.ddu-frieze__controls[hidden] { display: none; }
+.ddu-frieze__controls button {
+  width: calc(26px * var(--ddu-scale));
+  height: calc(26px * var(--ddu-scale));
+  padding: 0;
+  border: 1px solid var(--ddu-gold-dim);
+  border-radius: 4px;
+  background: var(--ddu-bg);
+  color: var(--ddu-text);
+  font-size: calc(12px * var(--ddu-scale));
+  line-height: 1;
+}
+.ddu-frieze__controls button:hover { border-color: var(--ddu-gold); color: var(--ddu-gold); }
+
+/* Nom et niveau en grand sous la frise (capture). */
+.ddu-frieze__caption {
+  min-height: calc(26px * var(--ddu-scale));
+  color: var(--ddu-text);
+  font-family: var(--ddu-font-title);
+  text-shadow: 0 0 4px var(--ddu-shade), 0 1px 2px var(--ddu-shade);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.ddu-frieze__name { font-size: calc(22px * var(--ddu-scale)); }
+.ddu-frieze__sub  { font-size: calc(15px * var(--ddu-scale)); opacity: 0.9; }
+
+/* Infobulle : pastilles du budget du moteur */
+.ddu-tooltip { text-align: left; }
+.ddu-budget { display: inline-flex; align-items: center; gap: 4px; }
+.ddu-pip--action   { border-radius: 50%; background: var(--ddu-action); border-color: var(--ddu-action); }
+.ddu-pip--bonus    { border-radius: 2px; background: var(--ddu-bonus); border-color: var(--ddu-bonus); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.ddu-pip--reaction { background: var(--ddu-reaction); border-color: var(--ddu-reaction); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.ddu-pip--spent    { background: transparent; opacity: 0.45; }
+
+/* ---------- Groupe (SPEC §6) ---------- */
+
+.ddu-party {
+  --ddu-player: transparent;
+  position: fixed;                /* left / right posés par Party#place */
+  top: 50%;
+  transform: translateY(-50%);
+  max-height: 70vh;
+  overflow-y: auto;               /* coupe aussi en largeur : d'où la marge pour épées et couronne */
+  scrollbar-width: none;
+  padding: 12px 8px 12px 22px;
+  border-left: 2px solid var(--ddu-gold);   /* filet doré le long du bord (V2 : ornement en image) */
+  pointer-events: auto;
+  z-index: 30;
+}
+.ddu-party[hidden] { display: none; }
+.ddu-party--right {
+  padding: 12px 22px 12px 8px;
+  border-left: none;
+  border-right: 2px solid var(--ddu-gold);
+}
+/* Bouton en tête de colonne : replier / déplier le Groupe (0.16.1). */
+.ddu-party__toggle {
+  display: block;
+  width: calc(24px * var(--ddu-scale));
+  height: calc(20px * var(--ddu-scale));
+  margin: 0 0 4px;
+  padding: 0;
+  border: 1px solid var(--ddu-gold);
+  border-radius: 4px;
+  background: var(--ddu-toggle);
+  color: var(--ddu-gold);
+  font-size: calc(11px * var(--ddu-scale));
+  line-height: 1;
+  cursor: pointer;
+}
+.ddu-party__toggle:hover { color: var(--ddu-text); box-shadow: 0 0 6px var(--ddu-gold); }
+.ddu-party--right .ddu-party__toggle { margin-left: auto; }
+.ddu-party--collapsed { padding-top: 4px; padding-bottom: 4px; }
+.ddu-party--collapsed .ddu-party__toggle { margin: 0; }
+.ddu-party__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;                         /* portraits empilés sans espace (capture) */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ddu-party__member {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 1px 0;
+  cursor: pointer;
+}
+.ddu-party--right .ddu-party__member { flex-direction: row-reverse; }
+.ddu-party__frame { position: relative; }
+.ddu-party__frame::before {       /* liseré à la couleur du joueur */
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: -5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ddu-player);
+}
+.ddu-party__member:hover .ddu-portrait,
+.ddu-party__member--hover .ddu-portrait { filter: brightness(1.15); }
+.ddu-party__member--turn .ddu-portrait {
+  border-color: var(--ddu-gold);
+  box-shadow: 0 0 0 1px var(--ddu-shade), 0 0 10px var(--ddu-gold);
+}
+.ddu-party__member--played .ddu-portrait { filter: brightness(0.7); }
+.ddu-party__member.ddu-drop--before { box-shadow: 0 -3px 0 var(--ddu-active); }
+.ddu-party__member.ddu-drop--after  { box-shadow: 0 3px 0 var(--ddu-active); }
+
+/* Compagnons et invocations : en petit, décalés sous leur personnage. */
+.ddu-party__member--companion { margin-left: calc(22px * var(--ddu-scale)); }
+.ddu-party__member--companion .ddu-portrait {
+  width: calc(var(--ddu-portrait-party-w) * 0.45);
+  height: calc(var(--ddu-portrait-party-h) * 0.45);
+}
+.ddu-party__member--companion .ddu-portrait__hp { font-size: calc(12px * var(--ddu-scale)); }
+
+/* Couronne (personnage contrôlé) et épées croisées (en combat), comme la capture. */
+.ddu-party__crown,
+.ddu-party__swords,
+.ddu-party__hand,
+.ddu-party__inspiration {
+  position: absolute;
+  display: none;
+  color: var(--ddu-gold);
+  text-shadow: 0 0 3px var(--ddu-shade), 0 1px 2px var(--ddu-shade);
+  pointer-events: none;
+}
+.ddu-party__crown { top: -9px; right: -7px; font-size: calc(15px * var(--ddu-scale)); transform: rotate(18deg); }
+.ddu-party__member--current .ddu-party__crown { display: block; }
+.ddu-party__swords { top: 38%; left: -16px; font-size: calc(14px * var(--ddu-scale)); color: var(--ddu-icon); }
+.ddu-party__member--combat .ddu-party__swords { display: block; }
+.ddu-party__hand { display: block; top: -8px; left: -6px; font-size: calc(15px * var(--ddu-scale)); color: var(--ddu-hand); pointer-events: auto; }
+.ddu-party__inspiration { display: block; bottom: 22%; right: -6px; font-size: calc(12px * var(--ddu-scale)); pointer-events: auto; }
+/* Moteur §282 : l'étoile du MJ — éteinte sans Inspiration, cliquable pour la donner ou la retirer. */
+.ddu-party__inspiration--off { opacity: 0.35; filter: grayscale(1); }
+.ddu-party__inspiration--gm { cursor: pointer; }
+.ddu-party__inspiration--gm:hover { opacity: 1; filter: drop-shadow(0 0 3px var(--ddu-gold)); }
+.ddu-party--right .ddu-party__swords { left: auto; right: -16px; }
+
+/* Pastilles A/B/R du moteur, en haut du portrait */
+.ddu-party__budget {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  pointer-events: none;
+}
+.ddu-party__budget .ddu-pip { width: calc(8px * var(--ddu-scale)); height: calc(8px * var(--ddu-scale)); }
+
+/* Colonne d'effets à droite du portrait (capture : bouclier doré) */
+.ddu-party__effects {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 2px;
+}
+.ddu-party__effect {
+  width: calc(20px * var(--ddu-scale));
+  height: calc(20px * var(--ddu-scale));
+  padding: 1px;
+  border: 1px solid var(--ddu-gold-dim);
+  border-radius: 50%;
+  background: var(--ddu-chip);
+}
+.ddu-party__effect--concentration { border-color: var(--ddu-gold); box-shadow: 0 0 4px var(--ddu-gold); }
+.ddu-party__more {
+  color: var(--ddu-text);
+  font-size: calc(11px * var(--ddu-scale));
+  text-align: center;
+  text-shadow: 0 0 3px var(--ddu-shade);
+}
+
+/* Mort : crâne sur le portrait */
+.ddu-portrait__skull {
+  position: absolute;
+  top: 30%;
+  left: 0;
+  right: 0;
+  display: none;
+  text-align: center;
+  font-size: calc(22px * var(--ddu-scale));
+  color: var(--ddu-icon);
+  text-shadow: 0 0 4px var(--ddu-shade);
+  pointer-events: none;
+}
+.ddu-portrait[data-tier="dead"] .ddu-portrait__skull { display: block; }
+.ddu-portrait--round .ddu-portrait__skull { font-size: calc(44px * var(--ddu-scale)); }
+
+/* ---------- Barre (SPEC §5) ---------- */
+
+:root {
+  --ddu-separator: #9b1c1c;
+  --ddu-panel-top: rgba(40, 18, 16, 0.94);
+  --ddu-panel-bottom: rgba(22, 10, 9, 0.96);
+  --ddu-panel: linear-gradient(180deg, var(--ddu-panel-top), var(--ddu-panel-bottom));
+}
+
+body.ddu-hide-hotbar #hotbar { display: none; }
+
+/*
+ * Pas de fond commun (demande de l'utilisateur, 2026-09-27) : chaque élément garde son cadre, et les vides
+ * entre eux laissent passer les clics vers le canevas.
+ */
+.ddu-bar {
+  position: relative;
+  align-self: center;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(10px * var(--ddu-scale));
+  max-width: calc(100vw - 40px);
+  margin-bottom: 6px;
+  padding: 0 calc(14px * var(--ddu-scale));
+  pointer-events: none;
+  z-index: 40;
+}
+.ddu-bar__d20, .ddu-bar__portrait, .ddu-bar__weapons, .ddu-bar__filters, .ddu-bar__effects, .ddu-bar__grid,
+.ddu-bar__tabs, .ddu-bar__rows, .ddu-bar__end, .ddu-bar__popup, .ddu-d20 {
+  pointer-events: auto;
+}
+.ddu-bar__grid { background: var(--ddu-grid); }
+.ddu-bar[hidden] { display: none; }
+.ddu-bar button { line-height: 1; }
+
+/* Barre repliée (§51) : seul ce bouton reste à sa place ; dépliée, le bouton de repli est en tête de .ddu-bar__rows. */
+.ddu-bar__collapse {
+  pointer-events: auto;
+  width: calc(56px * var(--ddu-scale));
+  height: calc(18px * var(--ddu-scale));
+  padding: 0;
+  border: 1px solid var(--ddu-gold-dim);
+  border-radius: 6px;
+  background: var(--ddu-toggle);
+  color: var(--ddu-gold);
+  font-size: calc(10px * var(--ddu-scale));
+  cursor: pointer;
+}
+.ddu-bar__collapse:hover { color: var(--ddu-text); border-color: var(--ddu-gold); box-shadow: 0 0 6px var(--ddu-gold); }
+
+/* Gauche : d20, portrait, armes */
+.ddu-bar__left { display: flex; align-items: flex-end; gap: calc(8px * var(--ddu-scale)); }
+.ddu-bar__d20 {
+  flex: none;
+  width: calc(46px * var(--ddu-scale));
+  height: calc(46px * var(--ddu-scale));
+  margin-bottom: calc(56px * var(--ddu-scale));
+  padding: 0;
+  border: 2px solid var(--ddu-gold);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ddu-d20-hi), var(--ddu-d20-lo));
+  color: var(--ddu-gold);
+  font-size: calc(20px * var(--ddu-scale));
+}
+.ddu-bar__d20:hover { box-shadow: 0 0 8px var(--ddu-gold); }
+.ddu-bar__portrait { position: relative; cursor: pointer; }
+.ddu-bar__portrait .ddu-portrait { box-shadow: 0 0 0 2px var(--ddu-shade), 0 0 0 4px var(--ddu-gold-dim), 0 2px 10px var(--ddu-shade); }
+.ddu-bar__concentration {
+  position: absolute;
+  left: -6px;
+  bottom: -4px;
+  width: calc(34px * var(--ddu-scale));
+  height: calc(34px * var(--ddu-scale));
+  border: 2px solid var(--ddu-gold);
+  border-radius: 50%;
+  background: var(--ddu-button);
+}
+/* Témoin de luminosité (moteur de combat) : en haut à droite du portrait. */
+.ddu-bar__light {
+  position: absolute;
+  top: 2px;
+  right: -4px;
+  width: calc(32px * var(--ddu-scale));
+  height: calc(32px * var(--ddu-scale));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ddu-gold);
+  border-radius: 50%;
+  background: var(--ddu-button);
+  color: var(--ddu-text);
+  font-size: calc(15px * var(--ddu-scale));
+  cursor: help;
+}
+.ddu-bar__light[hidden] { display: none; }
+.ddu-bar__light[data-key="bright"] { color: var(--ddu-light-bright); }
+.ddu-bar__light[data-key="dim"] { color: var(--ddu-light-dim); }
+.ddu-bar__light[data-key="dark"] { color: var(--ddu-light-dark); }
+.ddu-bar__light[data-key="magical"] { color: var(--ddu-magic); }
+.ddu-bar__concentration img { width: 100%; height: 100%; border: none; border-radius: 50%; }
+.ddu-bar__concentration button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--ddu-gold);
+  border-radius: 50%;
+  background: var(--ddu-button-danger);
+  color: var(--ddu-text-strong);
+  font-size: 10px;
+}
+.ddu-bar__concentration:hover button { display: block; }
+/* Boutons du MJ autour du portrait : soigner en haut à gauche, tuer en bas à droite. */
+.ddu-bar__gm {
+  position: absolute;
+  width: calc(24px * var(--ddu-scale));
+  height: calc(24px * var(--ddu-scale));
+  padding: 0;
+  border: 2px solid var(--ddu-gold);
+  border-radius: 50%;
+  background: var(--ddu-button);
+  font-size: calc(11px * var(--ddu-scale));
+  line-height: 1;
+}
+.ddu-bar__gm--heal { top: 2px; left: -6px; color: var(--ddu-gm-heal); }
+.ddu-bar__gm--kill { bottom: -2px; right: -6px; color: var(--ddu-gm-kill); }
+.ddu-bar__gm:hover { background: var(--ddu-button-hover); box-shadow: 0 0 6px var(--ddu-gold); }
+
+/* §52 : pas de cadre autour de l'ensemble — les grands emplacements (jeu actif) ont le leur, les petits jeux et les flèches aussi */
+.ddu-bar__weapons { display: flex; align-items: center; gap: calc(6px * var(--ddu-scale)); margin-right: calc(-4px * var(--ddu-scale)); background: none; }
+.ddu-weapons__active {
+  display: flex; gap: 4px; position: relative; padding: 4px;
+  border: 1px solid var(--ddu-gold-dim); border-radius: 6px; background: color-mix(in srgb, var(--ddu-well) 35%, transparent);
+}
+/* 0.25.5 : coups non létaux (moteur §210), au coin des armes en main */
+.ddu-nonlethal {
+  position: absolute; top: -6px; right: -6px; width: calc(20px * var(--ddu-scale)); height: calc(20px * var(--ddu-scale)); min-height: 0;
+  padding: 0; margin: 0; border-radius: 50%; border: 1px solid var(--ddu-gold-dim); background: var(--ddu-rest-lo); color: var(--ddu-gold-dim);
+  display: flex; align-items: center; justify-content: center; font-size: calc(10px * var(--ddu-scale)); cursor: pointer; z-index: 2;
+}
+.ddu-nonlethal.ddu-on { border-color: var(--ddu-gold); background: var(--ddu-active); color: var(--ddu-gold); box-shadow: 0 0 8px var(--ddu-active); }
+.ddu-nonlethal[disabled] { filter: grayscale(0.7) brightness(0.7); cursor: default; }
+.ddu-weapons__set {
+  display: flex; gap: 3px; padding: 3px; border: 1px solid color-mix(in srgb, var(--ddu-gold-dim) 50%, transparent); border-radius: 4px;
+  background: color-mix(in srgb, var(--ddu-well) 45%, transparent); cursor: pointer;
+}
+.ddu-weapons__set:hover { border-color: var(--ddu-gold); box-shadow: 0 0 4px var(--ddu-active); }
+.ddu-weapon {
+  position: relative;
+  border: 1px solid var(--ddu-gold-dim);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ddu-well) 55%, transparent);
+}
+.ddu-weapon img { width: 100%; height: 100%; border: none; object-fit: cover; }
+.ddu-weapon--big { width: calc(56px * var(--ddu-scale)); height: calc(72px * var(--ddu-scale)); cursor: pointer; }
+.ddu-weapon--small { width: calc(24px * var(--ddu-scale)); height: calc(24px * var(--ddu-scale)); }   /* §52 : carrés */
+.ddu-weapon--ghost img { opacity: 0.35; }
+/* §52 : main secondaire prise par une arme à deux mains (grisée, ne reçoit rien) ; main principale vide = mains nues */
+.ddu-weapon--blocked { filter: grayscale(1) brightness(0.6); cursor: not-allowed; border-style: dashed; }
+.ddu-weapons__slots { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ddu-weapons__set--empty { visibility: hidden; height: calc(24px * var(--ddu-scale) + 8px); cursor: default; }
+/* §52 : la fenêtre de configuration des jeux d'armes */
+.ddu-weapon-sets { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.ddu-weapon-sets__count { display: flex; align-items: center; gap: 8px; }
+.ddu-weapon-sets__count select { width: auto; }
+.ddu-weapon-sets__hint { font-size: 0.85em; opacity: 0.8; margin: 0; }
+.ddu-weapons__arrows {
+  display: flex; flex-direction: column; gap: calc(8px * var(--ddu-scale)); padding: 4px;
+  border: 1px solid var(--ddu-gold-dim); border-radius: 6px; background: color-mix(in srgb, var(--ddu-well) 35%, transparent);
+}
+.ddu-weapons__arrow {
+  width: calc(26px * var(--ddu-scale)); height: calc(26px * var(--ddu-scale)); min-height: 0; padding: 0; margin: 0;
+  border: 1px solid var(--ddu-gold-dim); border-radius: 4px; background: color-mix(in srgb, var(--ddu-well) 55%, transparent);
+  color: var(--ddu-gold); font-size: calc(20px * var(--ddu-scale)); line-height: 1; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.ddu-weapons__arrow:hover { border-color: var(--ddu-gold); box-shadow: 0 0 6px var(--ddu-active); }
+.ddu-weapons__arrow[disabled] { opacity: 0.4; cursor: default; }
+.ddu-weapons__config {
+  align-self: center; width: calc(18px * var(--ddu-scale)); height: calc(18px * var(--ddu-scale)); min-height: 0; padding: 0; margin: 0;
+  border: none; background: none; color: var(--ddu-gold-dim); font-size: calc(12px * var(--ddu-scale)); line-height: 1; cursor: pointer;
+}
+.ddu-weapons__config:hover { color: var(--ddu-gold); text-shadow: 0 0 4px var(--ddu-active); }
+/* §52 : rotation des jeux, en carrousel — « suivant » : les grands emplacements arrivent d'en haut en grandissant, l'ancien jeu actif
+   descend en rapetissant à la place du précédent, un nouveau jeu paraît en haut ; « précédent » à l'envers. Transform et opacité
+   seulement (pas de mise en page recalculée) ; `--ddu-spin-delay` reprend l'animation après un nouveau dessin. */
+.ddu-weapons--spin-next :is(.ddu-weapons__active, .ddu-weapons__set),
+.ddu-weapons--spin-prev :is(.ddu-weapons__active, .ddu-weapons__set),
+.ddu-weapons--spin-jump .ddu-weapons__active {
+  animation: 280ms cubic-bezier(0.2, 0.8, 0.3, 1) var(--ddu-spin-delay, 0ms) both;
+}
+.ddu-weapons--spin-next .ddu-weapons__active { animation-name: ddu-spin-active-from-above; }
+.ddu-weapons--spin-next .ddu-weapons__set--prev { animation-name: ddu-spin-small-from-active-above; }
+.ddu-weapons--spin-next .ddu-weapons__set--next { animation-name: ddu-spin-small-enter-above; }
+.ddu-weapons--spin-prev .ddu-weapons__active { animation-name: ddu-spin-active-from-below; }
+.ddu-weapons--spin-prev .ddu-weapons__set--next { animation-name: ddu-spin-small-from-active-below; }
+.ddu-weapons--spin-prev .ddu-weapons__set--prev { animation-name: ddu-spin-small-enter-below; }
+.ddu-weapons--spin-jump .ddu-weapons__active { animation-name: ddu-spin-jump; }
+@keyframes ddu-spin-active-from-above { from { transform: perspective(300px) translateY(-62%) rotateX(-40deg) scale(0.42); opacity: 0.4; } }
+@keyframes ddu-spin-active-from-below { from { transform: perspective(300px) translateY(62%) rotateX(40deg) scale(0.42); opacity: 0.4; } }
+@keyframes ddu-spin-small-from-active-above { from { transform: translateY(-150%) scale(2.2); opacity: 0.3; } }
+@keyframes ddu-spin-small-from-active-below { from { transform: translateY(150%) scale(2.2); opacity: 0.3; } }
+@keyframes ddu-spin-small-enter-above { from { transform: translateY(-70%) scale(0.6); opacity: 0; } }
+@keyframes ddu-spin-small-enter-below { from { transform: translateY(70%) scale(0.6); opacity: 0; } }
+@keyframes ddu-spin-jump { from { transform: scale(0.85); opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) {
+  .ddu-bar__weapons :is(.ddu-weapons__active, .ddu-weapons__set) { animation: none !important; }
+}
+/* §52 : la fenêtre de configuration — icônes et glisser-déposer */
+.ddu-weapon-sets__rows { display: flex; flex-direction: column; gap: 4px; }
+.ddu-weapon-sets__row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 4px; }
+.ddu-weapon-sets__row.ddu-active { background: color-mix(in srgb, var(--ddu-active) 18%, transparent); }
+.ddu-weapon-sets__set { width: 4.5em; font-weight: bold; white-space: nowrap; }
+.ddu-weapon-sets__hands { display: flex; gap: 4px; }
+.ddu-weapon-sets__slot, .ddu-weapon-sets__item {
+  width: 40px; height: 40px; border: 1px solid var(--ddu-gold-dim); border-radius: 4px;
+  background: color-mix(in srgb, var(--ddu-well) 55%, transparent);
+}
+.ddu-weapon-sets__slot img, .ddu-weapon-sets__item img { width: 100%; height: 100%; border: none; object-fit: cover; pointer-events: none; }
+.ddu-weapon-sets__slot[draggable], .ddu-weapon-sets__item[draggable] { cursor: grab; }
+.ddu-weapon-sets__slot.ddu-ghost img { opacity: 0.35; }
+.ddu-weapon-sets__slot.ddu-blocked { filter: grayscale(1) brightness(0.6); border-style: dashed; }
+.ddu-weapon-sets__item.ddu-placed { opacity: 0.45; }
+.ddu-weapon-sets__slot.ddu-drop, .ddu-weapon-sets__pool.ddu-drop { box-shadow: 0 0 0 2px var(--ddu-active); }
+.ddu-weapon-sets__held { width: 5em; text-align: center; }
+.ddu-weapon-sets__row button { width: auto; margin: 0; padding: 2px 8px; line-height: 1.4; white-space: nowrap; }
+.ddu-weapon-sets__row button[data-action=hold] { width: 5em; }
+.ddu-weapon-sets__pool { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px dashed var(--ddu-gold-dim); border-radius: 4px; }
+.ddu-weapon-sets__pool-label { font-size: 0.85em; opacity: 0.8; }
+.ddu-weapon-sets__items { display: flex; flex-wrap: wrap; gap: 4px; }
+.ddu-weapon.ddu-drop, .ddu-cell.ddu-drop { box-shadow: 0 0 0 2px var(--ddu-active); }
+
+/* Centre : filtres + effets au-dessus, grille, onglets en dessous */
+.ddu-bar__center { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.ddu-bar__top { position: relative; display: flex; justify-content: center; width: 100%; min-height: calc(36px * var(--ddu-scale)); }
+/* §53 : sans cadre ni fond (demande de l'utilisateur, 2026-10-24) — les pastilles flottent au-dessus de la grille */
+.ddu-bar__filters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+}
+.ddu-filter {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: calc(28px * var(--ddu-scale));
+  min-width: calc(28px * var(--ddu-scale));
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ddu-glint) 4%, transparent);
+  color: var(--ddu-text);
+}
+.ddu-filter:hover { border-color: var(--ddu-gold-dim); }
+.ddu-filter--on { border-color: var(--ddu-gold); background: color-mix(in srgb, var(--ddu-gold) 20%, transparent); }
+.ddu-filter--preview { box-shadow: 0 0 8px var(--ddu-gold); animation: ddu-pulse 0.9s ease-in-out infinite; }
+.ddu-filter .ddu-pip { width: calc(14px * var(--ddu-scale)); height: calc(14px * var(--ddu-scale)); }
+.ddu-pip--cantrip { border: 2px solid var(--ddu-cantrip); background: transparent; border-radius: 2px; }
+.ddu-filter__level { font-family: var(--ddu-font-title); font-size: calc(13px * var(--ddu-scale)); color: var(--ddu-gold); }
+.ddu-slots { display: flex; gap: 2px; }
+.ddu-slot {
+  width: calc(8px * var(--ddu-scale));
+  height: calc(10px * var(--ddu-scale));
+  border: 1px solid var(--ddu-slot);
+  background: color-mix(in srgb, var(--ddu-glint) 12%, transparent);
+}
+.ddu-slot--on { background: var(--ddu-slot); }
+.ddu-filter--pact .ddu-slot { border-color: var(--ddu-pact); }
+.ddu-filter--pact .ddu-slot--on { background: var(--ddu-pact); }
+.ddu-slot--resource { border-color: var(--ddu-gold); border-radius: 50%; width: calc(8px * var(--ddu-scale)); height: calc(8px * var(--ddu-scale)); }
+.ddu-slot--resource.ddu-slot--on { background: var(--ddu-gold); }
+.ddu-resource { display: flex; align-items: center; gap: 3px; padding-left: 4px; border-left: 1px solid var(--ddu-gold-dim); }
+.ddu-resource img { width: calc(20px * var(--ddu-scale)); height: calc(20px * var(--ddu-scale)); border: none; border-radius: 3px; }
+.ddu-resource__count { color: var(--ddu-text); font-size: calc(12px * var(--ddu-scale)); }
+
+.ddu-bar__effects {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 2px;
+  padding: 2px 4px;
+  border: 1px solid var(--ddu-gold-dim);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ddu-well) 50%, transparent);
+}
+.ddu-bar__effects[hidden] { display: none; }
+.ddu-bar__effect { width: calc(26px * var(--ddu-scale)); height: calc(26px * var(--ddu-scale)); border: none; border-radius: 4px; cursor: pointer; }
+.ddu-bar__more { color: var(--ddu-text); font-size: 11px; align-self: center; }
+
+.ddu-bar__grid {
+  display: flex;
+  align-items: stretch;
+  padding: 4px;
+  border: 1px solid var(--ddu-gold-dim);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ddu-well) 45%, transparent);
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ddu-bar__grid--scroll { max-height: calc((var(--ddu-cell) + 3px) * 4 + 8px); overflow-y: auto; }
+.ddu-bar__container {
+  display: grid;
+  grid-template-columns: repeat(var(--ddu-cols), var(--ddu-cell));
+  grid-auto-rows: var(--ddu-cell);
+  gap: 3px;
+}
+.ddu-bar__separator {
+  flex: none;
+  width: calc(10px * var(--ddu-scale));
+  margin: 0 5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--ddu-separator-dark), var(--ddu-separator), var(--ddu-separator-dark));
+  box-shadow: 0 0 4px color-mix(in srgb, var(--ddu-separator) 70%, transparent);
+  cursor: ew-resize;
+}
+
+.ddu-cell {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--ddu-gold) 35%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ddu-well) 55%, transparent);
+  overflow: hidden;
+  cursor: pointer;
+}
+.ddu-cell--empty { cursor: default; background: color-mix(in srgb, var(--ddu-well) 30%, transparent); }
+.ddu-cell img { width: 100%; height: 100%; border: none; object-fit: cover; }
+/*
+ * Images jamais sources d'un glisser : le cœur V14 annule tout dragstart dont l'élément ne porte pas lui-même
+ * draggable="true" (client/game.mjs:2219-2225), et une <img> est glissable par défaut — c'est elle, pas la case, qui
+ * partait (bogue vu le 2026-09-27 : impossible de bouger les icônes à la souris). La case, l'arme ou le portrait
+ * (draggable="true") devient la source.
+ */
+.ddu-cell img, .ddu-weapon img, .ddu-portrait img, .ddu-frieze__status { pointer-events: none; -webkit-user-drag: none; }
+.ddu-cell:not(.ddu-cell--empty):hover { border-color: var(--ddu-gold); box-shadow: 0 0 6px var(--ddu-gold); }
+.ddu-cell--bonus { border-bottom: 3px solid var(--ddu-bonus); }
+.ddu-cell--reaction { border-bottom: 3px solid var(--ddu-reaction); }
+.ddu-cell--disabled img { filter: grayscale(1) brightness(0.5); }
+/* Attaques multiples ouvertes par le moteur : ce qui reste à jouer est souligné d'or, ce qui n'a plus rien est éteint. */
+.ddu-cell--multi-left { border-color: var(--ddu-gold); box-shadow: inset 0 0 0 2px var(--ddu-gold), 0 0 6px 1px var(--ddu-gold); }
+.ddu-cell--multi-spent img { filter: grayscale(1) brightness(0.45); }
+.ddu-cell--dim { opacity: 0.25; }
+.ddu-cell__uses, .ddu-cell__level, .ddu-cell__upcast, .ddu-cell__conc {
+  position: absolute;
+  color: var(--ddu-text-strong);
+  font-size: calc(11px * var(--ddu-scale));
+  font-weight: bold;
+  text-shadow: 0 0 2px var(--ddu-shade), 0 0 3px var(--ddu-shade);
+  pointer-events: none;
+}
+.ddu-cell__uses { right: 2px; bottom: 1px; }
+.ddu-cell__level { right: 3px; bottom: 1px; font-family: var(--ddu-font-title); color: var(--ddu-gold); }
+.ddu-cell__uses + .ddu-cell__level { bottom: 13px; }
+.ddu-cell__upcast { right: 3px; top: 0; color: var(--ddu-gold); font-size: calc(14px * var(--ddu-scale)); }
+.ddu-cell__conc { left: 3px; top: 1px; color: var(--ddu-concentration); }
+.ddu-reason { color: var(--ddu-reason); }
+/* Arme ou objet enchanté : point violet (BG3 Patch 8) */
+.ddu-enchant {
+  position: absolute;
+  top: 3px;
+  left: 50%;                      /* en haut au centre : les coins portent déjà C, +, la touche */
+  transform: translateX(-50%);
+  width: calc(9px * var(--ddu-scale));
+  height: calc(9px * var(--ddu-scale));
+  border-radius: 50%;
+  background: var(--ddu-magic);
+  box-shadow: 0 0 5px var(--ddu-magic), 0 0 0 1px var(--ddu-shade);
+  pointer-events: none;
+}
+.ddu-cell--enchanted { border-color: color-mix(in srgb, var(--ddu-magic) 70%, transparent); }
+/* 0.18.0 : source de lumière allumée — bordure et lueur orangées, flamme en haut à droite. */
+.ddu-cell--lit { border-color: var(--ddu-lit-edge); box-shadow: 0 0 8px var(--ddu-lit-glow) inset; }
+.ddu-cell__flame {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  color: var(--ddu-flame);
+  font-size: calc(11px * var(--ddu-scale));
+  text-shadow: 0 0 3px var(--ddu-shade);
+  pointer-events: none;
+}
+.ddu-light-state { color: var(--ddu-flame); }
+.ddu-enchanted { color: var(--ddu-magic-text); }
+.ddu-cell__key {
+  position: absolute;
+  left: 2px;
+  bottom: 1px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ddu-well) 70%, transparent);
+  color: var(--ddu-text);
+  font-size: calc(10px * var(--ddu-scale));
+  pointer-events: none;
+}
+
+/* Infobulle complète (Alt, épinglée) : description enrichie, défilable une fois épinglée. */
+.ddu-tooltip__hint { opacity: 0.6; font-size: 0.9em; }
+.ddu-tooltip--full { max-width: 380px; }
+.ddu-tooltip__extra { margin-top: 4px; }
+.ddu-tooltip__label { opacity: 0.7; }
+.ddu-tooltip__description {
+  max-height: 40vh;
+  overflow-y: auto;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--ddu-gold) 40%, transparent);
+  text-align: left;
+}
+.ddu-tooltip__description p { margin: 0 0 4px; }
+
+.ddu-bar__tabs { display: flex; align-items: center; gap: 4px; }
+.ddu-tab {
+  height: calc(28px * var(--ddu-scale));
+  padding: 0 calc(14px * var(--ddu-scale));
+  border: 1px solid var(--ddu-gold-dim);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--ddu-tab-hi), var(--ddu-tab-lo));
+  color: var(--ddu-text);
+  font-family: var(--ddu-font-title);
+  font-size: calc(14px * var(--ddu-scale));
+}
+.ddu-tab:hover { border-color: var(--ddu-gold); }
+.ddu-tab--active { border-color: var(--ddu-gold); color: var(--ddu-gold); box-shadow: 0 0 6px color-mix(in srgb, var(--ddu-gold) 50%, transparent); }
+.ddu-tab--default {
+  width: calc(32px * var(--ddu-scale));
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ddu-tab-default-hi), var(--ddu-tab-default-lo));
+}
+
+/* Verrou, + / − */
+.ddu-bar__rows { display: flex; flex-direction: column; gap: 4px; margin-bottom: calc(40px * var(--ddu-scale)); }
+.ddu-bar__rows button {
+  width: calc(24px * var(--ddu-scale));
+  height: calc(24px * var(--ddu-scale));
+  padding: 0;
+  border: 1px solid var(--ddu-gold-dim);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ddu-well) 55%, transparent);
+  color: var(--ddu-text);
+  font-size: calc(11px * var(--ddu-scale));
+}
+.ddu-bar__rows button.ddu-on { color: var(--ddu-gold); border-color: var(--ddu-gold); }
+
+/* Fin du tour / repos, avec l'anneau de déplacement */
+/* §53 : un peu plus petit que le portrait (80 %), et plus près de la grille (demande de l'utilisateur, 2026-10-24) — Repos comme Fin du tour */
+.ddu-bar__end {
+  position: relative;
+  flex: none;
+  width: calc(var(--ddu-portrait-round) * 0.8);
+  height: calc(var(--ddu-portrait-round) * 0.8);
+  margin-left: calc(-6px * var(--ddu-scale));
+  /* §53 : centré sur la hauteur de la grille — sous elle, les onglets (28 px) et l'écart de la colonne (4 px) ; la grille fait N cases
+     de --ddu-cell, 3 px entre elles, 4 px de marge intérieure et 1 px de bord de chaque côté. */
+  --ddu-grid-height: calc(var(--ddu-grid-rows, 2) * var(--ddu-cell) + (var(--ddu-grid-rows, 2) - 1) * 3px + 10px);
+  margin-bottom: calc(28px * var(--ddu-scale) + 4px + (var(--ddu-grid-height) - var(--ddu-portrait-round) * 0.8) / 2);
+}
+.ddu-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.ddu-ring circle { fill: none; stroke-width: 5; }
+.ddu-ring__track { stroke: color-mix(in srgb, var(--ddu-glint) 12%, transparent); }
+.ddu-ring__left { stroke: var(--ddu-movement); stroke-linecap: round; transition: stroke-dasharray 300ms; filter: drop-shadow(0 0 3px var(--ddu-movement)); }
+.ddu-end {
+  position: absolute;
+  top: 12%;
+  left: 12%;
+  width: 76%;                     /* taille explicite : le style des boutons du cœur impose une hauteur */
+  height: 76%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  border: 3px solid var(--ddu-gold);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, var(--ddu-end-hi), var(--ddu-end-lo) 70%);
+  color: var(--ddu-text);
+  font-family: var(--ddu-font-title);
+  font-size: calc(17px * var(--ddu-scale));
+  text-shadow: 0 1px 3px var(--ddu-shade);
+}
+.ddu-end:hover:not([disabled]) { box-shadow: 0 0 14px var(--ddu-active); }
+.ddu-end--waiting, .ddu-end[disabled] { filter: grayscale(0.7) brightness(0.7); cursor: default; }
+.ddu-end--rest { background: radial-gradient(circle at 50% 40%, var(--ddu-rest-hi), var(--ddu-rest-lo) 70%); font-size: calc(13px * var(--ddu-scale)); }
+.ddu-end--rest i { font-size: calc(24px * var(--ddu-scale)); color: var(--ddu-gold); }
+
+/* Tiroirs (surcharge, repos) */
+.ddu-bar__popup {
+  position: absolute;
+  z-index: 50;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  transform: translateX(-50%);
+  border: 1px solid var(--ddu-gold);
+  border-radius: 8px;
+  background: var(--ddu-panel);
+  box-shadow: 0 4px 12px var(--ddu-shade);
+}
+.ddu-bar__popup button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid var(--ddu-gold-dim);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ddu-well) 40%, transparent);
+  color: var(--ddu-text);
+  white-space: nowrap;
+}
+.ddu-bar__popup button:hover { border-color: var(--ddu-gold); }
+.ddu-bar__restmenu { flex-direction: column; }
+/* §58 (issue #8) : tiroir des PV, ouvert par un clic droit sur les PV du portrait de la Barre (seul endroit où le chiffre prend la souris). */
+.ddu-bar__portrait .ddu-portrait__hp { pointer-events: auto; cursor: context-menu; }
+.ddu-bar__hppop { align-items: center; }
+.ddu-bar__hpinput {
+  width: calc(64px * var(--ddu-scale));
+  height: auto;
+  padding: 5px 6px;
+  border: 1px solid var(--ddu-gold-dim);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ddu-well) 70%, transparent);
+  color: var(--ddu-text);
+  font-size: calc(15px * var(--ddu-scale));
+  text-align: center;
+}
+.ddu-bar__hpinput:focus { border-color: var(--ddu-gold); outline: none; box-shadow: none; }
+.ddu-bar__hpinput--bad { animation: ddu-hp-shake 0.3s; border-color: var(--ddu-flash-damage); }
+@keyframes ddu-hp-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+/* Tiroir des niveaux, plus grand que les filtres : c'est un choix à faire vite (demande du 2026-10-03). */
+.ddu-bar__upcast { gap: calc(6px * var(--ddu-scale)); padding: calc(7px * var(--ddu-scale)); }
+.ddu-bar__upcast button { gap: calc(8px * var(--ddu-scale)); padding: calc(8px * var(--ddu-scale)) calc(12px * var(--ddu-scale)); }
+.ddu-bar__upcast .ddu-filter__level { font-size: calc(19px * var(--ddu-scale)); }
+.ddu-bar__upcast .ddu-slots { gap: calc(3px * var(--ddu-scale)); }
+.ddu-bar__upcast .ddu-slot { width: calc(11px * var(--ddu-scale)); height: calc(15px * var(--ddu-scale)); }
+
+/* Panneau du d20 */
+.ddu-d20 {
+  position: absolute;
+  z-index: 50;
+  width: min(760px, calc(100vw - 60px));
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--ddu-gold);
+  border-radius: 10px;
+  background: var(--ddu-panel);
+  box-shadow: 0 6px 20px var(--ddu-shade);
+  color: var(--ddu-text);
+}
+.ddu-d20 header {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-family: var(--ddu-font-title);
+  font-size: 18px;
+  color: var(--ddu-gold);
+}
+.ddu-d20 header span { font-size: 13px; color: var(--ddu-text); }
+.ddu-d20__cols { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 12px; }
+.ddu-d20 h4 { margin: 4px 0; border-bottom: 1px solid var(--ddu-gold-dim); color: var(--ddu-gold); font-size: 13px; }
+.ddu-d20 ul { margin: 0; padding: 0; list-style: none; }
+.ddu-d20 li button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ddu-text);
+  font-size: 13px;
+  text-align: left;
+}
+.ddu-d20 li button:hover { border-color: var(--ddu-gold-dim); background: color-mix(in srgb, var(--ddu-gold) 12%, transparent); }
+.ddu-d20 small { opacity: 0.6; }
+.ddu-d20--prof span::before { content: "● "; color: var(--ddu-gold); font-size: 9px; }
+.ddu-d20--expert span::before { content: "◆ "; color: var(--ddu-gold); font-size: 9px; }
+
+/* ---------- Aperçu des portraits (étape 1) ---------- */
+
+.ddu-preview .window-content { padding: 12px; background: var(--ddu-bg); }
+.ddu-preview__row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ddu-gold-dim);
+}
+.ddu-preview__row:last-child { border-bottom: none; }
+.ddu-preview__name {
+  width: 90px;
+  color: var(--ddu-text);
+  font-family: var(--ddu-font-title);
+  font-size: 16px;
+}
+.ddu-preview__empty { color: var(--ddu-text); }
+
+/* ---------- Éditeur de couleurs (SPEC §45) ---------- */
+
+/* Fenêtre du cœur : ses couleurs sont celles du thème Foundry de l'utilisateur, pas celles du HUD. */
+.ddu-theme-editor .window-content { padding: 0.5rem 0.75rem; }
+.ddu-theme { display: flex; flex-direction: column; gap: 0.5rem; height: 100%; }
+.ddu-theme__head { display: flex; align-items: center; gap: 0.75rem; }
+.ddu-theme__head select { flex: 1; }
+.ddu-theme__advanced { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+.ddu-theme .hint { margin: 0; }
+.ddu-theme__list { flex: 1; overflow-y: auto; padding-right: 0.25rem; }
+.ddu-theme fieldset { margin: 0 0 0.5rem; }
+.ddu-theme__row { display: grid; grid-template-columns: 1fr 2.5rem 7rem 2.75rem 1.75rem; align-items: center; gap: 0.4rem; margin: 0.15rem 0; }
+.ddu-theme__row input[type="color"] { width: 2.5rem; height: 1.6rem; padding: 0; border: none; background: none; cursor: pointer; }
+.ddu-theme__row input[type="range"] { width: 100%; }
+.ddu-theme__alpha { text-align: right; font-variant-numeric: tabular-nums; opacity: 0.8; }
+.ddu-theme__row button { padding: 0; height: 1.6rem; line-height: 1; }
+.ddu-theme__actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ddu-theme__actions button { flex: 1 1 auto; white-space: nowrap; }
+
+/* 0.23.0 : mode furtif du moteur (§183), hors combat, coin du bouton Repos */
+.ddu-sneak {
+  position: absolute; top: 0; right: 0; width: 32%; height: 32%; min-height: 0; padding: 0; margin: 0;
+  border-radius: 50%; border: 1px solid var(--ddu-gold); background: var(--ddu-rest-lo); color: var(--ddu-gold);
+  display: flex; align-items: center; justify-content: center; font-size: calc(12px * var(--ddu-scale)); cursor: pointer; z-index: 2;
+}
+.ddu-sneak.ddu-on { background: var(--ddu-active); color: var(--ddu-gold); box-shadow: 0 0 10px var(--ddu-active); }
+.ddu-sneak[disabled] { filter: grayscale(0.7) brightness(0.7); cursor: default; }
+
+/* §46 : escalade du moteur (son §196), hors combat, autre coin du bouton Repos ; témoin du portrait en bas à gauche */
+.ddu-climb {
+  position: absolute; top: 0; left: 0; width: 32%; height: 32%; min-height: 0; padding: 0; margin: 0;
+  border-radius: 50%; border: 1px solid var(--ddu-gold); background: var(--ddu-rest-lo); color: var(--ddu-gold);
+  display: flex; align-items: center; justify-content: center; font-size: calc(11px * var(--ddu-scale)); cursor: pointer; z-index: 2;
+}
+.ddu-climb.ddu-on { background: var(--ddu-active); box-shadow: 0 0 10px var(--ddu-active); }
+.ddu-climb[disabled] { filter: grayscale(0.7) brightness(0.7); cursor: default; }
+.ddu-bar__climbmenu { flex-direction: column; }
+.ddu-portrait__climb {
+  position: absolute; bottom: 6%; left: 6%;
+  width: calc(20px * var(--ddu-scale)); height: calc(20px * var(--ddu-scale));
+  border: 1px solid var(--ddu-gold); border-radius: 50%; background: var(--ddu-rest-lo); color: var(--ddu-gold);
+  display: flex; align-items: center; justify-content: center; font-size: calc(11px * var(--ddu-scale));
+  box-shadow: 0 0 6px var(--ddu-shade); pointer-events: auto;
+}
+.ddu-portrait__climb[hidden] { display: none; }
+.ddu-portrait__climb[data-kind="ceiling"] i { transform: scaleY(-1); }
+.ddu-portrait--round .ddu-portrait__climb { bottom: 14%; left: 14%; }
+
+/* ---------- §54 : fenêtre de jet à la manière de BG3 (jets demandés par le MJ) ----------
+ * Dessinée en CSS par défaut ; les images du cadre (gabarit : docs/gabarit-cadre-jet.md) la remplacent emplacement par emplacement
+ * quand elles sont dans assets/roll/ (attribut data-skin de la racine, posé par apps/roll-window.mjs). */
+:root {
+  --ddu-roll-veil: rgba(4, 3, 6, 0.9);
+  --ddu-roll-panel-hi: #2b3149;
+  --ddu-roll-panel-lo: #0b0d15;
+  --ddu-roll-die: #4a5170;
+  --ddu-roll-die-face: #b9bfd6;
+  --ddu-roll-die-edge: #f4f1ff;
+  --ddu-roll-die-text: #1b1d2b;
+  --ddu-roll-tile-hi: #1d1a2a;
+  --ddu-roll-tile-lo: #0e0c16;
+  --ddu-roll-success: #5fd38a;
+  --ddu-roll-failure: #e0715f;
+}
+.ddu-roll {
+  position: fixed; inset: 0; z-index: var(--z-index-window, 100); display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--ddu-roll-veil) 78%, transparent) 0%, var(--ddu-roll-veil) 60%);
+  color: var(--ddu-text); font-family: "Signika", "Modesto Condensed", Georgia, serif;
+  animation: ddu-roll-in 220ms ease-out;
+}
+.ddu-roll.closing { animation: ddu-roll-out 240ms ease-in forwards; }
+@keyframes ddu-roll-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ddu-roll-out { to { opacity: 0; } }
+.ddu-roll__stage { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: min(96vw, 980px); text-align: center; }
+.ddu-roll__label { font-style: italic; font-size: 18px; margin: 0 0 4px; opacity: 0.9; }
+.ddu-roll__title { font-size: 34px; margin: 0; border: none; color: var(--ddu-text); font-weight: normal; letter-spacing: 0.5px; }
+.ddu-roll__subtitle { margin: 0 0 10px; color: var(--ddu-gold); font-size: 16px; }
+
+/* Médaillon : 360 × 420 (le gabarit du PSD a les mêmes proportions, en double résolution). */
+/* Pas de cadre dessiné autour des dés (retour de l'utilisateur, 2026-10-24 : « on a juste besoin des dés au milieu ») : la zone garde les cotes
+   du gabarit (360 × 420) ; une image `medallion.webp` du thème, si elle existe, l'habille. */
+.ddu-roll__medallion {
+  position: relative; width: 360px; height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding-top: 46px; box-sizing: border-box;
+}
+.ddu-roll[data-skin~="medallion"] .ddu-roll__medallion {
+  background: url("../assets/roll/medallion.webp") center / 100% 100% no-repeat; border: none; border-radius: 0; box-shadow: none;
+}
+.ddu-roll__dc { display: flex; flex-direction: column; align-items: center; height: 84px; }
+.ddu-roll__dc small { text-transform: uppercase; font-size: 12px; letter-spacing: 1px; max-width: 120px; line-height: 1.1; }
+.ddu-roll__dc b { font-size: 40px; font-weight: normal; line-height: 1.1; }
+.ddu-roll__dice { align-self: stretch; display: flex; justify-content: center; align-items: center; gap: 4px; height: 170px; cursor: pointer; }
+/* Le d20 tourne pendant le lancer (Dice So Nice roule, ou un instant sans lui), puis s'arrête sur le chiffre sorti. */
+.ddu-roll__dice.rolling .ddu-roll__d20 { animation: ddu-roll-spin 650ms linear infinite; }
+@keyframes ddu-roll-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+.ddu-roll__d20 { width: 140px; height: 140px; filter: drop-shadow(0 6px 12px color-mix(in srgb, var(--ddu-shade) 70%, transparent)); transition: transform 160ms, opacity 200ms; }
+.ddu-roll__dice .ddu-roll__d20:nth-child(2):nth-last-child(1), .ddu-roll__dice .ddu-roll__d20:nth-child(1):nth-last-child(2) { width: 120px; height: 120px; }
+.ddu-roll[data-phase="ready"] .ddu-roll__dice:hover .ddu-roll__d20 { transform: scale(1.06); }
+.ddu-roll__d20 .face { fill: var(--ddu-roll-die); stroke: var(--ddu-roll-die-edge); stroke-width: 1.5; }
+.ddu-roll__d20 .inner { fill: var(--ddu-roll-die-face); stroke: var(--ddu-roll-die-edge); stroke-width: 1.5; }
+.ddu-roll__d20 .edges line { stroke: var(--ddu-roll-die-edge); stroke-width: 1.2; opacity: 0.8; }
+.ddu-roll__d20 text { font-size: 22px; text-anchor: middle; fill: var(--ddu-roll-die-text); font-weight: bold; font-family: inherit; }
+.ddu-roll__d20.dropped { opacity: 0.35; }
+.ddu-roll__d20.kept .inner { fill: var(--ddu-glint); }
+.ddu-roll__d20 text.ddu-roll__count { transform-box: fill-box; transform-origin: center; }
+/* Image du thème (emplacement d20) : la face du dé, la valeur par-dessus. */
+.ddu-roll__d20--image { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.ddu-roll__d20--image img { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+.ddu-roll__d20--image > span { position: relative; font-size: 26px; font-weight: bold; color: var(--ddu-roll-die-text); display: inline-block; }
+.ddu-roll__banner {
+  margin: 6px 0 0; min-width: 300px; height: 40px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: color-mix(in srgb, var(--ddu-shade) 55%, transparent); border: 1px solid var(--ddu-gold-dim); border-radius: 4px; color: var(--ddu-text);
+  font-family: inherit; font-size: 16px; cursor: pointer; box-shadow: none;
+}
+.ddu-roll[data-skin~="banner"] .ddu-roll__banner { background: url("../assets/roll/banner.webp") center / 100% 100% no-repeat; border: none; }
+.ddu-roll__banner:hover:not(:disabled) { color: var(--ddu-gold); }
+.ddu-roll__banner:disabled { cursor: default; opacity: 0.7; }
+.ddu-roll__banner.ddu-roll__result { visibility: hidden; }   /* au résultat, la place reste pour le bandeau Réussite / Échec */
+.ddu-roll__mode { position: absolute; bottom: 12px; margin: 0; font-size: 15px; display: flex; align-items: baseline; gap: 6px; }
+.ddu-roll__mode small { font-size: 11px; opacity: 0.8; }
+.ddu-roll__mode.adv { color: var(--ddu-roll-success); }
+.ddu-roll__mode.dis { color: var(--ddu-roll-failure); }
+
+/* Tuiles : 110 × 120. */
+.ddu-roll__tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+.ddu-roll__tile {
+  width: 110px; height: 120px; box-sizing: border-box; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: linear-gradient(180deg, var(--ddu-roll-tile-hi), var(--ddu-roll-tile-lo)); border: 1px solid var(--ddu-gold-dim); border-radius: 10px 10px 4px 4px; color: var(--ddu-text);
+  font-family: inherit; line-height: 1.1;
+}
+.ddu-roll[data-skin~="tile"] .ddu-roll__tile { background: url("../assets/roll/tile.webp") center / 100% 100% no-repeat; border: none; }
+.ddu-roll__tile .value { font-size: 18px; font-weight: normal; height: 22px; display: flex; align-items: center; gap: 4px; }
+.ddu-roll__tile .value .adv { color: var(--ddu-roll-success); font-size: 13px; }
+.ddu-roll__tile .art { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 30px; color: var(--ddu-gold); }
+.ddu-roll__tile .art img { width: 48px; height: 48px; border: none; border-radius: 6px; object-fit: cover; }
+.ddu-roll__tile .label { font-size: 12px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ddu-roll__aid { cursor: pointer; opacity: 0.75; }
+.ddu-roll__aid:hover:not(:disabled) { opacity: 1; border-color: var(--ddu-gold); }
+.ddu-roll__aid[data-status="pending"] { opacity: 1; animation: ddu-roll-pulse 900ms ease-in-out infinite alternate; }
+@keyframes ddu-roll-pulse { to { box-shadow: 0 0 14px var(--ddu-gold); } }
+.ddu-roll__aid[data-status="granted"] { opacity: 1; border-color: var(--ddu-roll-success); color: var(--ddu-roll-success); }
+.ddu-roll[data-skin~="tile-active"] .ddu-roll__aid[data-status="granted"] { background-image: url("../assets/roll/tile-active.webp"); }
+.ddu-roll__aid[data-status="refused"] { opacity: 0.35; text-decoration: line-through; }
+.ddu-roll__total { margin: 10px 0 0; padding: 4px 40px; border-top: 1px solid var(--ddu-gold-dim); border-bottom: 1px solid var(--ddu-gold-dim); font-size: 17px; }
+.ddu-roll__clock { margin: 4px 0 0; opacity: 0.7; font-size: 14px; }
+.ddu-roll__cancel {
+  margin-top: 26px; width: 230px; height: 44px; background: color-mix(in srgb, var(--ddu-shade) 60%, transparent); border: 1px solid var(--ddu-gold-dim); border-radius: 22px;
+  color: var(--ddu-text); font-family: inherit; font-size: 16px; cursor: pointer;
+}
+.ddu-roll[data-skin~="button"] .ddu-roll__cancel { background: url("../assets/roll/button.webp") center / 100% 100% no-repeat; border: none; border-radius: 0; }
+.ddu-roll__cancel:hover { color: var(--ddu-gold); }
+
+/* Le décompte façon BG3 : la tuile qui s'ajoute s'allume, le chiffre du d20 grossit un instant, puis le bandeau du résultat. */
+.ddu-roll__tile.applied { border-color: var(--ddu-gold); box-shadow: 0 0 14px var(--ddu-gold); transform: translateY(-4px);
+  transition: transform 160ms, box-shadow 160ms; }
+.ddu-roll__count.bump { animation: ddu-roll-bump 320ms ease-out; }
+@keyframes ddu-roll-bump { 40% { transform: scale(1.6); color: var(--ddu-gold); fill: var(--ddu-gold); } }
+.ddu-roll__ribbon {
+  position: absolute; left: -60px; right: -60px; top: 296px; margin: 0; padding: 8px 0; text-align: center; font-size: 38px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--ddu-text-strong); text-shadow: 0 2px 8px var(--ddu-shade);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ddu-roll-success) 55%, transparent) 30%,
+    color-mix(in srgb, var(--ddu-roll-success) 55%, transparent) 70%, transparent);
+  animation: ddu-roll-ribbon 380ms ease-out;
+}
+.ddu-roll__ribbon.failure { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ddu-roll-failure) 55%, transparent) 30%,
+  color-mix(in srgb, var(--ddu-roll-failure) 55%, transparent) 70%, transparent); }
+@keyframes ddu-roll-ribbon { from { opacity: 0; transform: scaleX(0.3); } to { opacity: 1; transform: scaleX(1); } }
+.ddu-roll__aid[data-status="taken"] { opacity: 0.3; }
+
+/* Forcer l'Avantage ou le Désavantage (un second clic rend la main au MJ et au système). */
+.ddu-roll__forces { display: flex; gap: 10px; margin-top: 8px; }
+.ddu-roll__force {
+  width: auto; min-width: 170px; height: 30px; padding: 0 12px; font-family: inherit; font-size: 13px; cursor: pointer; opacity: 0.75;
+  background: color-mix(in srgb, var(--ddu-shade) 55%, transparent); color: var(--ddu-text); border: 1px solid var(--ddu-gold-dim); border-radius: 15px;
+}
+.ddu-roll__force:hover { opacity: 1; }
+.ddu-roll__force.advantage i { color: var(--ddu-roll-success); }
+.ddu-roll__force.disadvantage i { color: var(--ddu-roll-failure); }
+.ddu-roll__force.on { opacity: 1; border-color: var(--ddu-gold); box-shadow: 0 0 10px var(--ddu-gold); }
+
+/* Un dé en réserve (Inspiration bardique déjà reçue) : il ne s'ajoute qu'après un échec, si le joueur le veut. */
+.ddu-roll__tile.reserve { opacity: 0.8; border-style: dashed; }
+.ddu-roll__tile.reserve.applied { opacity: 1; border-style: solid; }
+.ddu-roll__reserve { font-size: 10px; opacity: 0.75; font-style: italic; }
+
+/* §56 (issue #7) : pastille ronde de munition, au coin bas-gauche d'une arme qui en tire. */
+.ddu-ammo {
+  position: absolute; bottom: -6px; left: -6px; width: calc(22px * var(--ddu-scale)); height: calc(22px * var(--ddu-scale)); min-height: 0;
+  padding: 0; margin: 0; border-radius: 50%; border: 1px solid var(--ddu-gold); background: var(--ddu-rest-lo); color: var(--ddu-gold);
+  display: flex; align-items: center; justify-content: center; font-size: calc(10px * var(--ddu-scale)); cursor: pointer; z-index: 2;
+  overflow: visible;
+}
+.ddu-ammo img { width: 100%; height: 100%; border: none; border-radius: 50%; object-fit: cover; }
+.ddu-ammo__qty {
+  position: absolute; bottom: -4px; right: -6px; min-width: calc(12px * var(--ddu-scale)); padding: 0 2px; border-radius: 6px;
+  background: var(--ddu-panel); color: var(--ddu-text); font-size: calc(9px * var(--ddu-scale)); line-height: 1.3; text-align: center;
+}
+.ddu-ammo:hover { box-shadow: 0 0 6px var(--ddu-active); }
+.ddu-ammo--empty img, .ddu-ammo--empty i { filter: grayscale(1) brightness(0.6); }
+.ddu-ammo--empty .ddu-ammo__qty { color: var(--ddu-gold-dim); }
+.ddu-ammo[disabled] { cursor: default; }
+.ddu-ammo.ddu-drop { box-shadow: 0 0 8px var(--ddu-gold); }
+.ddu-bar__ammomenu { flex-direction: column; }
+.ddu-bar__ammomenu img { width: calc(22px * var(--ddu-scale)); height: calc(22px * var(--ddu-scale)); border: none; border-radius: 3px; }
+.ddu-bar__ammomenu .ddu-ammo__count { margin-left: auto; padding-left: 8px; opacity: 0.8; }
+.ddu-bar__ammomenu button.ddu-on { border-color: var(--ddu-gold); }
+.ddu-bar__ammomenu button[disabled] { opacity: 0.45; cursor: default; }
+
+/* Issue #35 (moteur §381) : le sablier de qui la table attend — portrait du Groupe, case de la Frise. */
+.ddu-awaiting {
+  position: absolute; top: -7px; left: 50%; transform: translateX(-50%); z-index: 3;
+  display: grid; place-items: center; width: calc(18px * var(--ddu-scale)); height: calc(18px * var(--ddu-scale));
+  border-radius: 50%; font-size: calc(10px * var(--ddu-scale)); pointer-events: auto;
+  color: var(--ddu-text-strong); background: color-mix(in srgb, var(--ddu-shade) 70%, transparent);
+  box-shadow: 0 0 0 1.5px var(--ddu-awaiting);
+}
+.ddu-awaiting::before { display: inline-block; animation: ddu-awaiting-flip 2.4s ease-in-out infinite; }
+.ddu-frieze__slot .ddu-awaiting { top: 2px; }   /* la piste de la Frise coupe ce qui dépasse en haut */
+@keyframes ddu-awaiting-flip { 0% { transform: rotate(0deg); } 19% { transform: rotate(180deg); } 100% { transform: rotate(180deg); } }
+@media (prefers-reduced-motion: reduce) { .ddu-awaiting::before { animation: none; } }
