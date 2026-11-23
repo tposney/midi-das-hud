@@ -17,8 +17,7 @@ export function getFrieze() {
 /** Au ready : crée la Frise. */
 export function startFrieze() {
   frieze = new Frieze();
-  frieze.attach();
-  frieze.render();
+  void frieze.render({ force: true });
 }
 
 /**

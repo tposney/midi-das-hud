@@ -18,28 +18,33 @@ import { MODULE_ID, loc, setting, hudChosen } from "../shared.mjs";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
-export class Party {
-  constructor() {
-    this.element = document.createElement("section");
-    this.element.id = "ddu-party";
-    this.element.className = "ddu-party";
+/** The party column: a frameless ApplicationV2 in #interface, placed by #place after each render */
+export class Party extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = {
+    id: "ddu-party",
+    tag: "section",
+    classes: ["ddu-party"],
+    window: { frame: false, positioned: false }
+  };
+
+  constructor(options = {}) {
+    super(options);
     /** @type {Map<string, Portrait>} clé : "a:<actorId>" ou "t:<tokenId>" */
     this.portraits = new Map();
     this.highlighted = null;
     this.dragId = null;
-    this.#listen();
   }
 
-  attach() {
-    const right = setting("partyPosition") === "right";
-    this.element.classList.toggle("ddu-party--right", right);
-    (document.getElementById("interface") ?? document.body).append(this.element);
-    if ( !this.menu ) this.menu = this.#contextMenu();
-    if ( !this.onResize ) {
-      this.onResize = foundry.utils.debounce(() => this.#place(), 50);
-      window.addEventListener("resize", this.onResize);
-    }
-    this.#place();
+  async _insertElement(element) {
+    (document.getElementById("interface") ?? document.body).append(element);
+  }
+
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    this.#listen();
+    this.menu ??= this.#contextMenu();
+    this.onResize ??= foundry.utils.debounce(() => this.place(), 50);
+    window.addEventListener("resize", this.onResize);
   }
 
   /**
@@ -78,16 +83,15 @@ export class Party {
     this.element.classList.toggle("ddu-party--edge", clear);
   }
 
-  /** Changement de côté : on déplace simplement l'élément. */
+  /** Changement de côté : redessinée de l'autre côté (#place) */
   reattach() {
-    this.element.remove();
-    this.attach();
-    this.render();
+    void this.render();
   }
 
   scheduleRender = foundry.utils.debounce(() => this.render(), 30);
 
-  render() {
+  async _renderHTML() {
+    this.element.classList.toggle("ddu-party--right", setting("partyPosition") === "right");
     const combat = viewedCombat();
     const show = hudChosen() && setting("party") && setting("partyPosition") !== "hidden"
       && !(setting("partyHideInCombat") && combat?.started);
@@ -115,32 +119,40 @@ export class Party {
       if ( !keep.has(key) ) { p.destroy(); this.portraits.delete(key); }
     }
 
-    this.element.replaceChildren();
-    if ( !entries.length ) return;
+    if ( !entries.length ) return [];
     // Bouton en tête de colonne : replier le Groupe (seul le bouton reste) ou le déplier. Réglage client.
     const collapsed = !!setting("partyCollapsed");
     this.element.classList.toggle("ddu-party--collapsed", collapsed);
     const left = setting("partyPosition") !== "right";
     const icon = collapsed ? "fa-users" : (left ? "fa-chevron-left" : "fa-chevron-right");
-    this.element.insertAdjacentHTML("beforeend", `<button type="button" class="ddu-party__toggle" data-tooltip="${
-      esc(loc(collapsed ? "Party.Show" : "Party.Hide"))}"><i class="fa-solid ${icon}"></i></button>`);
-    if ( collapsed ) return this.#place();
+    const toggle = document.createElement("template");
+    toggle.innerHTML = `<button type="button" class="ddu-party__toggle" data-tooltip="${
+      esc(loc(collapsed ? "Party.Show" : "Party.Hide"))}"><i class="fa-solid ${icon}"></i></button>`;
+    if ( collapsed ) return [toggle.content.firstElementChild];
     const list = document.createElement("ol");
     list.className = "ddu-party__list";
     for ( const entry of entries ) list.append(this.#member(entry, combat, current));
-    this.element.append(list);
+    return [toggle.content.firstElementChild, list];
+  }
+
+  _replaceHTML(result, content) {
+    content.replaceChildren(...result);
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
     this.markAwaited();
     this.#place();    // après le dessin : la place dépend de la hauteur de la colonne
   }
 
   /** Issue #35 : le sablier sur le portrait de qui la table attend (moteur §381), sans redessiner la colonne. */
   markAwaited() {
-    markAwaited(this.element, ".ddu-party__member", ".ddu-party__frame");
+    if ( this.element ) markAwaited(this.element, ".ddu-party__member", ".ddu-party__frame");
   }
 
   /** Replacer la colonne (outils de scène changés, fenêtre redimensionnée). */
   place() {
-    if ( !this.element.hidden ) this.#place();
+    if ( this.element && !this.element.hidden ) this.#place();
   }
 
   /* -------------------------------------------- */

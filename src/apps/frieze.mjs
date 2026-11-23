@@ -26,12 +26,17 @@ const STATUS_PRIORITY = [
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
-export class Frieze {
-  constructor() {
-    this.element = document.createElement("section");
-    this.element.id = "ddu-frieze";
-    this.element.className = "ddu-frieze";
-    this.element.hidden = true;
+/** The initiative strip: a frameless ApplicationV2 at the top of #ui-top (content in _renderHTML) */
+export class Frieze extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = {
+    id: "ddu-frieze",
+    tag: "section",
+    classes: ["ddu-frieze"],
+    window: { frame: false, positioned: false }
+  };
+
+  constructor(options = {}) {
+    super(options);
     /**
      * Portraits gardés d'un rendu à l'autre (par combattant) : un redessin (effet posé, tour qui change)
      * ne doit pas avaler le flash d'un changement de PV — dnd5e pose / retire « en sang » au même moment.
@@ -41,13 +46,17 @@ export class Frieze {
     this.hoveredId = null;
     this.highlighted = null;
     this.dragId = null;
-    this.#listen();
   }
 
-  /** Pose la Frise dans l'interface (une fois, au ready). */
-  attach() {
+  /** First in #ui-top */
+  async _insertElement(element) {
     const host = document.getElementById("ui-top") ?? document.getElementById("interface") ?? document.body;
-    host.prepend(this.element);
+    host.prepend(element);
+  }
+
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    this.#listen();
     this.#contextMenu();
   }
 
@@ -58,7 +67,7 @@ export class Frieze {
     return viewedCombat();
   }
 
-  render() {
+  async _renderHTML() {
     const combat = this.combat;
     const show = hudChosen() && setting("frieze") && friezeWanted(combat, { prepToPlayers: setting("friezePrepToPlayers") });
     this.element.hidden = !show;
@@ -71,8 +80,8 @@ export class Frieze {
       p.destroy();
       this.portraits.delete(id);
     }
-    this.element.replaceChildren();
-    if ( !show ) return;
+    this.shown = show;
+    if ( !show ) return [];
     this.element.classList.toggle("ddu-frieze--prep", !combat.started);
     this.element.classList.toggle("ddu-frieze--gm", game.user.isGM);
 
@@ -97,17 +106,25 @@ export class Frieze {
 
     const caption = document.createElement("div");
     caption.className = "ddu-frieze__caption";
-    this.element.append(bar, caption);
+    return [bar, caption];
+  }
+
+  _replaceHTML(result, content) {
+    content.replaceChildren(...result);
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    if ( !this.shown ) return;
     this.#updateCaption();
     this.markAwaited();
-
     // Garder le combattant actif visible quand la frise déborde.
-    track.querySelector(".ddu-frieze__slot--active")?.scrollIntoView({ block: "nearest", inline: "center" });
+    this.element.querySelector(".ddu-frieze__slot--active")?.scrollIntoView({ block: "nearest", inline: "center" });
   }
 
   /** Issue #35 : le sablier sur la case de qui la table attend (moteur §381), sans redessiner la Frise. */
   markAwaited() {
-    markAwaited(this.element, ".ddu-frieze__slot");
+    if ( this.element ) markAwaited(this.element, ".ddu-frieze__slot");
   }
 
   /* -------------------------------------------- */

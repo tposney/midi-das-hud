@@ -15,8 +15,7 @@ export function getParty() {
 
 export function startParty() {
   party = new Party();
-  party.attach();
-  party.render();
+  void party.render({ force: true });
 }
 
 export function registerParty() {
