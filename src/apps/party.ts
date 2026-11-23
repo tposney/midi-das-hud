@@ -7,6 +7,9 @@
  * Ses compagnons et invocations suivent, en petit. Les portraits sont gardés d'un rendu à l'autre.
  */
 import { Portrait } from "./portrait.js";
+
+/** Token's protected hover handlers (core's own canvas hover), called to highlight a portrait's token */
+type Hoverable = { _onHoverIn(event: Event, options?: object): void, _onHoverOut(event: Event): void, _canHover(user: User, event: Event): boolean };
 import { markAwaited } from "./awaiting.js";
 import { orderMembers, moveMember, effectColumn } from "../core/party.js";
 import {
@@ -30,7 +33,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   declare portraits: Map<string, Portrait>;
   declare highlighted: Token.Implementation | null;
   declare dragId: string | null | undefined;
-  declare menu: foundry.applications.ux.ContextMenu | undefined;
+  declare menu: foundry.applications.ux.ContextMenu<false> | undefined;
   declare onResize: (() => void) | undefined;
 
   constructor(options = {}) {
@@ -106,7 +109,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
 
     const members = new Set(actors);
     const mine = game.user.character ?? null;
-    const ordered = orderMembers(actors.map(a => ({ id: a.id, name: a.name, actor: a })),
+    const ordered = orderMembers(actors.map(a => ({ id: a.id ?? "", name: a.name, actor: a })),
       setting("partyOrder") ?? [], mine?.id ?? null);
     const current = currentActor();
 
@@ -116,7 +119,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
       entries.push({ key: `a:${actor.id}`, actor, token: null, companion: false });
       if ( setting("partyCompanions") ) {
         for ( const token of companionsOf(actor, members) ) {
-          entries.push({ key: `t:${token.id}`, actor: token.actor, token, companion: true, of: actor });
+          if ( token.actor ) entries.push({ key: `t:${token.id}`, actor: token.actor, token, companion: true, of: actor });
         }
       }
     }
@@ -176,7 +179,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     else if ( actor.isOwner && !companion && !tokenOnScene(actor) ) li.draggable = true;
 
     const color = ownerColor(actor);
-    if ( color ) li.style.setProperty("--ddu-player", color);
+    if ( color ) li.style.setProperty("--ddu-player", String(color));
 
     // Combat : en combat (épées), son tour (liseré doré), déjà joué ce round.
     const combatant = combatantOf(actor, combat);
@@ -248,10 +251,10 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   /* -------------------------------------------- */
 
   #resolve(target) {
-    const li = target?.closest?.<HTMLElement>(".ddu-party__member");
+    const li = (target as HTMLElement | null)?.closest?.<HTMLElement>(".ddu-party__member");
     if ( !li ) return null;
     const token = li.dataset.tokenId ? canvas.scene?.tokens.get(li.dataset.tokenId) : null;
-    const actor = token?.actor ?? game.actors.get(li.dataset.actorId);
+    const actor = token?.actor ?? game.actors.get(li.dataset.actorId ?? "");
     // `tokenOnScene` rend déjà un TokenDocument (`getActiveTokens(false, true)`) : avant la 0.9.0 on en lisait `.document`,
     // donc rien — le portrait d'un personnage n'avait ni sélection au clic, ni « Cibler », ni « Signaler ».
     return actor ? { li, actor, token: token ?? tokenOnScene(actor) ?? null } : null;
@@ -273,7 +276,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     });
     el.addEventListener("dblclick", event => {
       const r = this.#resolve(event.target);
-      if ( r?.actor.testUserPermission(game.user, "OBSERVER") ) r.actor.sheet.render(true);
+      if ( r?.actor.testUserPermission(game.user, "OBSERVER") ) r.actor.sheet?.render(true);
     });
     el.addEventListener("pointerover", event => this.#onHover(event, true), { passive: true });
     el.addEventListener("pointerout", event => this.#onHover(event, false), { passive: true });
@@ -285,8 +288,8 @@ export class Party extends foundry.applications.api.ApplicationV2 {
       if ( !r ) return;
       if ( !r.li.draggable ) return event.preventDefault();
       this.dragId = r.li.classList.contains("ddu-party__member--companion") ? null : r.actor.id;
-      event.dataTransfer.effectAllowed = "copyMove";
-      event.dataTransfer.setData("text/plain", JSON.stringify({ type: "Actor", uuid: r.actor.uuid }));
+      event.dataTransfer!.effectAllowed = "copyMove";
+      event.dataTransfer!.setData("text/plain", JSON.stringify({ type: "Actor", uuid: r.actor.uuid }));
     });
     el.addEventListener("dragover", event => {
       if ( !this.dragId || !game.user.isGM ) return;
@@ -307,7 +310,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     const li = (event.target as HTMLElement).closest?.<HTMLElement>(".ddu-party__member");
     const related = (event.relatedTarget as HTMLElement | null)?.closest?.<HTMLElement>(".ddu-party__member");
     if ( li && related === li ) return;
-    this.highlighted?._onHoverOut?.(event);
+    (this.highlighted as Hoverable | null)?._onHoverOut?.(event);
     this.highlighted = null;
     if ( !entering || !li ) return;
     const placeable = this.#resolve(li)?.token?.object;
@@ -360,7 +363,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
       {
         label: "DDU.Party.Menu.Sheet", icon: '<i class="fa-solid fa-user"></i>',
         visible: t => !!resolve(t)?.actor.testUserPermission(game.user, "OBSERVER"),
-        onClick: (_e, t) => resolve(t)?.actor.sheet.render(true)
+        onClick: (_e, t) => resolve(t)?.actor.sheet?.render(true)
       },
       {
         label: "DDU.Party.Menu.Target", icon: '<i class="fa-solid fa-bullseye"></i>',
@@ -389,12 +392,12 @@ export class Party extends foundry.applications.api.ApplicationV2 {
       },
       {
         label: "DDU.Party.Menu.GiveHeroic", icon: '<i class="fa-solid fa-star"></i>',
-        visible: t => { const a = resolve(t)?.actor; return game.user.isGM && (a?.type === "character") && !hasInspiration(a); },
+        visible: t => { const a = resolve(t)?.actor; return game.user.isGM && ((a?.type as string) === "character") && !hasInspiration(a); },
         onClick: (_e, t) => setHeroicOf(resolve(t)?.actor, true)
       },
       {
         label: "DDU.Party.Menu.RemoveHeroic", icon: '<i class="fa-regular fa-star"></i>',
-        visible: t => { const a = resolve(t)?.actor; return game.user.isGM && (a?.type === "character") && hasInspiration(a); },
+        visible: t => { const a = resolve(t)?.actor; return game.user.isGM && ((a?.type as string) === "character") && hasInspiration(a); },
         onClick: (_e, t) => setHeroicOf(resolve(t)?.actor, false)
       },
       {

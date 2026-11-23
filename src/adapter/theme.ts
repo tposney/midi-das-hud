@@ -9,7 +9,9 @@
  * Portée « user » (common/constants.mjs, SETTING_SCOPES.USER) : enregistrée sur le serveur, suit l'utilisateur d'un poste à l'autre.
  */
 import { MODULE_ID, setting } from "../shared.js";
-import type { SavedTheme } from "../types.js";
+
+/** A user's or the table's saved theme */
+export interface SavedTheme { id: string, name: string, colors: Record<string, string> }
 import { TOKENS, activeTheme, cleanColors, diffColors } from "../core/themes.js";
 
 type LibraryKey = "themeLibrary" | "themeWorldLibrary";

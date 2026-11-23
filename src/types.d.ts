@@ -4,8 +4,7 @@
  */
 export {};
 
-/** A user's or the table's saved theme (adapter/theme) */
-export interface SavedTheme { id: string, name: string, colors: Record<string, string> }
+import type { SavedTheme } from "./adapter/theme.js";
 
 /** The dnd5e CONFIG.DND5E entries this module reads */
 interface Dnd5eLabelled { label: string }

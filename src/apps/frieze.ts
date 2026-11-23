@@ -7,6 +7,9 @@
  * donc le tracker natif et la Frise restent synchronisés dans les deux sens.
  */
 import { Portrait } from "./portrait.js";
+
+/** Token's protected hover handlers (core's own canvas hover), called to highlight a portrait's token */
+type Hoverable = { _onHoverIn(event: Event, options?: object): void, _onHoverOut(event: Event): void, _canHover(user: User, event: Event): boolean };
 import { markAwaited } from "./awaiting.js";
 import { reorder } from "../core/initiative.js";
 import {
@@ -76,19 +79,19 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
 
   async _renderHTML() {
     const combat = this.combat;
-    const show = hudChosen() && setting("frieze") && friezeWanted(combat, { prepToPlayers: setting("friezePrepToPlayers") });
+    const show = !!combat && hudChosen() && setting("frieze") && friezeWanted(combat, { prepToPlayers: setting("friezePrepToPlayers") });
     this.element.hidden = !show;
     const entries = show ? entriesOf(combat, { hideDefeated: setting("friezeHideDefeated") }) : [];
 
     // Portraits des combattants partis : détruits ; les autres sont réutilisés par #slot.
     const keep = new Set(entries.map(e => e.combatant.id));
     for ( const [id, p] of this.portraits ) {
-      if ( keep.has(id) && p.token === (entries.find(e => e.combatant.id === id).combatant.token ?? null) ) continue;
+      if ( keep.has(id) && p.token === (entries.find(e => e.combatant.id === id)?.combatant.token ?? null) ) continue;
       p.destroy();
       this.portraits.delete(id);
     }
     this.shown = show;
-    if ( !show ) return [];
+    if ( !show || !combat ) return [];
     this.element.classList.toggle("ddu-frieze--prep", !combat.started);
     this.element.classList.toggle("ddu-frieze--gm", game.user.isGM);
 
@@ -301,7 +304,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
   /* -------------------------------------------- */
 
   #combatantOf(target) {
-    const id = target?.closest?.<HTMLElement>("[data-combatant-id]")?.dataset.combatantId;
+    const id = (target as HTMLElement | null)?.closest?.<HTMLElement>("[data-combatant-id]")?.dataset.combatantId;
     return id ? this.combat?.combatants.get(id) ?? null : null;
   }
 
@@ -310,7 +313,7 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
     el.addEventListener("click", event => this.#onClick(event));
     el.addEventListener("dblclick", event => {
       const combatant = this.#combatantOf(event.target);
-      if ( combatant?.actor?.testUserPermission(game.user, "OBSERVER") ) combatant.actor.sheet.render(true);
+      if ( combatant?.actor?.testUserPermission(game.user, "OBSERVER") ) combatant.actor.sheet?.render(true);
     });
     el.addEventListener("pointerover", event => this.#onHover(event, true), { passive: true });
     el.addEventListener("pointerout", event => this.#onHover(event, false), { passive: true });
@@ -320,8 +323,8 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
       const li = (event.target as HTMLElement).closest?.<HTMLElement>(".ddu-frieze__slot");
       if ( !li || !game.user.isGM ) return;
       this.dragId = li.dataset.combatantId;
-      event.dataTransfer.effectAllowed = "move";
-      event.dataTransfer.setData("text/plain", JSON.stringify({ type: "ddu-frieze", id: this.dragId }));
+      event.dataTransfer!.effectAllowed = "move";
+      event.dataTransfer!.setData("text/plain", JSON.stringify({ type: "ddu-frieze", id: this.dragId }));
       li.classList.add("ddu-frieze__slot--dragging");
     });
     el.addEventListener("dragover", event => {
@@ -368,7 +371,8 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
 
     // Clic sur un portrait : prendre le contrôle de son token si on le possède, puis centrer la vue.
     if ( !combatant || !tokenVisible(combatant) ) return;
-    const token = combatant.token.object;
+    const token = combatant.token?.object;
+    if ( !token ) return;
     if ( combatant.isOwner ) token.control({ releaseOthers: true });
     canvas.animatePan({ x: token.center.x, y: token.center.y });
   }
@@ -378,15 +382,16 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
     const related = (event.relatedTarget as HTMLElement | null)?.closest?.<HTMLElement>(".ddu-frieze__slot");
     if ( !entering && li && related === li ) return;
     if ( entering && li && related === li ) return;
-    this.highlighted?._onHoverOut?.(event);
+    (this.highlighted as Hoverable | null)?._onHoverOut?.(event);
     this.highlighted = null;
     this.hoveredId = entering ? li?.dataset.combatantId ?? null : null;
     if ( entering && li ) {
       // Surbrillance du token, comme le tracker natif (combat-tracker.mjs:555-564).
-      const combatant = this.combat?.combatants.get(this.hoveredId);
+      const combatant = this.hoveredId ? this.combat?.combatants.get(this.hoveredId) : undefined;
       const token = combatant?.token?.object;
-      if ( token && tokenVisible(combatant) && token._canHover(game.user, event) ) {
-        token._onHoverIn(event, { hoverOutOthers: true });
+      const hoverable = token as unknown as Hoverable | undefined;
+      if ( token && hoverable && tokenVisible(combatant) && hoverable._canHover(game.user, event) ) {
+        hoverable._onHoverIn(event, { hoverOutOthers: true });
         this.highlighted = token;
       }
     }
@@ -474,7 +479,8 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
         visible: target => tokenVisible(combatantOf(target) ?? {}),
         onClick: (_event, target) => {
           const c = combatantOf(target);
-          if ( c && tokenVisible(c) ) canvas.ping(c.token.object.center);
+          const center = c?.token?.object?.center;
+    if ( c && center && tokenVisible(c) ) canvas.ping(center);
         }
       },
       {
@@ -494,8 +500,9 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
         label: "DDU.Frieze.Menu.SetActive", icon: '<i class="fa-solid fa-play"></i>',
         visible: target => gm() && !!this.combat?.started && !!combatantOf(target),
         onClick: (_event, target) => {
-          const index = this.combat.turns.findIndex(t => t.id === combatantOf(target)?.id);
-          if ( index >= 0 ) this.combat.update({ turn: index });
+          const combat = this.combat;
+          const index = combat?.turns.findIndex(t => t.id === combatantOf(target)?.id) ?? -1;
+          if ( combat && index >= 0 ) combat.update({ turn: index });
         }
       },
       {
@@ -528,7 +535,8 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
     for ( const combatant of combat.turns ) {
       if ( !Number.isFinite(combatant.initiative) || !combatant.visible ) continue;
       if ( !initiativeVisible(combatant, this.#initOpts) || !tokenVisible(combatant) ) continue;
-      const token = combatant.token.object;
+      const token = combatant.token?.object;
+      if ( !token ) continue;
       canvas.interface.createScrollingText(token.center, loc("Frieze.InitiativeText", {
         value: formatInit(combatant.initiative)
       }), {

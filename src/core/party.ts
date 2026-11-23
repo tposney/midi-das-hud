@@ -9,7 +9,7 @@
  * @param {string|null} firstId     Membre à mettre en tête (le personnage du joueur), ou null.
  * @returns {{id: string, name: string}[]}
  */
-export function orderMembers(members: { id: string, name: string }[], saved: string[] = [], firstId: string | null = null) {
+export function orderMembers<M extends { id: string, name: string }>(members: M[], saved: string[] = [], firstId: string | null = null): M[] {
   const rank = new Map(saved.map((id, i) => [id, i]));
   const sorted = [...members].sort((a, b) => {
     const ra = rank.get(a.id) ?? Infinity;
