@@ -2,7 +2,7 @@
  * §62 (issue #9) : l'onglet de la Barre retenu par personnage, sur ce client. Pur : la mémoire est un objet
  * `{ [clé du personnage]: onglet }` gardé dans le réglage client caché `barTabs`.
  */
-import { TABS } from "./layout.mjs";
+import { TABS } from "./layout.js";
 
 /** Tous les onglets de la Barre : la vue par défaut, les onglets générés, Personnalisé. */
 export const BAR_TABS = Object.freeze(["default", ...TABS, "custom"]);

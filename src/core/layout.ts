@@ -29,7 +29,22 @@ export const TABS = ["common", "class", "items", "passives"];
 export const tabContainer = tab => `tab_${tab}`;
 export const isTabContainer = container => typeof container === "string" && container.startsWith("tab_");
 
-export function emptyLayout() {
+/** A weapon a set lost (dropped, thrown), kept to put back */
+export interface LostWeapon { ref: string, set: number, hand: number, [key: string]: unknown }
+/** The bar's arrangement: its cells per container, what is known, the weapon sets */
+export interface Layout {
+  v: number;
+  rows: number;
+  locked: boolean;
+  widths: Record<string, number>;
+  cells: Record<string, (string | null)[]>;
+  known: string[];
+  tabKnown: Record<string, string[]>;
+  weapons: { sets: (string | null)[][], active: number, lost: LostWeapon[] };
+  [key: string]: unknown;
+}
+
+export function emptyLayout(): Layout {
   return {
     v: VERSION,
     rows: 2,
@@ -107,8 +122,8 @@ export function isMove(from, to) {
  * @param {(ref: string) => string|null} tabFor  L'onglet où l'objet se range aujourd'hui (null : aucun, ou objet disparu — laissé).
  * @returns {{layout: object, changed: boolean}}
  */
-export function retab(layout, tabFor) {
-  let out = null;
+export function retab(layout: Layout, tabFor: (ref: string) => string | null) {
+  let out: Layout | null = null;
   for ( const tab of TABS ) {
     const key = tabContainer(tab);
     (layout.cells[key] ?? []).forEach((ref, i) => {
@@ -235,7 +250,7 @@ export function cleanup(layout, valid) {
   const known = out.known.filter(ref => valid.has(ref));
   if ( known.length !== out.known.length ) changed = true;
   out.known = known;
-  for ( const [k, list] of Object.entries(out.tabKnown ?? {}) ) {
+  for ( const [k, list] of Object.entries(out.tabKnown ?? {}) as [string, string[]][] ) {
     const kept = list.filter(ref => valid.has(ref));
     if ( kept.length !== list.length ) { out.tabKnown[k] = kept; changed = true; }
   }
@@ -244,8 +259,9 @@ export function cleanup(layout, valid) {
   out.weapons.lost ??= [];
   out.weapons.sets.forEach((set, s) => {
     for ( let h = 0; h < 2; h++ ) {
-      if ( !set[h] || valid.has(set[h]) ) continue;
-      out.weapons.lost = [...out.weapons.lost.filter(l => l.ref !== set[h]), { ref: set[h], set: s, hand: h }].slice(-LOST_MAX);
+      const ref = set[h];
+      if ( !ref || valid.has(ref) ) continue;
+      out.weapons.lost = [...out.weapons.lost.filter(l => l.ref !== ref), { ref, set: s, hand: h }].slice(-LOST_MAX);
       set[h] = null;
       changed = true;
     }
@@ -265,16 +281,16 @@ export const LOST_MAX = 12;
  * @param {(lost: {ref: string, set: number, hand: number}) => string|null} [matchOf]
  * @returns {{layout: object, changed: boolean, restored: Array<{ref: string, from: string, set: number, hand: number}>}}
  */
-export function restoreLost(layout, valid, matchOf=null) {
+export function restoreLost(layout: Layout, valid: Set<string>, matchOf: ((lost: LostWeapon) => string | null) | null = null) {
   const lost = layout.weapons.lost ?? [];
-  const found = new Map();
+  const found = new Map<LostWeapon, string>();
   for ( const l of lost ) {
     const ref = valid.has(l.ref) ? l.ref : (matchOf?.(l) ?? null);
     if ( ref && ![...found.values()].includes(ref) ) found.set(l, ref);
   }
   if ( !found.size ) return { layout, changed: false, restored: [] };
   const out = clone(layout);
-  const restored = [];
+  const restored: { ref: string, from: string, set: number, hand: number }[] = [];
   for ( const [l, ref] of found ) {
     const placed = out.weapons.sets.some(set => set.includes(ref));
     if ( !placed && !out.weapons.sets[l.set][l.hand] ) {
@@ -380,7 +396,7 @@ export function weaponColumn(active, count) {
  * @param {(ref: string) => boolean} twoHanded
  * @returns {{layout: object, hand: 0|1|null}}
  */
-export function placeWeapon(layout, set, hand, ref, twoHanded=() => false) {
+export function placeWeapon(layout: Layout, set: number, hand: number, ref: string, twoHanded: (ref: string) => boolean = () => false) {
   if ( !isWeaponSlot(set, hand) ) return { layout, hand: null };
   const current = layout.weapons.sets[set] ?? [null, null];
   const main = (current[0] === ref) ? null : current[0];
@@ -426,7 +442,7 @@ export function formKey(shapedIds, originalIds) {
   return `f${h.toString(36)}`;
 }
 
-function clone(layout) {
+function clone(layout: Layout): Layout {
   return typeof structuredClone === "function" ? structuredClone(layout) : JSON.parse(JSON.stringify(layout));
 }
 

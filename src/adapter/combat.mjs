@@ -3,7 +3,7 @@
  * Cœur V14 lu sur place : Combat#turns / #turn / #started (client/documents/combat.mjs:70,488),
  * Combatant#visible, #isDefeated, #isOwner ; tracker natif pour les gestes (combat-tracker.mjs:555-672).
  */
-import { hasPlayed } from "../core/initiative.mjs";
+import { hasPlayed } from "../core/initiative.js";
 
 /** Le combat affiché par ce client (celui du tracker natif). */
 export function viewedCombat() {

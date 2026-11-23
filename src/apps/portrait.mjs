@@ -6,11 +6,11 @@
  * Les instances vivantes sont suivies pour être rafraîchies quand leur acteur change (runtime/portraits).
  * Classes stables pour l'habillage de la V2 (SPEC §10 bis) : .ddu-frame, .ddu-frame--portrait, etc.
  */
-import { veilFor, changeOf } from "../core/health.mjs";
+import { veilFor, changeOf } from "../core/health.js";
 import { healthOf, deathSavesOf, isDead, portraitImage, healthPolicyFor, sideOf } from "../adapter/actor.mjs";
 import { wardsOf, climbOf } from "../adapter/engine.js";
 import { setStill } from "../adapter/media.mjs";
-import { climbBadge } from "../core/climb.mjs";
+import { climbBadge } from "../core/climb.js";
 import { loc, setting } from "../shared.mjs";
 
 /** @type {Set<Portrait>} */

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { autoSelectsTurn } from "../src/core/select.mjs";
+import { autoSelectsTurn } from "../src/core/select.ts";
 
 const gm = (gmMode, isNPC) => autoSelectsTurn({ isGM: true, gmMode, playerOn: true, isOwner: true, isNPC });
 

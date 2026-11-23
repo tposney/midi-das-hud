@@ -5,7 +5,7 @@
  * `game.video.createThumbnail` (client/helpers/media/video-helper.mjs:190), qui la garde dans `game.video.thumbs`.
  * Pas de balise `<video>` : vingt combattants feraient vingt décodeurs vidéo pour des cartes de 60 px.
  */
-import { stillFor, isVideoSrc } from "../core/media.mjs";
+import { stillFor, isVideoSrc } from "../core/media.js";
 
 const SIZE = 200;
 /** @type {Map<string, Promise<string|null>>} vignettes en cours de calcul, une seule fois par vidéo */

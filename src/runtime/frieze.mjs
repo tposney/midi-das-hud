@@ -5,7 +5,7 @@ import { Frieze } from "../apps/frieze.mjs";
 import { route } from "./router.mjs";
 import { AWAITING_HOOKS } from "../adapter/engine.js";
 import { setting } from "../shared.mjs";
-import { autoSelectsTurn } from "../core/select.mjs";
+import { autoSelectsTurn } from "../core/select.js";
 
 /** @type {Frieze|null} */
 let frieze = null;

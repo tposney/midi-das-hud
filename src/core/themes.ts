@@ -104,7 +104,7 @@ export const TOKENS = Object.freeze([
 ]);
 
 export const TOKEN_KEYS = Object.freeze(TOKENS.map(t => t.key));
-const KEYS = new Set(TOKEN_KEYS);
+const KEYS = new Set<string>(TOKEN_KEYS);
 
 /**
  * Les thèmes livrés. Noms libres de droits (décision utilisateur, 2026-10-13) : aucun nom de produit. Un thème ne donne que ce
@@ -214,8 +214,8 @@ export function joinColor(hex, alpha=100) {
 
 /** Les couleurs d'un thème, nettoyées : clés connues, valeurs acceptées. Rend `{ colors, rejected }`. */
 export function cleanColors(colors) {
-  const out = {};
-  const rejected = [];
+  const out: Record<string, string> = {};
+  const rejected: string[] = [];
   for ( const [key, value] of Object.entries(colors ?? {}) ) {
     if ( KEYS.has(key) && isColor(value) ) out[key] = String(value).trim();
     else rejected.push(key);

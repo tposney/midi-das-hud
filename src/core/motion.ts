@@ -68,7 +68,7 @@ export function profile(linear, ramp, { accel = true, decel = true } = {}) {
 export function segmentPlan(lengths, ramp, options) {
   const linear = lengths.reduce((s, l) => s + l, 0);
   const p = profile(linear, ramp, options);
-  const plan = [];
+  const plan: { duration: number, easing: (pt: number) => number }[] = [];
   let u0 = 0;
   let t0 = 0;
   for ( const length of lengths ) {

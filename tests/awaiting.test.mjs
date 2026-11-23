@@ -1,6 +1,6 @@
 /** Issue #35 (moteur §381) : le sablier sur le Groupe et la Frise — qui est attendu, d'après la liste du moteur. */
 import { describe, it, expect } from "vitest";
-import { awaitedKeys, awaitedNames } from "../src/core/awaiting.mjs";
+import { awaitedKeys, awaitedNames } from "../src/core/awaiting.ts";
 
 const list = [
   { token: "Scene.s.Token.tokA", actor: "Actor.actA", userName: "Alice", shown: "token" },

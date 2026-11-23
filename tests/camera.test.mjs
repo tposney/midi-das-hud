@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { smoothDamp, smoothDamp2D, settled, viewAhead } from "../src/core/camera.mjs";
+import { smoothDamp, smoothDamp2D, settled, viewAhead } from "../src/core/camera.ts";
 
 /** Simule `seconds` à 60 images/s ; rend les positions successives. */
 function run(from, to, { smoothTime=0.45, maxSpeed=1260, seconds=6 }={}) {

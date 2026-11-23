@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { profile, segmentPlan } from "../src/core/motion.mjs";
+import { profile, segmentPlan } from "../src/core/motion.ts";
 
 describe("profile", () => {
   it("ajoute la moitié des rampes à la durée", () => {

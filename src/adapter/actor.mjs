@@ -6,7 +6,7 @@
  * - jets contre la mort : system.attributes.death.{success, failure}
  *   (data/actor/templates/attributes.mjs:664).
  */
-import { readHealth } from "../core/health.mjs";
+import { readHealth } from "../core/health.js";
 
 /** Santé normalisée d'un acteur (null s'il n'a pas de PV : véhicule sans PV, groupe…). */
 export function healthOf(actor) {

@@ -7,7 +7,7 @@
 import { MODULE_ID } from "../shared.mjs";
 import { route } from "./router.mjs";
 import { ThemeEditor } from "../apps/theme-editor.mjs";
-import { TABS } from "../core/settings-tabs.mjs";
+import { TABS } from "../core/settings-tabs.js";
 
 const OPEN = Object.freeze({ theme: () => new ThemeEditor().render(true) });
 

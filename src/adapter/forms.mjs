@@ -8,7 +8,7 @@
  * suivante dans la même forme, et le druide garde la sienne. La disposition recopiée sur l'acteur transformé
  * (celle du druide) est ignorée.
  */
-import { formKey } from "../core/layout.mjs";
+import { formKey } from "../core/layout.js";
 import { MODULE_ID } from "../shared.mjs";
 
 /**

@@ -8,9 +8,9 @@
  * document n'est écrit, le moteur de combat (qui lit `_source`) n'en voit rien.
  */
 import { setting } from "../shared.mjs";
-import { pathStyleOf, DOT_SIZE } from "../core/path-style.mjs";
-import { segmentPlan } from "../core/motion.mjs";
-import { settled, smoothDamp2D, viewAhead } from "../core/camera.mjs";
+import { pathStyleOf, DOT_SIZE } from "../core/path-style.js";
+import { segmentPlan } from "../core/motion.js";
+import { settled, smoothDamp2D, viewAhead } from "../core/camera.js";
 
 /* -------------------------------------------- */
 /*  Tracé du chemin                             */

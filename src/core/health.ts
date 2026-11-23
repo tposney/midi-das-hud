@@ -20,7 +20,7 @@ export const POLICIES = ["exact", "tiers", "none"];
  * @param {{value?: number, max?: number, temp?: number, bloodied?: number}} hp
  *   `max` = PV max effectifs ; `bloodied` = seuil « en sang » en % (dnd5e : 50 par défaut).
  */
-export function readHealth(hp = {}) {
+export function readHealth(hp: { value?: number, max?: number, temp?: number, bloodied?: number } = {}) {
   const max = Math.max(0, Number(hp.max) || 0);
   const value = Math.min(Math.max(0, Number(hp.value) || 0), max || Infinity);
   const temp = Math.max(0, Number(hp.temp) || 0);

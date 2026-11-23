@@ -54,7 +54,8 @@ export function diceShown({ advantage=false, disadvantage=false }) {
  * @returns {{mode: "advantage"|"disadvantage"|"normal", sources: {advantage: string[], disadvantage: string[]}}}  `sources` : d'où vient
  *   chacun (`gm`, `help`, `system`, `forced`).
  */
-export function effectiveMode({ request={}, system={}, helped=false, forced=null }={}) {
+type Mode = { advantage?: boolean, disadvantage?: boolean };
+export function effectiveMode({ request={}, system={}, helped=false, forced=null }: { request?: Mode, system?: Mode, helped?: boolean, forced?: string | null } = {}) {
   if ( (forced === "advantage") || (forced === "disadvantage") ) {
     return { mode: forced, sources: { advantage: forced === "advantage" ? ["forced"] : [], disadvantage: forced === "disadvantage" ? ["forced"] : [] } };
   }

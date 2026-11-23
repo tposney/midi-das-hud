@@ -11,7 +11,7 @@
  * - surcharge : usageConfig.spell.slot = clé d'emplacement (documents/activity/mixin.mjs:487-495).
  * Actions de base du moteur : items portant flags["dnd5e-combat"].basicAction (SPEC §4.1).
  */
-import { reasonsFor, upcastOptions } from "../core/cells.mjs";
+import { reasonsFor, upcastOptions } from "../core/cells.js";
 import { cellStateOf, movableZoneOf, carriedLightOf } from "./engine.js";
 
 const TIMED = ["action", "bonus", "reaction"];

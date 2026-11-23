@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseAmount, planOf } from "../src/core/hp-adjust.mjs";
+import { parseAmount, planOf } from "../src/core/hp-adjust.ts";
 
 describe("parseAmount", () => {
   it("lit un nombre, signé ou non", () => {

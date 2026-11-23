@@ -3,9 +3,9 @@
  * (SPEC §9).
  */
 import { MODULE_ID, SCALE_KEYS } from "./shared.mjs";
-import { POLICIES } from "./core/health.mjs";
-import { GM_SELECT_MODES } from "./core/select.mjs";
-import { PATH_STYLES } from "./core/path-style.mjs";
+import { POLICIES } from "./core/health.js";
+import { GM_SELECT_MODES } from "./core/select.js";
+import { PATH_STYLES } from "./core/path-style.js";
 import { Portrait } from "./apps/portrait.mjs";
 
 const refreshAll = () => Portrait.refreshFor(null, { flash: false });

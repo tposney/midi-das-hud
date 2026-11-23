@@ -36,7 +36,7 @@ export function autoFactor(width, height) {
  * @param {number} [options.height]
  * @returns {number}                       Arrondie au centième (pas de réécriture du style pour un pixel).
  */
-export function scaleFor({ percent = 100, auto = false, width, height } = {}) {
+export function scaleFor({ percent = 100, auto = false, width, height }: { percent?: number, auto?: boolean, width?: number, height?: number } = {}) {
   const manual = (Number(percent) || 100) / 100;
   const scale = manual * (auto ? autoFactor(width, height) : 1);
   return Math.round(scale * 100) / 100;

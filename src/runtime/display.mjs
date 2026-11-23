@@ -4,7 +4,7 @@
  * et sur la racine pour le reste, sans réglage) et `--ddu-fade-opacity`
  * (opacité d'un composant que la souris ne survole pas). Le fondu lui-même est dans la feuille de style.
  */
-import { scaleFor, fadeOpacity } from "../core/scale.mjs";
+import { scaleFor, fadeOpacity } from "../core/scale.js";
 import { MODULE_ID, SCALE_KEYS, setting } from "../shared.mjs";
 import { getBar } from "./bar.mjs";
 import { getFrieze } from "./frieze.mjs";

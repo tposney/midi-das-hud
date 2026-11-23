@@ -8,14 +8,14 @@
  */
 import { Portrait } from "./portrait.mjs";
 import { markAwaited } from "./awaiting.mjs";
-import { reorder } from "../core/initiative.mjs";
+import { reorder } from "../core/initiative.js";
 import {
   viewedCombat, friezeWanted, entriesOf, nameFor, subtitleFor, initiativeVisible, tokenVisible,
   toggleDefeated, rollInitiativeFor
 } from "../adapter/combat.mjs";
 import { budgetOf } from "../adapter/engine.js";
 import { iconEffectsOf, healthOf, healthPolicyFor, isDead } from "../adapter/actor.mjs";
-import { veilFor } from "../core/health.mjs";
+import { veilFor } from "../core/health.js";
 import { loc, setting } from "../shared.mjs";
 
 /** États montrés en pastille sur le portrait, du plus important au moins important. */

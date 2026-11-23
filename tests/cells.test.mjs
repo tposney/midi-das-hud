@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { roman, matchesFilter, upcastOptions, reasonsFor } from "../src/core/cells.mjs";
+import { roman, matchesFilter, upcastOptions, reasonsFor } from "../src/core/cells.ts";
 
 const slots = [
   { key: "spell1", level: 1, value: 0, max: 4 },

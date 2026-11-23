@@ -9,7 +9,7 @@
  * Portée « user » (common/constants.mjs, SETTING_SCOPES.USER) : enregistrée sur le serveur, suit l'utilisateur d'un poste à l'autre.
  */
 import { MODULE_ID } from "../shared.mjs";
-import { TOKENS, activeTheme, cleanColors, diffColors } from "../core/themes.mjs";
+import { TOKENS, activeTheme, cleanColors, diffColors } from "../core/themes.js";
 
 const get = key => game.settings.get(MODULE_ID, key);
 const set = (key, value) => game.settings.set(MODULE_ID, key, value);

@@ -27,7 +27,7 @@
  *                                                  // aide locale à un fichier : L("X") demande <préfixe capturé>.X
  *     "patterns": [{ "pattern": "\\btoggle\\(\"(\\w+)\"", "keys": ["DLO.Settings.$1.Name", "DLO.Settings.$1.Hint"] }],
  *     "keys": ["DLO.Niveau.off"],                  // clés demandées autrement, à vérifier aussi
- *     "lists": [{ "prefix": "DLO.Erreur", "file": "core/x.mjs", "export": "CODES" }, { "prefix": "DLO.Mode", "values": ["a"] }],
+ *     "lists": [{ "prefix": "DLO.Erreur", "file": "core/x.js", "export": "CODES" }, { "prefix": "DLO.Mode", "values": ["a"] }],
  *     "allow": { "DLO.Vieux.Nom": "raison" },      // clé ou début de clé citée par le code, absente de en : exception nommée
  *     "langAllow": { "pt-BR:DLO.X": "raison" }     // exception sur les fichiers de langue (clé du message d'échec)
  *   }

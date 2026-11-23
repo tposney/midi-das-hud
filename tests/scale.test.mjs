@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { autoFactor, scaleFor, fadeOpacity, AUTO_MIN, AUTO_MAX } from "../src/core/scale.mjs";
+import { autoFactor, scaleFor, fadeOpacity, AUTO_MIN, AUTO_MAX } from "../src/core/scale.ts";
 
 describe("autoFactor", () => {
   it("vaut 1 dans la fenêtre de référence", () => {

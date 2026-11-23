@@ -12,7 +12,7 @@
 import { MODULE_ID } from "../shared.mjs";
 import { layoutHost, readLayout, writeLayout } from "./forms.mjs";
 import { validRefs, refOf } from "./items.mjs";
-import { normalize, cleanup, restoreLost, activeWeaponRefs, LOST_MAX } from "../core/layout.mjs";
+import { normalize, cleanup, restoreLost, activeWeaponRefs, LOST_MAX } from "../core/layout.js";
 
 const DEPARTED = "departed";
 

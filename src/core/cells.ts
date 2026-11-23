@@ -48,7 +48,7 @@ export function upcastOptions(slots, level) {
  * @returns {string[]}
  */
 export function reasonsFor(c) {
-  const out = [];
+  const out: string[] = [];
   if ( c.uses && c.uses.max > 0 && c.uses.value <= 0 ) out.push("NoUses");
   if ( (c.quantity !== null) && (c.quantity !== undefined) && (c.quantity <= 0) ) out.push("NoQuantity");
   if ( c.unprepared ) out.push("Unprepared");

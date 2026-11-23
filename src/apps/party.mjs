@@ -8,7 +8,7 @@
  */
 import { Portrait } from "./portrait.mjs";
 import { markAwaited } from "./awaiting.mjs";
-import { orderMembers, moveMember, effectColumn } from "../core/party.mjs";
+import { orderMembers, moveMember, effectColumn } from "../core/party.js";
 import {
   partyActors, companionsOf, ownerColor, currentActor, tokenOnScene, combatantOf, effectsOf, hasInspiration
 } from "../adapter/party.mjs";

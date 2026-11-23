@@ -4,7 +4,7 @@
  * décide ce que ce client peut voir ; ici, rien n'est calculé.
  */
 
-import { awaitedKeys, awaitedNames } from "../core/awaiting.mjs";
+import { awaitedKeys, awaitedNames } from "../core/awaiting.js";
 import { awaitingOf } from "../adapter/engine.js";
 import { loc } from "../shared.mjs";
 

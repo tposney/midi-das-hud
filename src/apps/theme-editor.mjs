@@ -7,7 +7,7 @@
  */
 import { MODULE_ID, loc } from "../shared.mjs";
 import { GROUPS, PRESETS, PRESET_IDS, TOKENS, exportTheme, fullColors, importTheme, joinColor, splitColor }
-  from "../core/themes.mjs";
+  from "../core/themes.js";
 import { applyTheme, chooseTheme, chooseWorldTheme, currentTheme, deleteCustomTheme, paintColors, saveCustomTheme, themeState }
   from "../adapter/theme.mjs";
 

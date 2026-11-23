@@ -18,9 +18,9 @@ export function parseAmount(text) {
  * Ce qu'il faut faire : `{ kind: "damage" | "heal" | "temp", value }`, ou null. `kind` : le bouton cliqué ; absent
  * (Entrée), le signe décide, et sans signe ce sont des dégâts.
  */
-export function planOf(text, kind=null) {
+export function planOf(text, kind: string | null = null) {
   const amount = parseAmount(text);
   if ( !amount ) return null;
-  const chosen = ["damage", "heal", "temp"].includes(kind) ? kind : (amount.sign > 0 ? "heal" : "damage");
+  const chosen = kind && ["damage", "heal", "temp"].includes(kind) ? kind : (amount.sign > 0 ? "heal" : "damage");
   return { kind: chosen, value: amount.value };
 }

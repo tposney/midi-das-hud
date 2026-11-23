@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bonusRange, rangeText, diceShown, effectiveMode } from "../src/core/roll-window.mjs";
+import { bonusRange, rangeText, diceShown, effectiveMode } from "../src/core/roll-window.ts";
 
 describe("§54 : fenêtre de jet — bonus total", () => {
   it("additionne les fixes et la plage des dés", () => {

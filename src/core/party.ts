@@ -9,11 +9,11 @@
  * @param {string|null} firstId     Membre à mettre en tête (le personnage du joueur), ou null.
  * @returns {{id: string, name: string}[]}
  */
-export function orderMembers(members, saved = [], firstId = null) {
+export function orderMembers(members: { id: string, name: string }[], saved: string[] = [], firstId: string | null = null) {
   const rank = new Map(saved.map((id, i) => [id, i]));
   const sorted = [...members].sort((a, b) => {
-    const ra = rank.has(a.id) ? rank.get(a.id) : Infinity;
-    const rb = rank.has(b.id) ? rank.get(b.id) : Infinity;
+    const ra = rank.get(a.id) ?? Infinity;
+    const rb = rank.get(b.id) ?? Infinity;
     if ( ra !== rb ) return ra - rb;
     return a.name.localeCompare(b.name);
   });

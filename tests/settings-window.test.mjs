@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { TABS } from "../src/core/settings-tabs.mjs";
+import { TABS } from "../src/core/settings-tabs.ts";
 
 /** Les réglages visibles déclarés (config: true), relevés dans le code : `name: "DDU.Settings.<clé>.Name"` ou `DDU.Settings.${key}`. */
 function visibleKeys() {
