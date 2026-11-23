@@ -6,7 +6,7 @@ import { TABS } from "../src/core/settings-tabs.ts";
 function visibleKeys() {
   const src = readFileSync(new URL("../src/settings.ts", import.meta.url), "utf8");
   const shared = readFileSync(new URL("../src/shared.ts", import.meta.url), "utf8");
-  const scale = JSON.parse(shared.match(/SCALE_KEYS = Object\.freeze\((\[[^\]]*\])\)/)[1]);
+  const scale = JSON.parse(shared.match(/SCALE_KEYS = Object\.freeze\((\[[^\]]*\])(?: as const)?\)/)[1]);
   const direct = [...src.matchAll(/register\(MODULE_ID, "(\w+)", \{[^}]*?name: "DDU\.Settings\./gs)].map(m => m[1]);
   const helpers = [...src.matchAll(/^\s*(?:client|world|reg)\("(\w+)"/gm)].map(m => m[1]);
   return [...new Set([...direct, ...scale, ...helpers])];
