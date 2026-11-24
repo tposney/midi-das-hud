@@ -40,13 +40,14 @@ function setScale(element, scale) {
 
 /**
  * The old single "Interface size" setting becomes the starting value of the three per-component settings,
- * once, on this client (when none of the three is saved yet).
+ * once, for this user (when none of the three is saved yet). The settings are the user's (scope "user": stored as the
+ * world's Setting documents for the user), so a player's sizes follow them to any browser.
  */
 export async function migrateScale() {
   const legacy = setting("scale");
   if ( legacy === 100 ) return;
-  const storage = game.settings.storage.get("client");
-  if ( SCALE_KEYS.some(key => storage?.getItem(`${MODULE_ID}.${key}`) !== null) ) return;
+  const storage = game.settings.storage.get("world") as unknown as { getSetting?(key: string, user: string | null): unknown } | undefined;
+  if ( SCALE_KEYS.some(key => !!storage?.getSetting?.(`${MODULE_ID}.${key}`, game.userId ?? null)) ) return;
   for ( const key of SCALE_KEYS ) await game.settings.set(MODULE_ID, key, legacy);
   await game.settings.set(MODULE_ID, "scale", 100);
 }
