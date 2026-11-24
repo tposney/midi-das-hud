@@ -426,11 +426,15 @@
   50% { box-shadow: 0 0 10px var(--ddu-gold); }
 }
 
+/* A block at the strip's end: two columns, as many rows as needed (three fit a portrait's height) */
 .ddu-frieze__controls {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
   gap: 2px;
-  margin-left: 4px;
+  align-content: center;
+  margin-left: 6px;
 }
+.ddu-frieze__controls button:only-child { grid-column: span 2; }
 .ddu-frieze__controls[hidden] { display: none; }
 .ddu-frieze__controls button {
   width: calc(26px * var(--ddu-scale));

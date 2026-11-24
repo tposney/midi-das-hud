@@ -267,9 +267,10 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
         html.push(button("resetAll", "fa-rotate-left", "Frieze.Reset"));
         html.push(button("startCombat", "fa-play", "Frieze.Start"));
       } else {
-        html.push(button("previousRound", "fa-backward-fast", "Frieze.PreviousRound"));
+        // Two columns at the strip's end (CSS): back and forward by turn, then by round, then end
         html.push(button("previousTurn", "fa-backward-step", "Frieze.PreviousTurn"));
         html.push(button("nextTurn", "fa-forward-step", "Frieze.NextTurn"));
+        html.push(button("previousRound", "fa-backward-fast", "Frieze.PreviousRound"));
         html.push(button("nextRound", "fa-forward-fast", "Frieze.NextRound"));
         html.push(button("endCombat", "fa-flag-checkered", "Frieze.End"));
       }
