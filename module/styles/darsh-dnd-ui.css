@@ -21,10 +21,12 @@
   --ddu-temp: #4ea3e0;
   --ddu-heal: rgba(70, 200, 90, 0.55);
   --ddu-active: #36c9d6;
-  --ddu-side-friendly: #d8d4cc;
+  --ddu-card-edge: #d8d4cc;
+  --ddu-side-friendly: #43dfdf;
   --ddu-side-neutral: #d9c46a;
   --ddu-side-hostile: #b3232b;
   --ddu-side-secret: #8a5bbd;
+  --ddu-side-party: #33bc4e;
 
   /* Couleurs de base dont le CSS tire des transparences (color-mix), et couleurs nommées (thèmes : runtime/theme.mjs) */
   --ddu-shade: #000;
@@ -137,7 +139,7 @@
   width: var(--ddu-portrait-party-w);
   height: var(--ddu-portrait-party-h);
   border-radius: var(--ddu-radius-card);
-  border-color: var(--ddu-side-friendly);
+  border-color: var(--ddu-card-edge);
 }
 .ddu-portrait--frieze {
   width: var(--ddu-portrait-frieze-w);
@@ -146,10 +148,8 @@
 .ddu-portrait[data-side="friendly"] { border-color: var(--ddu-side-friendly); }
 .ddu-portrait[data-side="neutral"]  { border-color: var(--ddu-side-neutral); }
 .ddu-portrait[data-side="secret"]   { border-color: var(--ddu-side-secret); }
-.ddu-portrait[data-side="hostile"] {
-  border-color: var(--ddu-side-hostile);
-  background: var(--ddu-hostile-bg);
-}
+.ddu-portrait[data-side="party"]    { border-color: var(--ddu-side-party); }
+.ddu-portrait[data-side="hostile"]  { border-color: var(--ddu-side-hostile); }
 
 .ddu-portrait__image,
 .ddu-portrait__image img {
@@ -163,7 +163,6 @@
   object-position: 50% 15%;
   border: none;
 }
-.ddu-portrait[data-side="hostile"] .ddu-portrait__image img { opacity: 0.92; }
 
 /* Voile rouge des PV perdus : monte du bas (SPEC §7.3). */
 .ddu-portrait__veil {

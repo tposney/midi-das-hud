@@ -20,6 +20,7 @@ import { route, listRoutes } from "./runtime/router.js";
 import { engineActive, engineReason } from "./adapter/engine.js";
 import { midi } from "./adapter/midi-api.js";
 import { Portrait } from "./apps/portrait.js";
+import { applySideColours } from "./adapter/actor.js";
 import { PortraitPreview } from "./apps/preview.js";
 import { registerTheme, startTheme } from "./runtime/theme.js";
 import { hudSettings, HUD_CREDIT } from "./runtime/settings-window.js";
@@ -238,6 +239,7 @@ Hooks.once("setup", setupCanvas);
 Hooks.once("ready", async () => {
   await migrateScale();
   startTheme();
+  applySideColours();
   applyScale();   // the root first, so components draw at the right size
   applyFade();
   startFrieze();

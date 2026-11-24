@@ -55,11 +55,14 @@ export function healthPolicyFor(actor, worldPolicy) {
   return worldPolicy;
 }
 
-/** Side colour from the token's disposition ("secret" shows as hostile to players). */
+/**
+ * Side colour from the token's disposition, as Foundry's token border on hover: a player's creature is the party's
+ * ("secret" shows as hostile to players).
+ */
 export function sideOf(token) {
   const D = CONST.TOKEN_DISPOSITIONS;
   switch ( token?.disposition ) {
-    case D.FRIENDLY: return "friendly";
+    case D.FRIENDLY: return token?.actor?.hasPlayerOwner ? "party" : "friendly";
     case D.NEUTRAL: return "neutral";
     case D.SECRET: return game.user.isGM ? "secret" : "hostile";
     case D.HOSTILE: return "hostile";
@@ -98,4 +101,15 @@ export async function adjustHP(actor, { kind, value }: { kind?: string, value?: 
   const changed = (after.value !== before[0]) || (after.temp !== before[1]);
   if ( changed ) foundry.audio.AudioHelper.play({ src: HP_SOUNDS[kind], volume: 0.8, loop: false }, true)?.catch?.(() => {});
   return changed;
+}
+
+/** The side colours are Foundry's token border colours (CONFIG.Canvas.dispositionColors), so a world's own carry over */
+export function applySideColours() {
+  const colours = CONFIG.Canvas?.dispositionColors ?? {};
+  const css = (n) => typeof n === "number" ? `#${n.toString(16).padStart(6, "0")}` : undefined;
+  const root = document.documentElement.style;
+  for ( const [side, key] of [["friendly", "FRIENDLY"], ["neutral", "NEUTRAL"], ["hostile", "HOSTILE"], ["secret", "SECRET"], ["party", "PARTY"]] ) {
+    const value = css(Number(colours[key]));
+    if ( value ) root.setProperty(`--ddu-side-${side}`, value);
+  }
 }
