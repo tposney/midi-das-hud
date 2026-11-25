@@ -1100,7 +1100,13 @@ export class Bar extends foundry.applications.api.ApplicationV2<
         },
         onClick: (_e, t) => {
           const r = resolveRef(this.actor, this.#refOf(t));
-          (r?.macro ?? r?.item)?.sheet.render(true);
+          if ( r?.macro ) return r.macro.sheet?.render(true);
+          const item = r?.item;
+          if ( !item ) return;
+          // The character's own item: dnd5e opens an item sheet in view (play) mode unless told otherwise; whoever can
+          // change it gets it editable, as from dnd5e's unlocked character sheet
+          const edit = item.isOwner ? item.sheet.constructor.MODES?.EDIT : undefined;
+          return item.sheet.render({ force: true, ...(edit !== undefined ? { mode: edit } : {}) });
         }
       },
       {
