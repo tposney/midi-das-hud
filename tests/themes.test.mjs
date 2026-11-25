@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GROUPS, PRESETS, PRESET_IDS, TOKENS, TOKEN_KEYS, activeTheme, cleanColors, diffColors, exportTheme, fullColors,
-  importTheme, isColor, joinColor, parseColor, splitColor } from "../src/core/themes.ts";
+  importTheme, isColor, joinColor, parseColor, sideDefaults, splitColor } from "../src/core/themes.ts";
 
 const moduleDir = join(import.meta.dirname, "..", "module");
 const css = readFileSync(join(moduleDir, "styles", "darsh-dnd-ui.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -148,5 +148,21 @@ describe("thème en vigueur", () => {
   it("un choix disparu retombe sur la table, puis sur BG3", () => {
     expect(activeTheme({ choice: "custom:zz", worldChoice: "gothic", library }).id).toBe("gothic");
     expect(activeTheme({ choice: "custom:zz", worldChoice: "custom:zz" })).toEqual({ id: "bg3", colors: {} });
+  });
+});
+
+describe("les couleurs des camps : celles de Foundry (bordures des jetons), sauf si un thème les fixe", () => {
+  // Foundry 14's CONFIG.Canvas.dispositionColors
+  const foundry = { HOSTILE: 0xE72124, NEUTRAL: 0xF1D836, FRIENDLY: 0x43DFDF, INACTIVE: 0x555555, PARTY: 0x33BC4E, CONTROLLED: 0xFF9829, SECRET: 0xA612D4 };
+  it("Foundry's colours, as CSS colours, for the five sides", () => {
+    expect(sideDefaults(foundry)).toEqual({ "side-friendly": "#43dfdf", "side-neutral": "#f1d836", "side-hostile": "#e72124", "side-secret": "#a612d4", "side-party": "#33bc4e" });
+  });
+  it("the sides' defaults are Foundry's own", () => {
+    for ( const [key, value] of Object.entries(sideDefaults(foundry)) ) expect(same(TOKENS.find(t => t.key === key).default, value), key).toBe(true);
+  });
+  it("a world's own colour, and only the sides it has", () => {
+    expect(sideDefaults({ FRIENDLY: 0x00ff00 })).toEqual({ "side-friendly": "#00ff00" });
+    expect(sideDefaults(undefined)).toEqual({});
+    expect(sideDefaults({ HOSTILE: "red" })).toEqual({});
   });
 });

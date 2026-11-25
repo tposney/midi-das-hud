@@ -23,9 +23,9 @@
   --ddu-active: #36c9d6;
   --ddu-card-edge: #d8d4cc;
   --ddu-side-friendly: #43dfdf;
-  --ddu-side-neutral: #d9c46a;
-  --ddu-side-hostile: #b3232b;
-  --ddu-side-secret: #8a5bbd;
+  --ddu-side-neutral: #f1d836;
+  --ddu-side-hostile: #e72124;
+  --ddu-side-secret: #a612d4;
   --ddu-side-party: #33bc4e;
 
   /* Couleurs de base dont le CSS tire des transparences (color-mix), et couleurs nommées (thèmes : runtime/theme.mjs) */

@@ -31,6 +31,7 @@ export const TOKENS: readonly ThemeToken[] = Object.freeze([
   { key: "glint", group: "frames", default: "#fff" },
   { key: "chip", group: "frames", default: "rgba(20, 14, 8, 0.85)" },
   { key: "toggle", group: "frames", default: "rgba(10, 8, 6, 0.75)" },
+  { key: "card-edge", group: "frames", default: "#d8d4cc" },
   // Text
   { key: "text", group: "text", default: "#f2e8d5", main: true },
   { key: "text-strong", group: "text", default: "#fff" },
@@ -56,11 +57,13 @@ export const TOKENS: readonly ThemeToken[] = Object.freeze([
   { key: "ward-hi", group: "health", default: "#6cc2ff" },
   { key: "ward-lo", group: "health", default: "#1d5f9e" },
   { key: "ward-glow", group: "health", default: "rgba(80, 170, 255, 0.8)" },
-  // Sides and turn
-  { key: "side-friendly", group: "sides", default: "#d8d4cc", main: true },
-  { key: "side-neutral", group: "sides", default: "#d9c46a", main: true },
-  { key: "side-hostile", group: "sides", default: "#b3232b", main: true },
-  { key: "side-secret", group: "sides", default: "#8a5bbd", main: true },
+  // Sides and turn. The sides default to Foundry's token border colours (CONFIG.Canvas.dispositionColors, the world's
+  // own when it changes them: sideDefaults); a theme that sets one overrides it
+  { key: "side-friendly", group: "sides", default: "#43dfdf", main: true },
+  { key: "side-neutral", group: "sides", default: "#f1d836", main: true },
+  { key: "side-hostile", group: "sides", default: "#e72124", main: true },
+  { key: "side-secret", group: "sides", default: "#a612d4", main: true },
+  { key: "side-party", group: "sides", default: "#33bc4e", main: true },
   { key: "active", group: "sides", default: "#36c9d6", main: true },
   { key: "hand", group: "sides", default: "#f0d060" },
   // The hourglass outline on whoever the table is waiting for (white, like the engine's hourglass; not pink).
@@ -95,6 +98,19 @@ export const TOKENS: readonly ThemeToken[] = Object.freeze([
 ]);
 
 export const TOKEN_KEYS = Object.freeze(TOKENS.map(t => t.key));
+
+/** The side colours and the disposition each takes Foundry's colour from */
+const SIDES = Object.freeze([["side-friendly", "FRIENDLY"], ["side-neutral", "NEUTRAL"], ["side-hostile", "HOSTILE"], ["side-secret", "SECRET"], ["side-party", "PARTY"]] as const);
+
+/** The side colours from Foundry's disposition colours (numbers, as CONFIG.Canvas.dispositionColors): those it has */
+export function sideDefaults(dispositionColors: Record<string, unknown> = {}): Record<string, string> {
+  const out: Record<string, string> = {};
+  for ( const [key, disposition] of SIDES ) {
+    const value = dispositionColors[disposition];
+    if ( typeof value === "number" && Number.isFinite(value) ) out[key] = `#${value.toString(16).padStart(6, "0")}`;
+  }
+  return out;
+}
 const KEYS = new Set<string>(TOKEN_KEYS);
 
 /**

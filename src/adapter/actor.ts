@@ -103,13 +103,3 @@ export async function adjustHP(actor, { kind, value }: { kind?: string, value?: 
   return changed;
 }
 
-/** The side colours are Foundry's token border colours (CONFIG.Canvas.dispositionColors), so a world's own carry over */
-export function applySideColours() {
-  const colours = CONFIG.Canvas?.dispositionColors ?? {};
-  const css = (n) => typeof n === "number" ? `#${n.toString(16).padStart(6, "0")}` : undefined;
-  const root = document.documentElement.style;
-  for ( const [side, key] of [["friendly", "FRIENDLY"], ["neutral", "NEUTRAL"], ["hostile", "HOSTILE"], ["secret", "SECRET"], ["party", "PARTY"]] ) {
-    const value = css(Number(colours[key]));
-    if ( value ) root.setProperty(`--ddu-side-${side}`, value);
-  }
-}

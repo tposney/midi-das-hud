@@ -12,7 +12,7 @@ import { MODULE_ID, setting } from "../shared.js";
 
 /** A user's or the table's saved theme */
 export interface SavedTheme { id: string, name: string, colors: Record<string, string> }
-import { TOKENS, activeTheme, cleanColors, diffColors } from "../core/themes.js";
+import { TOKENS, activeTheme, cleanColors, diffColors, sideDefaults } from "../core/themes.js";
 
 type LibraryKey = "themeLibrary" | "themeWorldLibrary";
 const get = <K extends "theme" | "themeWorld" | LibraryKey>(key: K) => setting(key);
@@ -30,11 +30,15 @@ export function themeState() {
 /** The theme in force for this user: `{ id, colors }`. */
 export const currentTheme = () => activeTheme(themeState());
 
-/** Sets these colours on the root (the others revert to the CSS value). Nothing is saved. */
+/**
+ * Sets these colours on the root; a side colour the theme doesn't set is Foundry's (the world's token border colours),
+ * the others revert to the CSS value. Nothing is saved.
+ */
 export function paintColors(colors={}) {
   const style = document.documentElement.style;
+  const sides = sideDefaults(CONFIG.Canvas?.dispositionColors as Record<string, unknown> | undefined);
   for ( const { key } of TOKENS ) {
-    const value = colors[key];
+    const value = colors[key] ?? sides[key];
     if ( value ) style.setProperty(`--ddu-${key}`, value);
     else style.removeProperty(`--ddu-${key}`);
   }
