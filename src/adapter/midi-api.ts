@@ -22,6 +22,8 @@ export interface TurnModelView {
   interactions: { self: OfferView[], target: OfferView[], targetUuid?: string },
   pending: number
 }
+/** midi's hands (M27): each set's main and off hand (item ids), the set in hand, weapons thrown and not picked up */
+export interface HandsView { sets: [string | null, string | null][], active: number, thrown?: string[] }
 export interface RequestViewLite { id: string, pending: boolean, spec: { kind: string, userId?: string, actorUuid?: string } }
 
 type Ref = TokenDocument.Implementation | Actor.Implementation | string;
@@ -53,6 +55,12 @@ export interface MidiApi {
     switcher(anchor: HTMLElement): void;
   };
   tokenFor(ref: Ref): TokenDocument.Implementation | undefined;
+  /** midi's hands (midi-next): the weapon sets midi's hub and Argon show */
+  hands?: {
+    get(actor: Actor.Implementation): HandsView;
+    save(actor: Actor.Implementation, hands: HandsView): Promise<void>;
+    switch(token: TokenDocument.Implementation, index: number): Promise<{ done: boolean, reason?: string }>;
+  };
 }
 
 export function midi(): MidiApi | undefined {

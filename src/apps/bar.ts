@@ -8,6 +8,7 @@
  * (where the engine hooks in), `combat.nextTurn()`, `actor.shortRest()`… The layout (cells, widths, rows,
  * weapon sets) is an actor flag, changed by drag and drop.
  */
+import { saveToMidi, switchWithMidi, usesMidiHands, weaponsFromMidi } from "../adapter/midi-hands.js";
 import { Portrait } from "./portrait.js";
 import { pipHtml, extraPips } from "./pip.js";
 import { D20Panel } from "./d20.js";
@@ -177,6 +178,10 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     }
     const w = seedWeapons(layout, weaponsOf(actor));
     if ( w.changed ) { layout = w.layout; dirty = true; }
+    // With midi-next: the weapon sets are midi's hands (before any write: the layout written is the one kept, or the
+    // bar waits for its write for ever and stops re-reading)
+    const hands = weaponsFromMidi(actor);
+    if ( hands ) layout = { ...layout, weapons: { ...layout.weapons, sets: hands.sets, active: hands.active } };
     if ( dirty && this.canEdit ) this.#save(layout);
     return layout;
   }
@@ -1225,6 +1230,8 @@ export class Bar extends foundry.applications.api.ApplicationV2<
 
   /** This client's weapon sets (`weaponSets` setting), at least up to the active set (chosen on a client that shows more). */
   #weaponSetCount() {
+    // midi's hands: as many sets as midi keeps
+    if ( usesMidiHands() ) return Math.max(2, this.layout!.weapons.sets.length);
     return Math.max(Number(setting("weaponSets")) || 2, 2, this.layout!.weapons.active + 1);
   }
 
@@ -1260,6 +1267,13 @@ export class Bar extends foundry.applications.api.ApplicationV2<
    */
   async #updateWeapons(layout) {
     if ( !this.canEdit || (layout === this.layout) ) return;
+    // midi's hands: a switch is midi's (its cost, its equipping); an edit is saved to them; the bar redraws from them
+    if ( usesMidiHands() && this.actor ) {
+      const before = this.layout!.weapons;
+      if ( JSON.stringify(layout.weapons.sets) !== JSON.stringify(before.sets) ) await saveToMidi(this.actor, layout.weapons.sets);
+      if ( layout.weapons.active !== before.active && !(await switchWithMidi(this.#token()?.document, layout.weapons.active)) ) this.weaponSpin = null;
+      return;
+    }
     const before = activeWeaponRefs(this.layout);
     this.#update(layout);
     const after = activeWeaponRefs(layout);
