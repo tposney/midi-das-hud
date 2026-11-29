@@ -1,4 +1,4 @@
-# DAS HUD
+# Midi QOL DAS HUD
 
 A turn HUD for dnd5e 6.1 on Foundry VTT 14, running on midi-qol's turn model: the action bar (tabbed actions, weapon
 sets, the d20 panel, end turn with the movement ring), the party portraits and the initiative strip. What it shows
