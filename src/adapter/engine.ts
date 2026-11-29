@@ -54,7 +54,7 @@ export function budgetOf(combatant: Combatant.Implementation | null | undefined)
     const extra = api.economy.kinds(actor).filter(k => !k.core && k.tracked && (ledger[k.id]?.max ?? 0) > 0)
       .map(k => ({ id: k.id, label: k.label, img: k.img, left: !ledger[k.id].exhausted }));
     return { action: !ledger.action.exhausted, bonus: !ledger.bonus.exhausted, reaction: !ledger.reaction.exhausted,
-      attacksLeft: Number(ledger.action.counters.attacksLeft ?? 0), extra };
+      attacksLeft: Number(ledger.action.counters.attacksLeft ?? 0), attacksMade: Number(ledger.action.counters.attacks ?? 0), extra };
   } catch (err) { log.warn("midi: budget failed", err); return null; }
 }
 

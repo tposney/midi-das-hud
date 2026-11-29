@@ -234,7 +234,9 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
       const pip = (on, kind, label) => pipHtml(kind, { spent: !on, label });
       lines.push(`<span class="ddu-budget">${pip(budget.action, "action", loc("Budget.Action"))}`
         + `${pip(budget.bonus, "bonus", loc("Budget.Bonus"))}${pip(budget.reaction, "reaction", loc("Budget.Reaction"))}${extraPips(budget.extra)}`
-        + `${budget.attacksLeft ? ` <span>${esc(loc("Budget.Attacks", { n: budget.attacksLeft }))}</span>` : ""}</span>`);
+        // An icon per weapon attack made this turn, then a faint one per attack the Attack action still has
+        + `${budget.attacksMade || budget.attacksLeft ? ` <span class="ddu-attacks" aria-label="${esc([budget.attacksMade ? game.i18n.format("midi-qol.Hub.AttacksMade", { n: budget.attacksMade }) : "", budget.attacksLeft ? loc("Budget.Attacks", { n: budget.attacksLeft }) : ""].filter(Boolean).join(", "))}">`
+          + `${'<i class="fa-solid fa-sword"></i>'.repeat(budget.attacksMade ?? 0)}${'<i class="fa-solid fa-sword ddu-attack-left"></i>'.repeat(budget.attacksLeft ?? 0)}</span>` : ""}</span>`);
     }
     const actor = combatant.actor;
     // HP as the portrait shows them to this viewer ("Creature HP seen by players" setting): the strip hides the portrait's

@@ -464,6 +464,8 @@
 /* Infobulle : pastilles du budget du moteur */
 .ddu-tooltip { text-align: left; }
 .ddu-budget { display: inline-flex; align-items: center; gap: 4px; }
+.ddu-attacks { display: inline-flex; gap: 3px; }
+.ddu-attack-left { opacity: 0.35; }
 .ddu-pip--action   { border-radius: 50%; background: var(--ddu-action); border-color: var(--ddu-action); }
 .ddu-pip--bonus    { border-radius: 2px; background: var(--ddu-bonus); border-color: var(--ddu-bonus); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .ddu-pip--reaction { background: var(--ddu-reaction); border-color: var(--ddu-reaction); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
