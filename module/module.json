@@ -37,7 +37,7 @@
         "id": "midi-qol",
         "type": "module",
         "compatibility": {
-          "minimum": "15.0.0"
+          "minimum": "14.20.0"
         }
       }
     ],

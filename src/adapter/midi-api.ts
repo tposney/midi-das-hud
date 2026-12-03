@@ -1,5 +1,5 @@
 /*
- * The part of midi-qol's public API (globalThis.MidiQOL, midi-next 15.x; docs/surface.json) this module uses. Kept to
+ * The part of midi-qol's public API (globalThis.MidiQOL, midi-next 14.20; docs/surface.json) this module uses. Kept to
  * what is read, so a change on midi's side shows up here (tests/midi-contract.test.ts checks the paths exist).
  */
 
