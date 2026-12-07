@@ -1,7 +1,7 @@
 {
   "name": "midi-das-hud",
   "version": "0.1.0",
-  "description": "DAS HUD: DAS \u00b7 Combat UI by Darshyne (MIT) on midi-qol's turn model",
+  "description": "A turn HUD for midi-qol, adapted from DAS \u00b7 Combat UI by Darshyne (MIT); not made or endorsed by Darshyne",
   "type": "module",
   "private": true,
   "scripts": {
