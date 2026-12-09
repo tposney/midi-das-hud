@@ -29,6 +29,8 @@ declare module "fvtt-types/configuration" {
         forms?: Record<string, import("./core/layout.js").Layout>;
         /** The player raised their character's hand (party portraits) */
         handRaised?: boolean;
+        /** Away from the table (AFK): the party portrait dimmed with a Zzz */
+        away?: boolean;
         /** Weapons that left the sheet, by item id, to put back in their set when they return (adapter/weapon-return) */
         departed?: Record<string, { name?: string, type?: string, source?: string | null, at?: number }>;
       };

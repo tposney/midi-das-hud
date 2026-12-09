@@ -179,7 +179,13 @@
       "Inspiration": "Heroic Inspiration",
       "Hide": "Hide the party",
       "Show": "Show the party",
+      "Away": "Away (AFK)",
+      "WhisperTitle": "Whisper to {name}",
+      "WhisperSend": "Send",
       "Menu": {
+        "Whisper": "Whisper",
+        "Away": "Away (AFK)",
+        "Back": "Back",
         "Sheet": "Open sheet",
         "Target": "Target",
         "RaiseHand": "Raise hand",
@@ -277,7 +283,7 @@
       },
       "partyPlacement": {
         "Name": "Party: placement on the left",
-        "Hint": "Automatic: against the screen edge, unless it would cover the scene controls (then beside them).",
+        "Hint": "Automatic: against the screen edge, below the scene controls and above the players list (beside the controls only when there is no room there). Always at the edge: centred on the screen, over the controls. A party too tall for its room shrinks its portraits, then scrolls.",
         "auto": "Automatic",
         "edge": "Always against the screen edge",
         "beside": "Always beside the scene controls"

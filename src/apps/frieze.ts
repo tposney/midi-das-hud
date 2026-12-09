@@ -20,7 +20,7 @@ import {
 import { budgetOf } from "../adapter/engine.js";
 import { iconEffectsOf, healthOf, healthPolicyFor, isDead } from "../adapter/actor.js";
 import { veilFor } from "../core/health.js";
-import { loc, setting, hudChosen } from "../shared.js";
+import { MODULE_ID, loc, setting, hudChosen } from "../shared.js";
 
 /** Statuses shown as a badge on the portrait, most important first. */
 const STATUS_PRIORITY = [
@@ -170,6 +170,10 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
       this.portraits.set(combatant.id, portrait);
     }
     li.append(portrait.element);
+    // Away from the table (the party menu's AFK)
+    const away = !!combatant.actor?.getFlag(MODULE_ID, "away");
+    li.classList.toggle("ddu-frieze__slot--away", away);
+    if ( away ) li.insertAdjacentHTML("beforeend", `<span class="ddu-frieze__away" data-tooltip="${esc(loc("Party.Away"))}">Zzz</span>`);
 
     const status = this.#statusIcon(combatant.actor);
     if ( status ) {

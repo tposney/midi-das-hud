@@ -483,9 +483,9 @@
 
 .ddu-party {
   --ddu-player: transparent;
-  position: fixed;                /* left / right posés par Party#place */
+  position: fixed;                /* left / right / top / max-height set by Party#place */
   top: 50%;
-  transform: translateY(-50%);
+  transform: none;
   max-height: 70vh;
   overflow-y: auto;               /* coupe aussi en largeur : d'où la marge pour épées et couronne */
   scrollbar-width: none;
@@ -495,6 +495,34 @@
   z-index: 30;
 }
 .ddu-party[hidden] { display: none; }
+/* Shrunk to fit its room (Party#place: --ddu-party-fit, down to 0.5), then scrolled by the arrows */
+.ddu-party {
+  --ddu-portrait-party-w: calc(72px * var(--ddu-scale) * var(--ddu-party-fit, 1));
+  --ddu-portrait-party-h: calc(96px * var(--ddu-scale) * var(--ddu-party-fit, 1));
+}
+.ddu-party--compact .ddu-party__effects { display: none; }
+.ddu-party__scroll {
+  position: sticky;
+  z-index: 2;
+  display: none;
+  width: 100%;
+  height: calc(16px * var(--ddu-scale));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ddu-gold-dim);
+  border-radius: 4px;
+  background: var(--ddu-toggle);
+  color: var(--ddu-gold);
+  font-size: calc(10px * var(--ddu-scale));
+  line-height: 1;
+  cursor: pointer;
+}
+.ddu-party__scroll:hover { color: var(--ddu-text); box-shadow: 0 0 6px var(--ddu-gold); }
+.ddu-party__scroll--up { top: 0; }
+.ddu-party__scroll--down { bottom: 0; }
+.ddu-party--more-above .ddu-party__scroll--up,
+.ddu-party--more-below .ddu-party__scroll--down { display: block; }
+.ddu-party--collapsed .ddu-party__scroll { display: none; }
 .ddu-party--right {
   padding: 12px 22px 12px 8px;
   border-left: none;
@@ -580,6 +608,39 @@
 .ddu-party__member--current .ddu-party__crown { display: block; }
 .ddu-party__swords { top: 38%; left: -16px; font-size: calc(14px * var(--ddu-scale)); color: var(--ddu-icon); }
 .ddu-party__member--combat .ddu-party__swords { display: block; }
+.ddu-party__away {
+  position: absolute;
+  top: 18%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: calc(16px * var(--ddu-scale) * var(--ddu-party-fit, 1));
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 1px;
+  color: var(--ddu-text);
+  text-shadow: 0 0 3px var(--ddu-shade), 0 1px 2px var(--ddu-shade);
+  transform: rotate(-12deg);
+  pointer-events: auto;
+}
+.ddu-frieze__away {
+  position: absolute;
+  top: 22%;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  text-align: center;
+  font-size: calc(15px * var(--ddu-scale));
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 1px;
+  color: var(--ddu-text);
+  text-shadow: 0 0 3px var(--ddu-shade), 0 1px 2px var(--ddu-shade);
+  transform: rotate(-12deg);
+  pointer-events: auto;
+}
+.ddu-frieze__slot--away .ddu-portrait,
+.ddu-party__member--away .ddu-portrait { filter: grayscale(0.7) brightness(0.6); }
 .ddu-party__hand { display: block; top: -8px; left: -6px; font-size: calc(15px * var(--ddu-scale)); color: var(--ddu-hand); pointer-events: auto; }
 .ddu-party__inspiration { display: block; bottom: 22%; right: -6px; font-size: calc(12px * var(--ddu-scale)); pointer-events: auto; }
 /* Moteur §282 : l'étoile du MJ — éteinte sans Inspiration, cliquable pour la donner ou la retirer. */

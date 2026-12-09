@@ -179,7 +179,13 @@
       "Inspiration": "Inspiration héroïque",
       "Hide": "Masquer le groupe",
       "Show": "Afficher le groupe",
+      "Away": "Absent (AFK)",
+      "WhisperTitle": "Chuchoter à {name}",
+      "WhisperSend": "Envoyer",
       "Menu": {
+        "Whisper": "Chuchoter",
+        "Away": "Absent (AFK)",
+        "Back": "De retour",
         "Sheet": "Ouvrir la fiche",
         "Target": "Cibler",
         "RaiseHand": "Lever la main",

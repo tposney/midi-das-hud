@@ -177,7 +177,13 @@
       "Inspiration": "Inspiração Heroica",
       "Hide": "Ocultar grupo",
       "Show": "Mostrar grupo",
+      "Away": "Ausente (AFK)",
+      "WhisperTitle": "Sussurrar para {name}",
+      "WhisperSend": "Enviar",
       "Menu": {
+        "Whisper": "Sussurrar",
+        "Away": "Ausente (AFK)",
+        "Back": "De volta",
         "Sheet": "Abrir ficha",
         "Target": "Selecionar como alvo",
         "RaiseHand": "Levantar a mão",

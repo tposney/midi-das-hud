@@ -1,3 +1,4 @@
+import { midi } from "./midi-api.js";
 /**
  * Reads the combat for the strip. Nothing is copied: everything is read from core's Combat on each render.
  * V14 core read in place: Combat#turns / #turn / #started (client/documents/combat.mjs:70,488),
@@ -40,10 +41,12 @@ export function entriesOf(combat, { hideDefeated = false } = {}) {
   return out;
 }
 
-/** Name shown to this client: the combatant's, unless a GM creature with a hidden name. */
+/** Name shown to this client: the combatant's, unless hidden by midi's name rules or a GM creature's hidden name. */
 export function nameFor(combatant) {
   if ( game.user.isGM || combatant.isOwner ) return combatant.name;
   const token = combatant.token;
+  const shown = token ? midi()?.getTokenPlayerName?.(token) : undefined;
+  if ( shown && shown !== token?.name ) return shown;
   const M = CONST.TOKEN_DISPLAY_MODES;
   if ( !token || [M.HOVER, M.ALWAYS].includes(token.displayName) ) return combatant.name;
   return "???";

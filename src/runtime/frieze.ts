@@ -52,6 +52,10 @@ export function registerFrieze() {
   for ( const hook of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"] ) {
     route(hook, "frieze", redraw);
   }
+  // Away (AFK) set or cleared
+  route("updateActor", "frieze", (_actor, changes) => {
+    if ( foundry.utils.hasProperty(changes, "flags.midi-das-hud.away") || foundry.utils.hasProperty(changes, "flags.midi-das-hud.-=away") ) redraw();
+  });
 
   route("combatStart", "frieze-initiative", combat => frieze?.announceInitiative(combat));
   route("combatTurnChange", "frieze-select", selectCurrent);

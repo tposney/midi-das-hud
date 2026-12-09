@@ -23,6 +23,9 @@ import { MODULE_ID, loc, setting, hudChosen } from "../shared.js";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
 /** The party column: a frameless ApplicationV2 in #interface, placed by #place after each render */
+/** The smallest the party's portraits shrink to fit its room, before it scrolls */
+const MIN_FIT = 0.5;
+
 export class Party extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "ddu-party",
@@ -36,6 +39,7 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   declare dragId: string | null | undefined;
   declare menu: foundry.applications.ux.ContextMenu<false> | undefined;
   declare onResize: (() => void) | undefined;
+  declare onScroll: (() => void) | undefined;
 
   constructor(options = {}) {
     super(options);
@@ -55,42 +59,79 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     this.menu ??= this.#contextMenu();
     this.onResize ??= foundry.utils.debounce(() => this.place(), 50);
     window.addEventListener("resize", this.onResize);
+    this.onScroll ??= () => this.#arrows();
+    this.element.addEventListener("scroll", this.onScroll, { passive: true });
   }
 
   /**
-   * Fixed position, vertically centred. On the left: **against the screen edge**, unless it would overlap the
-   * scene controls (the GM has a long column of them): then beside them, in #ui-left's 2nd column. On the right:
-   * against the sidebar.
+   * Fixed position, within the room it has. On the left (automatic): **against the screen edge**, between the last
+   * scene control button and the players list, centred there when it is shorter; beside the controls (#ui-left's 2nd
+   * column) only when that room can't hold its toggle and one member at the smallest size. "Always at the edge":
+   * centred on the screen, over the controls. "Beside": in that column. On the right: against the sidebar. Too tall
+   * for its room, it shrinks its portraits (down to MIN_FIT), then scrolls (#arrows).
    */
   #place() {
-    const style = this.element.style;
-    if ( this.element.classList.contains("ddu-party--right") ) {
+    const element = this.element;
+    const style = element.style;
+    const margin = 8;
+    let left: string | null = null, top = margin, bottom = window.innerHeight - margin, edge = false;
+    if ( element.classList.contains("ddu-party--right") ) {
       const sidebar = document.getElementById("sidebar")?.getBoundingClientRect();
       style.left = "";
-      style.right = `${Math.round(sidebar ? window.innerWidth - sidebar.left + 8 : 16)}px`;
-      return;
-    }
-    style.right = "";
-    const height = this.element.getBoundingClientRect().height;
-    const top = (window.innerHeight - height) / 2;
-    // Actual bottom of the scene controls: the last displayed button, not the element (which stretches).
-    let controlsBottom = 0;
-    for ( const b of document.querySelectorAll<HTMLElement>("#scene-controls button") ) {
-      const r = b.getBoundingClientRect();
-      if ( r.height ) controlsBottom = Math.max(controlsBottom, r.bottom);
-    }
-    const players = document.getElementById("players")?.getBoundingClientRect();
-    // Client setting "Party: placement": automatic (edge if nothing is overlapped), always at the edge,
-    // always beside the controls.
-    const placement = setting("partyPlacement");
-    const clear = placement === "edge" ? true : placement === "beside" ? false
-      : (top > controlsBottom + 8) && (!players?.height || (top + height < players.top - 8));
-    if ( clear ) style.left = "0px";
-    else {
+      style.right = `${Math.round(sidebar ? window.innerWidth - sidebar.left + margin : 16)}px`;
+    } else {
+      style.right = "";
+      // Actual bottom of the scene controls: the last displayed button, not the element (which stretches).
+      let controlsBottom = 0;
+      for ( const b of document.querySelectorAll<HTMLElement>("#scene-controls button") ) {
+        const r = b.getBoundingClientRect();
+        if ( r.height ) controlsBottom = Math.max(controlsBottom, r.bottom);
+      }
+      const players = document.getElementById("players")?.getBoundingClientRect();
+      if ( players?.height ) bottom = players.top - margin;
+      const placement = setting("partyPlacement");
+      const below = { top: controlsBottom + margin, bottom };
+      edge = placement === "edge" || (placement === "auto" && below.bottom - below.top >= this.#minimumHeight());
+      if ( placement === "auto" && edge ) top = below.top;
+      if ( placement === "edge" ) bottom = window.innerHeight - margin;
       const column = document.getElementById("ui-left-column-2")?.getBoundingClientRect();
-      style.left = `${Math.round(column?.left ?? 104)}px`;
+      left = edge ? "0px" : `${Math.round(column?.left ?? 104)}px`;
     }
-    this.element.classList.toggle("ddu-party--edge", clear);
+    if ( left !== null ) style.left = left;
+    element.classList.toggle("ddu-party--edge", edge);
+    // Fit: full size if it fits, else portraits shrunk to the room (twice: the toggle and padding don't shrink)
+    const room = Math.max(0, bottom - top);
+    style.maxHeight = `${Math.round(room)}px`;
+    let fit = 1;
+    style.setProperty("--ddu-party-fit", "1");
+    for ( let pass = 0; pass < 2 && element.scrollHeight > room + 1 && fit > MIN_FIT; pass++ ) {
+      fit = Math.max(MIN_FIT, fit * room / element.scrollHeight);
+      style.setProperty("--ddu-party-fit", fit.toFixed(3));
+    }
+    element.classList.toggle("ddu-party--compact", fit < 0.8);
+    const height = Math.min(element.scrollHeight, room);
+    style.top = `${Math.round(Math.max(top, Math.min((window.innerHeight - height) / 2, bottom - height)))}px`;
+    this.#arrows();
+  }
+
+  /** The least room the column takes at the edge: its toggle and one member at the smallest size */
+  #minimumHeight() {
+    const scale = Number(this.element.style.getPropertyValue("--ddu-scale")) || 1;
+    return (24 + 20 + 4 + 96 * MIN_FIT + 4) * scale;
+  }
+
+  /** The scroll arrows: shown at an end with more beyond it */
+  #arrows() {
+    const element = this.element;
+    const more = element.scrollHeight > element.clientHeight + 1;
+    element.classList.toggle("ddu-party--more-above", more && element.scrollTop > 1);
+    element.classList.toggle("ddu-party--more-below", more && element.scrollTop + element.clientHeight < element.scrollHeight - 1);
+  }
+
+  /** Scroll by about one member */
+  #scrollBy(direction: 1 | -1) {
+    const member = this.element.querySelector(".ddu-party__member")?.getBoundingClientRect().height ?? 80;
+    this.element.scrollBy({ top: direction * member, behavior: "smooth" });
   }
 
   /** Side change: redrawn on the other side (#place) */
@@ -142,11 +183,22 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     const list = document.createElement("ol");
     list.className = "ddu-party__list";
     for ( const entry of entries ) list.append(this.#member(entry, combat, current));
-    return [toggle.content.firstElementChild, list];
+    const arrow = (direction: "up" | "down") => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `ddu-party__scroll ddu-party__scroll--${direction}`;
+      button.innerHTML = `<i class="fa-solid fa-chevron-${direction}"></i>`;
+      button.addEventListener("click", event => { event.stopPropagation(); this.#scrollBy(direction === "up" ? -1 : 1); });
+      return button;
+    };
+    return [toggle.content.firstElementChild, arrow("up"), list, arrow("down")];
   }
 
   _replaceHTML(result, content) {
+    // Redrawn every turn: the scroll position stays
+    const scrollTop = this.element?.scrollTop ?? 0;
     content.replaceChildren(...result);
+    if ( this.element ) this.element.scrollTop = scrollTop;
   }
 
   async _onRender(context, options) {
@@ -206,6 +258,11 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     if ( !companion ) {
       frame.insertAdjacentHTML("beforeend", '<i class="ddu-party__crown fa-solid fa-crown"></i>'
         + '<i class="ddu-party__swords fa-solid fa-swords"></i>');
+      if ( actor.getFlag(MODULE_ID, "away") ) {
+        li.classList.add("ddu-party__member--away");
+        frame.insertAdjacentHTML("beforeend",
+          `<span class="ddu-party__away" data-tooltip="${esc(loc("Party.Away"))}">Zzz</span>`);
+      }
       if ( actor.getFlag(MODULE_ID, "handRaised") ) {
         frame.insertAdjacentHTML("beforeend",
           `<i class="ddu-party__hand fa-solid fa-hand" data-tooltip="${esc(loc("Party.HandRaised"))}"></i>`);
@@ -392,6 +449,23 @@ export class Party extends foundry.applications.api.ApplicationV2 {
         onClick: (_e, t) => resolve(t)?.actor.unsetFlag(MODULE_ID, "handRaised")
       },
       {
+        label: "DDU.Party.Menu.Away", icon: '<i class="fa-solid fa-bed"></i>',
+        visible: t => {
+          const r = resolve(t);
+          return !!(r?.actor.isOwner || game.user.isGM) && !r?.li.classList.contains("ddu-party__member--companion")
+            && !r?.actor.getFlag(MODULE_ID, "away");
+        },
+        onClick: (_e, t) => resolve(t)?.actor.setFlag(MODULE_ID, "away", true)
+      },
+      {
+        label: "DDU.Party.Menu.Back", icon: '<i class="fa-solid fa-mug-hot"></i>',
+        visible: t => {
+          const r = resolve(t);
+          return !!(r?.actor.isOwner || game.user.isGM) && !!r?.actor.getFlag(MODULE_ID, "away");
+        },
+        onClick: (_e, t) => resolve(t)?.actor.unsetFlag(MODULE_ID, "away")
+      },
+      {
         label: "DDU.Party.Menu.GiveHeroic", icon: '<i class="fa-solid fa-star"></i>',
         visible: t => { const a = resolve(t)?.actor; return game.user.isGM && ((a?.type as string) === "character") && !hasInspiration(a); },
         onClick: (_e, t) => setHeroicOf(resolve(t)?.actor, true)
@@ -408,6 +482,11 @@ export class Party extends foundry.applications.api.ApplicationV2 {
           const placeable = resolve(t)?.token?.object;
           if ( placeable ) canvas.ping(placeable.center);
         }
+      },
+      {
+        label: "DDU.Party.Menu.Whisper", icon: '<i class="fa-solid fa-comment-dots"></i>',
+        visible: t => { const a = resolve(t)?.actor; return !!a && whisperTo(a).length > 0; },
+        onClick: (_e, t) => { const a = resolve(t)?.actor; if ( a ) void whisper(a); }
       }
     ];
     const menu = new foundry.applications.ux.ContextMenu(this.element, ".ddu-party__member", base, { jQuery: false, fixed: true });
@@ -425,4 +504,25 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     };
     return menu;
   }
+}
+
+/** The players a whisper to this character reaches: its owners other than this user (none without the whisper permission) */
+function whisperTo(actor: Actor.Implementation): User.Implementation[] {
+  if ( !game.user.can("MESSAGE_WHISPER") ) return [];
+  return game.users.filter(user => !user.isGM && user !== game.user && actor.testUserPermission(user, "OWNER"));
+}
+
+/** Asks for a message and whispers it to the character's players */
+async function whisper(actor: Actor.Implementation) {
+  const users = whisperTo(actor);
+  if ( !users.length ) return;
+  const text = await foundry.applications.api.DialogV2.prompt<foundry.applications.api.DialogV2.PromptConfig>({
+    window: { title: game.i18n.format("DDU.Party.WhisperTitle", { name: actor.name }) },
+    content: `<textarea name="message" rows="4" autofocus placeholder="${esc(users.map(u => u.name).join(", "))}"></textarea>`,
+    ok: { label: loc("Party.WhisperSend"), icon: "fa-solid fa-paper-plane",
+      callback: (_event, button) => (button.form?.elements.namedItem("message") as HTMLTextAreaElement | null)?.value.trim() ?? "" },
+    rejectClose: false
+  });
+  if ( typeof text !== "string" || !text ) return;
+  await ChatMessage.create({ content: esc(text).replace(/\n/g, "<br>"), whisper: users.map(u => u.id!), author: game.user.id });
 }

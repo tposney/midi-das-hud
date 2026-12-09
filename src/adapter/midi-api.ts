@@ -55,6 +55,8 @@ export interface MidiApi {
     switcher(anchor: HTMLElement): void;
   };
   tokenFor(ref: Ref): TokenDocument.Implementation | undefined;
+  /** The name this user is shown for a token (midi's name rules: Hide NPC names, Anonymous) */
+  getTokenPlayerName?(token: TokenDocument.Implementation, checkGM?: boolean): string | undefined;
   /** midi's hands (midi-next): the weapon sets midi's hub and Argon show */
   hands?: {
     get(actor: Actor.Implementation): HandsView;
