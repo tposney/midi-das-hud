@@ -291,6 +291,32 @@ export class Bar extends foundry.applications.api.ApplicationV2<
     if ( this.hpDraft !== null && this.hpDraft !== undefined ) this.#reopenHPPopup(this.hpDraft);
     this.hpDraft = null;
     if ( this.actor && !setting("barCollapsed") ) WeaponSetsConfig.refresh(this);   // the weapon sets window follows the bar
+    this.centre();
+  }
+
+  /**
+   * Centred on the space left free at the bottom of the screen, never under the interface beside it: from the right of
+   * what sits level with the bar on the left (the players list, the scene controls) to the right column (the sidebar,
+   * or the chat input alone when the chat log is collapsed). Its width is kept to that space.
+   */
+  centre() {
+    const el = this.element;
+    if ( !el?.isConnected || el.hidden ) return;
+    const margin = 16;
+    el.style.left = "0px";
+    el.style.maxWidth = "";
+    const box = el.getBoundingClientRect();
+    const level = (r: DOMRect) => r.width > 0 && r.bottom > box.top && r.top < box.bottom;
+    let left = 0;
+    for ( const id of ["players", "scene-controls"] ) {
+      const r = document.getElementById(id)?.getBoundingClientRect();
+      if ( r && level(r) ) left = Math.max(left, r.right);
+    }
+    const right = document.getElementById("ui-right")?.getBoundingClientRect().left ?? window.innerWidth;
+    const width = Math.max(0, right - left - 2 * margin);
+    el.style.maxWidth = `${width}px`;
+    const now = el.getBoundingClientRect();
+    el.style.left = `${Math.round(left + margin + width / 2 - (now.left + now.width / 2))}px`;
   }
 
   /** Collapsed, only this button replaces the bar (to expand it). Expanded, it heads `#rowControls`. */
@@ -852,6 +878,11 @@ export class Bar extends foundry.applications.api.ApplicationV2<
 
   #listen() {
     const el = this.element;
+    // Centred again as the screen or the right column (the sidebar collapsing, the chat input) changes width
+    const recentre = foundry.utils.debounce(() => this.centre(), 50);
+    window.addEventListener("resize", recentre);
+    const right = document.getElementById("ui-right");
+    if ( right ) new ResizeObserver(recentre).observe(right);
     el.addEventListener("click", event => this.#onClick(event));
     el.addEventListener("contextmenu", event => this.#onRightClick(event));
     el.addEventListener("pointerover", event => this.#previewCost(event, true), { passive: true });

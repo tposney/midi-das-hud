@@ -1,12 +1,13 @@
-import type { Bar } from "./bar.js";
+/** What the panel opens from: the bar (its actor), or the party portraits (the actor it is opened for) */
+export interface D20Host { actor?: Actor.Implementation | null; element: HTMLElement }
 /**
  * The d20 button's panel: ability checks, saving throws, skills, initiative and concentration, rolled through the actor's
  * dnd5e 6 API (rollAbilityCheck, rollSavingThrow, rollSkill, rollConcentration, rollInitiativeDialog), so midi handles them
  * as any roll. Labels come from CONFIG.DND5E (translated with the system). Shift+click: no dialog; Alt / Ctrl: advantage /
  * disadvantage (read by dnd5e).
  *
- * A frameless ApplicationV2 inside the bar's element (its CSS places it against the bar, and keeps the bar opaque while it is
- * open); the bar keeps it across its own redraws.
+ * A frameless ApplicationV2 inside its host's element: the bar's (above its d20 button; the bar keeps it across its own
+ * redraws) or the party's (beside the hovered portrait, for that character).
  */
 import { loc } from "../shared.js";
 
@@ -21,13 +22,39 @@ export class D20Panel extends foundry.applications.api.ApplicationV2 {
     actions: { d20Roll: D20Panel.#onRoll }
   };
 
-  bar: Bar;
-  /** The d20 button it opens from (positioned against it) */
+  host: D20Host;
+  /** What it opens from (positioned against it): the d20 button, or a portrait */
   anchor: HTMLElement | null = null;
+  /** Above the anchor (the bar), or beside it on the side away from the screen's edge (the party) */
+  placement: "above" | "beside";
+  /** The character it is open for, when not its host's */
+  for: Actor.Implementation | null = null;
 
-  constructor(bar: Bar, options = {}) {
-    super(options);
-    this.bar = bar;
+  /** The pointer entering and leaving the panel (the party keeps it open while the pointer is on it or its portrait) */
+  hover: { enter(): void, leave(event: PointerEvent): void } | undefined;
+
+  constructor(host: D20Host, options: { placement?: "above" | "beside", id?: string, hover?: D20Panel["hover"] } = {}) {
+    super(options.id ? { id: options.id } : {});
+    this.host = host;
+    this.placement = options.placement ?? "above";
+    this.hover = options.hover;
+  }
+
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    if ( !this.hover ) return;
+    this.element.addEventListener("pointerenter", () => this.hover?.enter());
+    this.element.addEventListener("pointerleave", event => this.hover?.leave(event));
+  }
+
+  get actor(): Actor.Implementation | null | undefined { return this.for ?? this.host.actor; }
+
+  /** Open for this character beside this element (the party's portraits) */
+  openFor(actor: Actor.Implementation, anchor: HTMLElement) {
+    if ( this.rendered && this.for === actor && this.anchor === anchor ) return;
+    this.for = actor;
+    this.anchor = anchor;
+    void this.render({ force: true });
   }
 
   /** Open from this button, or close if open */
@@ -42,7 +69,7 @@ export class D20Panel extends foundry.applications.api.ApplicationV2 {
   }
 
   async _renderHTML() {
-    const actor = this.bar.actor;
+    const actor = this.actor;
     if ( !actor ) return [];
     const abilities = CONFIG.DND5E.abilities;
     const skills = CONFIG.DND5E.skills;
@@ -104,23 +131,36 @@ export class D20Panel extends foundry.applications.api.ApplicationV2 {
     content.replaceChildren(...result);
   }
 
-  /** Inside the bar's element */
+  /** Inside its host's element */
   async _insertElement(element: HTMLElement) {
-    this.bar.element.append(element);
+    this.host.element.append(element);
   }
 
-  /** Above its button, aligned with it */
+  /** Above its button and aligned with it (the bar), or beside the portrait, kept on screen (the party) */
   async _onRender(context, options) {
     await super._onRender(context, options);
     if ( !this.anchor ) return;
     const a = this.anchor.getBoundingClientRect();
-    const b = this.bar.element.getBoundingClientRect();
-    this.element.style.left = `${Math.max(0, a.left - b.left)}px`;
-    this.element.style.bottom = `${b.bottom - a.top + 8}px`;
+    const b = this.host.element.getBoundingClientRect();
+    const style = this.element.style;
+    if ( this.placement === "above" ) {
+      style.left = `${Math.max(0, a.left - b.left)}px`;
+      style.bottom = `${b.bottom - a.top + 8}px`;
+      return;
+    }
+    // Against the screen (fixed), so a scrolling host doesn't clip it
+    this.element.classList.add("ddu-d20--beside");
+    const panel = this.element.getBoundingClientRect();
+    const toRight = a.left + a.width / 2 < window.innerWidth / 2;
+    const x = toRight ? a.right + 8 : a.left - 8 - panel.width;
+    const y = Math.min(Math.max(8, a.top), window.innerHeight - panel.height - 8);
+    style.left = `${Math.round(Math.max(8, x))}px`;
+    style.top = `${Math.round(y)}px`;
+    style.bottom = "auto";
   }
 
   static async #onRoll(this: D20Panel, event: PointerEvent, button: HTMLElement) {
-    const actor = this.bar.actor;
+    const actor = this.actor;
     if ( !actor?.isOwner ) return;
     const key = button.dataset.key;
     const dialog = { configure: !event.shiftKey };

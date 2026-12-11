@@ -296,7 +296,8 @@
       },
       "partyMembers": {
         "Name": "Groupe : qui en fait partie",
-        "Hint": "Les personnages assignés aux joueurs seulement, ou tout personnage qu'un joueur possède.",
+        "Hint": "Actifs : les personnages assignés aux joueurs et ceux qu'un joueur possède ayant un jeton sur la scène. Ou les personnages assignés seulement, ou tout personnage qu'un joueur possède.",
+        "active": "Assignés, ou d'un joueur avec un jeton sur la scène",
         "owned": "Tout personnage possédé par un joueur",
         "assigned": "Personnages assignés seulement"
       },

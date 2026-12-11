@@ -294,7 +294,8 @@
       },
       "partyMembers": {
         "Name": "Grupo: quais personagens aparecem",
-        "Hint": "Exibe apenas personagens atribuídos a jogadores ou qualquer personagem pertencente a um jogador.",
+        "Hint": "Ativos: personagens atribuídos a jogadores e personagens de jogadores com um token na cena. Ou apenas personagens atribuídos, ou qualquer personagem pertencente a um jogador.",
+        "active": "Atribuídos, ou de um jogador com token na cena",
         "owned": "Qualquer personagem pertencente a um jogador",
         "assigned": "Somente personagens atribuídos aos jogadores"
       },

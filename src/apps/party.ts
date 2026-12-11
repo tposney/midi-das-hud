@@ -12,6 +12,7 @@ import { pipHtml, extraPips } from "./pip.js";
 /** Token's protected hover handlers (core's own canvas hover), called to highlight a portrait's token */
 type Hoverable = { _onHoverIn(event: Event, options?: object): void, _onHoverOut(event: Event): void, _canHover(user: User, event: Event): boolean };
 import { markAwaited } from "./awaiting.js";
+import { D20Panel } from "./d20.js";
 import { orderMembers, moveMember, effectColumn } from "../core/party.js";
 import {
   partyActors, companionsOf, ownerColor, currentActor, tokenOnScene, combatantOf, effectsOf, hasInspiration
@@ -40,6 +41,10 @@ export class Party extends foundry.applications.api.ApplicationV2 {
   declare menu: foundry.applications.ux.ContextMenu<false> | undefined;
   declare onResize: (() => void) | undefined;
   declare onScroll: (() => void) | undefined;
+  /** The roll panel (checks, saves, skills) opened by hovering a portrait of a character this user owns */
+  declare rolls: D20Panel;
+  #rollsOpen: ReturnType<typeof setTimeout> | undefined;
+  #rollsClose: ReturnType<typeof setTimeout> | undefined;
 
   constructor(options = {}) {
     super(options);
@@ -47,6 +52,29 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     this.portraits = new Map();
     this.highlighted = null;
     this.dragId = null;
+    this.rolls = new D20Panel({ element: document.getElementById("interface") ?? document.body }, {
+      id: "ddu-party-d20", placement: "beside",
+      hover: { enter: () => clearTimeout(this.#rollsClose), leave: event => this.#rollsLeft(event.relatedTarget) }
+    });
+  }
+
+  /** Hovering a portrait: its roll panel after a moment, for a character this user owns (the GM: any) */
+  #rollsHover(li: HTMLElement | null) {
+    clearTimeout(this.#rollsOpen);
+    if ( !li ) return;
+    const actor = this.#resolve(li)?.actor;
+    if ( !actor?.isOwner ) return;
+    clearTimeout(this.#rollsClose);
+    this.#rollsOpen = setTimeout(() => this.rolls.openFor(actor, li), this.rolls.rendered ? 0 : 300);
+  }
+
+  /** The pointer left a portrait or the panel: closed unless it went to the other */
+  #rollsLeft(to: EventTarget | null) {
+    clearTimeout(this.#rollsOpen);
+    const el = to as HTMLElement | null;
+    if ( el && (this.rolls.element?.contains(el) || el.closest?.(".ddu-party__member") === this.rolls.anchor) ) return;
+    clearTimeout(this.#rollsClose);
+    this.#rollsClose = setTimeout(() => { if ( this.rolls.rendered ) void this.rolls.close(); }, 250);
   }
 
   async _insertElement(element) {
@@ -368,6 +396,8 @@ export class Party extends foundry.applications.api.ApplicationV2 {
     const li = (event.target as HTMLElement).closest?.<HTMLElement>(".ddu-party__member");
     const related = (event.relatedTarget as HTMLElement | null)?.closest?.<HTMLElement>(".ddu-party__member");
     if ( li && related === li ) return;
+    if ( entering ) this.#rollsHover(li);
+    else if ( li ) this.#rollsLeft(event.relatedTarget);
     (this.highlighted as Hoverable | null)?._onHoverOut?.(event);
     this.highlighted = null;
     if ( !entering || !li ) return;

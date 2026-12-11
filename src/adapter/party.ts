@@ -14,10 +14,18 @@ import { iconEffectsOf } from "./actor.js";
  * @param {boolean} connectedOnly    Only those with a connected player.
  * @returns {Actor[]}
  */
-export function partyActors({ mode = "owned", connectedOnly = false } = {}) {
+export function partyActors({ mode = "active", connectedOnly = false } = {}) {
   const players = game.users.filter(u => !u.isGM && (!connectedOnly || u.active));
   const set = new Set<Actor.Implementation>();
   for ( const user of players ) if ( user.character ) set.add(user.character);
+  // Active: the assigned characters, and the player-owned characters with a token on the scene
+  if ( mode === "active" ) {
+    for ( const token of canvas.scene?.tokens ?? [] ) {
+      const actor = token.actorLink ? token.actor : null;
+      if ( !actor || (actor.type as string) !== "character" ) continue;
+      if ( players.some(u => actor.testUserPermission(u, "OWNER")) ) set.add(actor);
+    }
+  }
   if ( mode === "owned" ) {
     for ( const actor of game.actors ) {
       // @ts-expect-error no dnd5e types

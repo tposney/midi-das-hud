@@ -296,7 +296,8 @@
       },
       "partyMembers": {
         "Name": "Party: who belongs",
-        "Hint": "Only characters assigned to players, or any character a player owns.",
+        "Hint": "Active: the characters assigned to players and the player-owned characters with a token on the scene. Or only assigned characters, or any character a player owns.",
+        "active": "Assigned, or a player's with a token on the scene",
         "owned": "Any character owned by a player",
         "assigned": "Assigned characters only"
       },
