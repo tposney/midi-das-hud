@@ -16,7 +16,7 @@ for ( const [, body] of css.matchAll(/:root\s*\{([^}]*)\}/g) ) {
 }
 /** Variables qui ne sont pas des couleurs (tailles, polices, fondu, posées par le code). */
 const NOT_COLORS = new Set(["scale", "fade-opacity", "frame-width", "radius-card", "font-title", "cell", "portrait-round",
-  "portrait-party-w", "portrait-party-h", "portrait-frieze-w", "portrait-frieze-h", "panel"]);
+  "portrait-party-w", "portrait-party-h", "portrait-frieze-w", "portrait-frieze-h", "panel", "party-fit"]);
 
 describe("le CSS : toutes les couleurs passent par un thème", () => {
   it("aucune couleur écrite en dur hors des déclarations --ddu-*", () => {

@@ -1,7 +1,7 @@
 /**
  * Hooks the strip up to core hooks.
  */
-import { Frieze } from "../apps/frieze.js";
+import { Frieze, TOP_DISPLAYS } from "../apps/frieze.js";
 import { route } from "./router.js";
 import { AWAITING_HOOKS } from "../adapter/engine.js";
 import { setting } from "../shared.js";
@@ -55,6 +55,11 @@ export function registerFrieze() {
   // Away (AFK) set or cleared
   route("updateActor", "frieze", (_actor, changes) => {
     if ( foundry.utils.hasProperty(changes, "flags.midi-das-hud.away") || foundry.utils.hasProperty(changes, "flags.midi-das-hud.-=away") ) redraw();
+  });
+
+  // Another top display drawn after the strip: the strip needs its swap button
+  route("renderApplicationV2", "frieze: top display", app => {
+    if ( frieze?.shown && !frieze.hasTopDisplay && TOP_DISPLAYS.includes(app.id) ) redraw();
   });
 
   route("combatStart", "frieze-initiative", combat => frieze?.announceInitiative(combat));

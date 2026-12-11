@@ -28,6 +28,8 @@
       "End": "Terminer le combat",
       "OpenTracker": "Ouvrir le suivi de combat",
       "EndTurn": "Fin du tour",
+      "ShowOther": "Afficher le calendrier à la place",
+      "ShowStrip": "Afficher l'ordre de tour",
       "Menu": {
         "Ping": "Signaler",
         "Reroll": "Relancer l'initiative",

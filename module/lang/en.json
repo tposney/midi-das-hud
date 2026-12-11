@@ -28,6 +28,8 @@
       "End": "End Combat",
       "OpenTracker": "Open the Combat Tracker",
       "EndTurn": "End Turn",
+      "ShowOther": "Show the calendar instead",
+      "ShowStrip": "Show the turn order",
       "Menu": {
         "Ping": "Ping",
         "Reroll": "Reroll Initiative",

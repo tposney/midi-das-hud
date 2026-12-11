@@ -30,6 +30,9 @@ const STATUS_PRIORITY = [
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
+/** Other displays at the top of the screen that take turns with the strip: Ember's calendar, dnd5e's calendar HUD */
+export const TOP_DISPLAYS = ["ember-calendar", "calendar-hud"];
+
 /** The initiative strip: a frameless ApplicationV2 at the top of #ui-top (content in _renderHTML) */
 export class Frieze extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = {
@@ -45,6 +48,10 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
   declare dragId: string | null | undefined;
   /** Whether the last render showed the strip */
   declare shown: boolean;
+  /** Whether the last render found another top display to swap with */
+  declare hasTopDisplay: boolean;
+  /** The combat for which the other top display is showing instead of the strip */
+  declare swappedFor: string | null;
 
   constructor(options = {}) {
     super(options);
@@ -92,12 +99,19 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
       this.portraits.delete(id);
     }
     this.shown = show;
+    // The strip hides the other top displays (body class, CSS) unless swapped for this combat
+    this.hasTopDisplay = show && TOP_DISPLAYS.some(id => document.getElementById(id));
+    const swapped = this.hasTopDisplay && this.swappedFor === combat?.id;
+    document.body.classList.toggle("ddu-top-strip", show && !swapped);
+    this.element.classList.toggle("ddu-frieze--swapped", swapped);
     if ( !show || !combat ) return [];
+    if ( swapped ) return [this.#swapButton("Frieze.ShowStrip", "fa-list-ol")];
     this.element.classList.toggle("ddu-frieze--prep", !combat.started);
     this.element.classList.toggle("ddu-frieze--gm", game.user.isGM);
 
     const bar = document.createElement("div");
     bar.className = "ddu-frieze__bar";
+    if ( this.hasTopDisplay ) bar.append(this.#swapButton("Frieze.ShowOther", "fa-calendar-days"));
 
     if ( setting("friezeRound") && combat.started ) {
       const round = document.createElement("div");
@@ -289,6 +303,17 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
     return box;
   }
 
+  /** Swaps the strip and the other top display (Ember's calendar) for this combat */
+  #swapButton(label, icon) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ddu-frieze__swap";
+    button.dataset.action = "swapTop";
+    button.dataset.tooltip = loc(label);
+    button.innerHTML = `<i class="fa-solid ${icon}"></i>`;
+    return button;
+  }
+
   #updateCaption() {
     const caption = this.element.querySelector<HTMLElement>(".ddu-frieze__caption");
     if ( !caption ) return;
@@ -374,6 +399,9 @@ export class Frieze extends foundry.applications.api.ApplicationV2 {
       case "endCombat": return combat.endCombat();
       case "endTurn": return combat.combatant?.isOwner && combat.nextTurn();
       case "openTracker": return ui.combat.renderPopout();
+      case "swapTop":
+        this.swappedFor = this.swappedFor === combat.id ? null : combat.id;
+        return this.render();
     }
 
     // Click on a portrait: control its token if owned, then centre the view.

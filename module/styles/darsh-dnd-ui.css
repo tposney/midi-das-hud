@@ -449,6 +449,29 @@
 }
 .ddu-frieze__controls button:hover { border-color: var(--ddu-gold); color: var(--ddu-gold); }
 
+/* Taking turns with the other top displays (Ember's calendar, dnd5e's calendar HUD) */
+body.ddu-top-strip #ui-top > #ember-calendar,
+body.ddu-top-strip #ui-top > #calendar-hud { display: none; }
+/* The swap button heads the strip; swapped, only the button, in the top left corner, without moving the calendar down */
+.ddu-frieze--swapped {
+  align-self: flex-start;
+  margin: 6px 0 calc(-32px * var(--ddu-scale)) 8px;
+}
+.ddu-frieze__swap {
+  flex: none;
+  width: calc(26px * var(--ddu-scale));
+  height: calc(26px * var(--ddu-scale));
+  padding: 0;
+  border: 1px solid var(--ddu-gold-dim);
+  border-radius: 4px;
+  background: var(--ddu-bg);
+  color: var(--ddu-text);
+  font-size: calc(12px * var(--ddu-scale));
+  line-height: 1;
+  pointer-events: auto;
+}
+.ddu-frieze__swap:hover { border-color: var(--ddu-gold); color: var(--ddu-gold); }
+
 /* Nom et niveau en grand sous la frise (capture). */
 .ddu-frieze__caption {
   min-height: calc(26px * var(--ddu-scale));
