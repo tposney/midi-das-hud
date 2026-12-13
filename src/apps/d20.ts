@@ -89,21 +89,21 @@ export class D20Panel extends foundry.applications.api.ApplicationV2 {
       return `<li><button type="button" class="${prof}" data-action="d20Roll" data-roll="save" data-key="${id}">
           <span>${esc(game.i18n.localize(a.label))}</span><b>${signed(data.save?.value ?? data.save ?? data.mod ?? 0)}</b></button></li>`;
     }).join("");
-    // Skills grouped by ability
-    const groups: Record<string, { id: string, s: { label: string }, data: { value?: number, passive?: number, total?: number, mod?: number } }[]> = {};
+    // Skills by name, as a sheet lists them (each with the ability it is rolled with)
+    const listed: { id: string, label: string, ability: string, data: { value?: number, passive?: number, total?: number, mod?: number } }[] = [];
     for ( const [id, s] of Object.entries(skills) ) {
       // @ts-expect-error no dnd5e types
       const data = sys.skills?.[id];
-      if ( !data ) continue;
-      (groups[data.ability ?? s.ability] ??= []).push({ id, s, data });
+      if ( data ) listed.push({ id, label: game.i18n.localize(s.label), ability: data.ability ?? s.ability, data });
     }
-    const skillRows = Object.keys(abilities).filter(a => groups[a]).map(a => groups[a].map(({ id, s, data }) => {
+    listed.sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang));
+    const skillRows = listed.map(({ id, label, ability, data }) => {
       const prof = (data.value ?? 0) >= 2 ? " ddu-d20--expert" : (data.value ?? 0) >= 1 ? " ddu-d20--prof" : "";
       return `<li><button type="button" class="${prof}" data-action="d20Roll" data-roll="skill" data-key="${id}"
           data-tooltip="${esc(loc("D20.Passive", { value: data.passive ?? "" }))}">
-          <span>${esc(game.i18n.localize(s.label))} <small>${esc(abilities[a]?.abbreviation ?? a)}</small></span>
+          <span>${esc(label)} <small>${esc(abilities[ability]?.abbreviation ?? ability)}</small></span>
           <b>${signed(data.total ?? data.mod ?? 0)}</b></button></li>`;
-    }).join("")).join("");
+    }).join("");
 
     // @ts-expect-error no dnd5e types
     const ac = sys.attributes?.ac?.value;

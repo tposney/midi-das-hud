@@ -1266,7 +1266,8 @@ body.ddu-top-strip #ui-top > #calendar-hud { display: none; }
 /* Panneau du d20 */
 .ddu-d20 {
   position: absolute;
-  z-index: 50;
+  /* Above the interface's displays (core's, the bar, the party, midi's hub), under windows and tooltips */
+  z-index: calc(var(--z-index-window, 100) - 1);
   width: min(760px, calc(100vw - 60px));
   max-height: 60vh;
   overflow-y: auto;
