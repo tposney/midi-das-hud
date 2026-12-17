@@ -1,7 +1,7 @@
 {
   "id": "midi-das-hud",
   "title": "Midi QOL DAS HUD",
-  "description": "A turn HUD for midi-qol, adapted from <a href=\"https://github.com/Darshyne/darsh-dnd-ui\">DAS \u00b7 Combat UI</a> by Darshyne (MIT): its action bar, party portraits and initiative strip, running on midi-qol's action economy, movement and the reasons an action is greyed out. Not made or endorsed by Darshyne.",
+  "description": "A turn HUD for midi-qol, adapted from <a href=\"https://github.com/Darshyne/darsh-dnd-ui\">DAS · Combat UI</a> by Darshyne (MIT): its action bar, party portraits and initiative strip, running on midi-qol's action economy, movement and the reasons an action is greyed out. Not made or endorsed by Darshyne.",
   "version": "14.20.0",
   "authors": [
     {
@@ -10,14 +10,10 @@
     {
       "name": "Darshyne",
       "flags": {
-        "role": "DAS \u00b7 Combat UI (MIT), which this module started from"
+        "role": "DAS · Combat UI (MIT), which this module started from"
       }
     }
   ],
-  "url": "",
-  "license": "LICENSE",
-  "manifest": "",
-  "download": "",
   "compatibility": {
     "minimum": "14",
     "verified": "14.370"
@@ -60,7 +56,7 @@
       {
         "id": "darsh-dnd-ui",
         "type": "module",
-        "reason": "DAS \u00b7 Combat UI: the same bar on DAS's engine."
+        "reason": "DAS · Combat UI: the same bar on DAS's engine."
       }
     ]
   },
@@ -78,13 +74,20 @@
     },
     {
       "lang": "fr",
-      "name": "Fran\u00e7ais",
+      "name": "Français",
       "path": "lang/fr.json"
     },
     {
       "lang": "pt-BR",
-      "name": "Portugu\u00eas (Brasil)",
+      "name": "Português (Brasil)",
       "path": "lang/pt-BR.json"
     }
-  ]
+  ],
+  "url": "https://github.com/tposney/midi-das-hud",
+  "bugs": "https://github.com/tposney/midi-das-hud/issues",
+  "readme": "https://github.com/tposney/midi-das-hud/blob/main/README.md",
+  "changelog": "https://github.com/tposney/midi-das-hud/blob/main/CHANGELOG.md",
+  "license": "LICENSE",
+  "manifest": "https://github.com/tposney/midi-das-hud/releases/download/latest-next-beta/module.json",
+  "download": "https://github.com/tposney/midi-das-hud/releases/download/v{{version}}/midi-das-hud-v{{version}}.zip"
 }

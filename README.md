@@ -19,8 +19,12 @@ twice) and DAS · Combat UI itself (`darsh-dnd-ui`, the same bar on DAS's engine
 
 ## Installation
 
-In Foundry, *Install Module* and paste the manifest URL from the module's
-[GitHub releases](https://github.com/tposney/midi-das-hud/releases).
+In Foundry, *Install Module* and paste the manifest URL:
+
+    https://github.com/tposney/midi-das-hud/releases/download/latest-next-beta/module.json
+
+It is published on the same beta line as midi-qol 14.20 (`latest-next-beta`): Foundry offers its later releases to
+those who installed from this URL.
 
 ## Choosing it
 
@@ -69,6 +73,15 @@ the strip and most of the code are Darshyne's work, used under the MIT licence (
 changed.
 
 DAS HUD is not made, maintained or endorsed by Darshyne: report its problems here, not to DAS.
+
+
+## Releasing
+
+As midi-qol: raise `version` in `package.json` (and `module.json`'s), add the changelog entry, then
+`npm run release` (writes `package/module.json` and `package/midi-das-hud-v<version>.zip`), commit `package/`, and
+`npm run tag`. The tag starts `.github/workflows/release.yml`: the GitHub release for the version and the
+`latest-next-beta` manifest. A line that isn't a beta is also published to foundryvtt.com (the `foundry`
+environment's `FOUNDRY_API_TOKEN`).
 
 ## Licence
 
