@@ -19,7 +19,7 @@ export interface TurnModelView {
     /** midi's open Multiattack (M21b): activities allowed next and used */
     multiattack?: { attacksLeft: number | null, made: number, complete: boolean, allowed: string[], used: string[] } },
   activities: CellView[],
-  interactions: { self: OfferView[], target: OfferView[], targetUuid?: string },
+  genericActions: { self: OfferView[], target: OfferView[], targetUuid?: string },
   pending: number
 }
 /** midi's hands (M27): each set's main and off hand (item ids), the set in hand, weapons thrown and not picked up */
@@ -39,7 +39,7 @@ export interface MidiApi {
     get(ref: Ref): Promise<TurnModelView | undefined>;
     peek(ref: Ref): TurnModelView | undefined;
   };
-  interactions: {
+  genericActions: {
     available(subject: Ref, target?: TokenDocument.Implementation): OfferView[];
     run(id: string, subject: Ref, target?: TokenDocument.Implementation, options?: object): Promise<{ done: boolean, reason?: string }>;
   };

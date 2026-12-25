@@ -62,7 +62,8 @@
   "manifest": {
     "except": {
       "file:midi-das-hud.js": "the bundle tools/build.ts builds from src/ into dist/",
-      "manifest:url": "the repository is not chosen yet"
+      "manifest:manifest": "published on midi-qol's release lines (releases/download/latest-<line>/module.json), checked by .github/workflows/release.yml",
+      "manifest:download": "each release's own zip (releases/download/v<version>/...), filled in by npm run release and checked by the release workflow"
     }
   }
 }

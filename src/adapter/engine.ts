@@ -105,15 +105,15 @@ export function cellStateOf(activity: Activity | null | undefined) {
   return { issues: cell.issues.map(i => i.label), cost, resources: false };
 }
 
-/** What the controlled token can do to this one: midi's interactions on offer (those possible now) */
+/** What the controlled token can do to this one: midi's generic actions on offer (those possible now) */
 export function tokenMenuOf(token: TokenDocument.Implementation | null | undefined): Entry[] {
   const api = midi();
   const controlled = canvas?.tokens?.controlled ?? [];
   const subject = controlled.length === 1 ? controlled[0].document as TokenDocument.Implementation : undefined;
   if (!api || !token || !subject || subject === token || !subject.isOwner) return [];
-  return api.interactions.available(subject, token).filter(o => !o.reason).map(o => ({
+  return api.genericActions.available(subject, token).filter(o => !o.reason).map(o => ({
     icon: o.icon ?? "fa-solid fa-hand", label: o.label,
-    run: () => { void api.interactions.run(o.id, subject, token).then(r => { if (!r.done && r.reason) ui.notifications?.warn(r.reason); }); }
+    run: () => { void api.genericActions.run(o.id, subject, token).then(r => { if (!r.done && r.reason) ui.notifications?.warn(r.reason); }); }
   }));
 }
 
@@ -181,7 +181,7 @@ export function sneakingOf(token: TokenDocument.Implementation | null | undefine
 export const climbOf = (_token: unknown): ClimbState | null => null;
 export const climbEntriesOf = (_token: unknown) => [] as Entry[];
 
-/** Hide (midi's interaction), or stop hiding */
+/** Hide (midi's generic action), or stop hiding */
 export async function toggleSneak(token: TokenDocument.Implementation | null | undefined) {
   const api = midi();
   if (!api || !token?.actor) return null;
@@ -189,7 +189,7 @@ export async function toggleSneak(token: TokenDocument.Implementation | null | u
     await token.actor.toggleStatusEffect("hiding", { active: false });
     return { hidden: false };
   }
-  const result = await api.interactions.run("midi-qol.hide", token);
+  const result = await api.genericActions.run("midi-qol.hide", token);
   return { hidden: token.actor.statuses.has("hiding"), ...(result.reason ? { reason: result.reason } : {}) };
 }
 
